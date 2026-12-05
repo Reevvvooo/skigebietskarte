@@ -1,0 +1,734 @@
+import "./style.css";
+import rawData from "./data/resorts.json";
+import type { Resort, ResortData } from "./types";
+import { createMap, type MarkerHandle } from "./map";
+import { HOEHEN_TIERS, PISTEN_TIERS, distanceKm, fmtInt, tierFor } from "./categories";
+import { isStale, loadWeather, wmo, type WeatherResult } from "./weather";
+import { errorHtml, loadingHtml, weatherHtml, type ForecastLevel } from "./weatherView";
+import { driveRoute, driveTable, fmtDuration, type Drive } from "./routing";
+import { MAX, scoreResort, type RankDay, type Score } from "./ranking";
+import { loadStart, locateMe, reverseName, saveStart, searchPlaces, type Place } from "./startpoint";
+import { esc } from "./util";
+
+const data = rawData as unknown as ResortData;
+const DEFAULT_START: Place = { name: data.start.name, lat: data.start.lat, lon: data.start.lon };
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const isMobile = () => window.matchMedia("(max-width: 760px)").matches;
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+// --- Einstellungen (bleiben im Browser gespeichert) -----------------------
+type SortKey = "nah" | "name" | "pisten" | "hoehe" | "schnee" | "ranking";
+interface Ui {
+  sort: SortKey;
+  labels: boolean;
+  sidebar: boolean; // nur Desktop
+  day: RankDay;
+  tab: "list" | "ranking";
+}
+const UI_KEY = "skikarte-ui-v1";
+const ui: Ui = {
+  sort: "nah",
+  labels: true,
+  sidebar: true,
+  day: 0,
+  tab: "list",
+  ...(() => {
+    try {
+      return JSON.parse(localStorage.getItem(UI_KEY) ?? "{}");
+    } catch {
+      return {};
+    }
+  })(),
+};
+const saveUi = () => {
+  try {
+    localStorage.setItem(UI_KEY, JSON.stringify(ui));
+  } catch {
+    /* ignorieren */
+  }
+};
+
+// --- Zustand ---------------------------------------------------------------
+interface Entry {
+  resort: Resort;
+  distKm: number;
+  drive: Drive | null;
+  hoehenTier: string;
+  marker: MarkerHandle;
+  pinEl: HTMLElement;
+  labelEl: HTMLElement;
+  listEl: HTMLLIElement;
+  metaEl: HTMLElement;
+}
+
+type WxState =
+  | { status: "loading" }
+  | { status: "ok"; data: WeatherResult }
+  | { status: "error"; message: string };
+type DriveState = { status: "loading" } | { status: "ok" } | { status: "error"; message: string };
+
+let start = loadStart(DEFAULT_START);
+let wx: WxState = { status: "loading" };
+let drives: DriveState = { status: "loading" };
+let fcLevel: ForecastLevel = "berg";
+let selectedId: string | null = null;
+let search = "";
+const activeHoehen = new Set(HOEHEN_TIERS.map((t) => t.id));
+const LAENDER: { id: Resort["land"]; label: string }[] = [
+  { id: "DE", label: "DE" },
+  { id: "AT", label: "AT" },
+  { id: "CH", label: "CH" },
+  { id: "LI", label: "LI" },
+];
+const activeLand = new Set<string>(LAENDER.map((l) => l.id));
+
+const map = createMap($("map"), start);
+const entries: Entry[] = [];
+const byId = (id: string) => entries.find((e) => e.resort.id === id);
+const routingPoint = (r: Resort) => r.anfahrt ?? { lat: r.lat, lon: r.lon };
+
+// --- Startpunkt-Marker -----------------------------------------------------
+const startEl = document.createElement("div");
+startEl.className = "pin pin-start";
+startEl.innerHTML = `<span class="pin-label"></span><span class="pin-dot"></span>`;
+const startMarker = map.addMarker(startEl, start.lon, start.lat);
+
+// --- Gebiete anlegen -------------------------------------------------------
+const list = $("resort-list");
+for (const r of data.resorts) {
+  const farbe = tierFor(PISTEN_TIERS, r.pistenKm).color;
+
+  const pinEl = document.createElement("button");
+  pinEl.className = "pin";
+  pinEl.style.setProperty("--pin-color", farbe);
+  pinEl.setAttribute("aria-label", `${r.name}, ${fmtInt(r.pistenKm)} km Pisten, bis ${fmtInt(r.maxHoeheM)} m`);
+  pinEl.innerHTML = `<span class="pin-label"></span><span class="pin-dot"></span>`;
+  pinEl.addEventListener("click", (e) => {
+    e.stopPropagation();
+    select(r.id);
+  });
+
+  const listEl = document.createElement("li");
+  listEl.innerHTML = `
+    <button class="resort-item">
+      <span class="swatch" style="background:${farbe}"></span>
+      <span class="ri-name">${esc(r.name)}</span>
+      <span class="ri-meta"></span>
+    </button>`;
+  listEl.querySelector("button")!.addEventListener("click", () => {
+    select(r.id);
+    closeSidebarOnMobile();
+  });
+  list.appendChild(listEl);
+
+  entries.push({
+    resort: r,
+    distKm: 0,
+    drive: null,
+    hoehenTier: tierFor(HOEHEN_TIERS, r.maxHoeheM).id,
+    marker: map.addMarker(pinEl, r.lon, r.lat),
+    pinEl,
+    labelEl: pinEl.querySelector(".pin-label")!,
+    listEl,
+    metaEl: listEl.querySelector(".ri-meta")!,
+  });
+}
+
+// --- Filter: Höhe und Land -------------------------------------------------
+for (const t of HOEHEN_TIERS) {
+  const n = entries.filter((e) => e.hoehenTier === t.id).length;
+  const label = document.createElement("label");
+  label.innerHTML = `<input type="checkbox" checked> ${esc(t.label)} <span class="muted">(${n})</span>`;
+  label.querySelector("input")!.addEventListener("change", (ev) => {
+    (ev.target as HTMLInputElement).checked ? activeHoehen.add(t.id) : activeHoehen.delete(t.id);
+    renderAll();
+  });
+  $("hoehen-filter").appendChild(label);
+}
+for (const l of LAENDER) {
+  const n = entries.filter((e) => e.resort.land === l.id).length;
+  const label = document.createElement("label");
+  label.className = "chip";
+  label.innerHTML = `<input type="checkbox" checked> ${l.label} <span class="muted">(${n})</span>`;
+  label.querySelector("input")!.addEventListener("change", (ev) => {
+    (ev.target as HTMLInputElement).checked ? activeLand.add(l.id) : activeLand.delete(l.id);
+    renderAll();
+  });
+  $("land-filter").appendChild(label);
+}
+$("legende").innerHTML = PISTEN_TIERS.map((t) => {
+  const n = entries.filter((e) => tierFor(PISTEN_TIERS, e.resort.pistenKm).id === t.id).length;
+  return `<li><span class="swatch" style="background:${t.color}"></span>${esc(t.label)} <span class="muted">(${n})</span></li>`;
+}).join("");
+
+const isVisible = (e: Entry) =>
+  activeHoehen.has(e.hoehenTier) &&
+  activeLand.has(e.resort.land) &&
+  (!search || matchesSearch(`${e.resort.name} ${e.resort.region}`));
+
+/** Treffer, wenn ein Wort mit dem Suchtext beginnt ("arl" findet Arlberg, nicht Vorarlberg) */
+function matchesSearch(text: string): boolean {
+  const t = norm(text);
+  if (search.includes(" ")) return t.includes(search);
+  return t.split(/[^a-z0-9]+/).some((w) => w.startsWith(search));
+}
+
+// --- Kennzahlen je Gebiet --------------------------------------------------
+const reachText = (e: Entry) => (e.drive ? `🚗 ${fmtDuration(e.drive.durationS)}` : `${Math.round(e.distKm)} km`);
+const weatherOf = (e: Entry) => (wx.status === "ok" ? wx.data.byId[e.resort.id] : undefined);
+
+function scoreOf(e: Entry, day: RankDay = ui.day): Score | null {
+  const w = weatherOf(e);
+  if (!w) return null;
+  return scoreResort(w, { fahrMin: e.drive ? e.drive.durationS / 60 : null, luftKm: e.distKm }, day);
+}
+
+/** Rangliste aller sichtbaren Gebiete (beste zuerst) */
+function ranking(day: RankDay = ui.day, onlyVisible = true): { e: Entry; s: Score }[] {
+  return entries
+    .filter((e) => !onlyVisible || isVisible(e))
+    .map((e) => ({ e, s: scoreOf(e, day) }))
+    .filter((x): x is { e: Entry; s: Score } => x.s != null)
+    .sort((a, b) => b.s.total - a.s.total);
+}
+
+// --- Gebietsliste ----------------------------------------------------------
+const nullsLast = (v: number | null | undefined) => (v == null ? -Infinity : v);
+
+function sortEntries(arr: Entry[]): Entry[] {
+  const near = (e: Entry) => (e.drive ? e.drive.durationS : e.distKm * 60); // grob vergleichbar
+  const cmp: Record<SortKey, (a: Entry, b: Entry) => number> = {
+    nah: (a, b) => near(a) - near(b),
+    name: (a, b) => a.resort.name.localeCompare(b.resort.name, "de"),
+    pisten: (a, b) => b.resort.pistenKm - a.resort.pistenKm,
+    hoehe: (a, b) => b.resort.maxHoeheM - a.resort.maxHoeheM,
+    schnee: (a, b) => nullsLast(weatherOf(b)?.berg.schneehoeheCm) - nullsLast(weatherOf(a)?.berg.schneehoeheCm),
+    ranking: (a, b) => nullsLast(scoreOf(b)?.total) - nullsLast(scoreOf(a)?.total),
+  };
+  return [...arr].sort(cmp[ui.sort]);
+}
+
+function metaFor(e: Entry): string {
+  const parts: string[] = [];
+  const w = weatherOf(e);
+  switch (ui.sort) {
+    case "pisten":
+      parts.push(`${fmtInt(e.resort.pistenKm)} km Piste`);
+      break;
+    case "ranking": {
+      const s = scoreOf(e);
+      if (s) parts.push(`${Math.round(s.total)} P.`);
+      break;
+    }
+    default:
+      parts.push(`${fmtInt(e.resort.maxHoeheM)} m`);
+  }
+  if (w?.berg.schneehoeheCm != null) parts.push(`❄ ${w.berg.schneehoeheCm} cm`);
+  parts.push(reachText(e));
+  return parts.join(" · ");
+}
+
+function renderList() {
+  let visible = 0;
+  for (const e of sortEntries(entries)) {
+    const v = isVisible(e);
+    e.listEl.hidden = !v;
+    e.marker.setVisible(v);
+    e.metaEl.textContent = metaFor(e);
+    list.appendChild(e.listEl); // Reihenfolge = Sortierung
+    if (v) visible++;
+  }
+  $("count").textContent = `(${visible} von ${entries.length})`;
+}
+
+// --- Namen auf der Karte ---------------------------------------------------
+function renderLabels() {
+  document.body.classList.toggle("labels-on", ui.labels);
+  const ranks = new Map<string, number>();
+  if (ui.tab === "ranking") ranking().forEach((x, k) => ranks.set(x.e.resort.id, k + 1));
+  for (const e of entries) {
+    const rank = ranks.get(e.resort.id);
+    e.labelEl.textContent = rank ? `${rank}. ${e.resort.name}` : e.resort.name;
+    e.pinEl.classList.toggle("top3", rank != null && rank <= 3);
+  }
+  startEl.querySelector(".pin-label")!.textContent = start.name;
+}
+
+// --- Ranking ---------------------------------------------------------------
+const timeFmt = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+
+function renderRanking() {
+  const box = $("rank-list");
+  const stand = $("rank-stand");
+  if (wx.status === "loading") {
+    box.innerHTML = `<li class="rank-msg">${loadingHtml()}</li>`;
+    stand.textContent = "";
+    return;
+  }
+  if (wx.status === "error") {
+    box.innerHTML = `<li class="rank-msg">${errorHtml(wx.message)}</li>`;
+    stand.textContent = "";
+    return;
+  }
+  const reachSrc =
+    drives.status === "ok" ? "Fahrzeit" : drives.status === "loading" ? "Luftlinie (Fahrzeiten laden …)" : "Luftlinie";
+  stand.textContent = `Stand ${timeFmt.format(wx.data.abgerufenMs)} Uhr · ${reachSrc}`;
+
+  const rows = ranking();
+  if (!rows.length) {
+    box.innerHTML = `<li class="rank-msg muted">Keine Gebiete. Filter im Tab „Gebiete“ prüfen.</li>`;
+    return;
+  }
+  box.innerHTML = rows
+    .map(({ e, s }, k) => {
+      const t = weatherOf(e)!.berg.tage[ui.day];
+      const sym = t ? wmo(t.code).icon : "";
+      const pct = (v: number) => `${v.toFixed(1)}%`;
+      return `<li>
+        <button class="rank-item${e.resort.id === selectedId ? " selected" : ""}" data-id="${e.resort.id}">
+          <span class="rank-no">${k + 1}</span>
+          <span class="rank-main">
+            <span class="rank-name">${esc(e.resort.name)}</span>
+            <span class="rank-sub">❄ ${s.schneeBergCm ?? "–"} cm Berg · ${s.schneeTalCm ?? "–"} cm Tal${s.neuschneeCm >= 1 ? ` · +${Math.round(s.neuschneeCm)} cm neu` : ""} · ${reachText(e)} · ${sym}</span>
+            <span class="rank-bar" title="Schnee ${Math.round(s.schnee)} / Anfahrt ${Math.round(s.erreichbarkeit)} / Wetter ${Math.round(s.wetter)}">
+              <span class="b-schnee" style="width:${pct(s.schnee)}"></span><span class="b-reach" style="width:${pct(s.erreichbarkeit)}"></span><span class="b-wx" style="width:${pct(s.wetter)}"></span>
+            </span>
+          </span>
+          <span class="rank-score">${Math.round(s.total)}</span>
+        </button>
+      </li>`;
+    })
+    .join("");
+}
+
+$("rank-list").addEventListener("click", (ev) => {
+  const b = (ev.target as HTMLElement).closest<HTMLButtonElement>(".rank-item");
+  if (b?.dataset.id) {
+    select(b.dataset.id);
+    closeSidebarOnMobile();
+  }
+  if ((ev.target as HTMLElement).closest("[data-wx-retry]")) refreshWeather(true);
+});
+
+document.querySelectorAll<HTMLButtonElement>("[data-day]").forEach((b) =>
+  b.addEventListener("click", () => {
+    ui.day = Number(b.dataset.day) as RankDay;
+    saveUi();
+    renderAll();
+  }),
+);
+
+// --- Alles neu zeichnen ----------------------------------------------------
+function renderAll() {
+  document.querySelectorAll<HTMLButtonElement>("[data-day]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(Number(b.dataset.day) === ui.day)),
+  );
+  renderList();
+  renderRanking();
+  renderLabels();
+  if (selectedId) renderPanelInfo();
+}
+
+// --- Tabs --------------------------------------------------------------------
+function setTab(tab: Ui["tab"]) {
+  ui.tab = tab;
+  saveUi();
+  $("tab-btn-list").setAttribute("aria-selected", String(tab === "list"));
+  $("tab-btn-ranking").setAttribute("aria-selected", String(tab === "ranking"));
+  $("tab-list").hidden = tab !== "list";
+  $("tab-ranking").hidden = tab !== "ranking";
+  renderLabels();
+}
+$("tab-btn-list").addEventListener("click", () => setTab("list"));
+$("tab-btn-ranking").addEventListener("click", () => setTab("ranking"));
+
+// --- Suche, Sortierung, Namen ---------------------------------------------
+const sortSel = $<HTMLSelectElement>("sort");
+sortSel.value = ui.sort;
+sortSel.addEventListener("change", () => {
+  ui.sort = sortSel.value as SortKey;
+  saveUi();
+  renderList();
+});
+$<HTMLInputElement>("search").addEventListener("input", (ev) => {
+  search = norm((ev.target as HTMLInputElement).value.trim());
+  renderAll();
+});
+const labelsToggle = $<HTMLInputElement>("labels-toggle");
+labelsToggle.checked = ui.labels;
+labelsToggle.addEventListener("change", () => {
+  ui.labels = labelsToggle.checked;
+  saveUi();
+  renderLabels();
+});
+
+// --- Auswahl & Infopanel ----------------------------------------------------
+const panel = $("panel");
+let routeToken = 0;
+let routeState: { status: "idle" | "loading" | "ok" | "error"; text?: string; coords?: [number, number][] } = {
+  status: "idle",
+};
+
+function select(id: string) {
+  const e = byId(id);
+  if (!e) return;
+  selectedId = id;
+  for (const x of entries) {
+    const sel = x.resort.id === id;
+    x.pinEl.classList.toggle("selected", sel);
+    x.listEl.classList.toggle("selected", sel);
+  }
+  map.flyTo(e.resort.lon, e.resort.lat);
+  renderPanel(e);
+  renderRanking();
+  loadRoute(e);
+}
+
+function closePanel() {
+  panel.hidden = true;
+  selectedId = null;
+  routeToken++;
+  routeState = { status: "idle" };
+  map.setRoute(null);
+  for (const x of entries) {
+    x.pinEl.classList.remove("selected");
+    x.listEl.classList.remove("selected");
+  }
+  renderRanking();
+}
+
+function loadRoute(e: Entry) {
+  const token = ++routeToken;
+  routeState = { status: "loading" };
+  map.setRoute(null);
+  renderRouteBox();
+  driveRoute(start, routingPoint(e.resort))
+    .then((r) => {
+      if (token !== routeToken) return;
+      routeState = {
+        status: "ok",
+        text: `${fmtDuration(r.durationS)} · ${fmtInt(Math.round(r.distanceM / 1000))} km`,
+        coords: r.coordinates,
+      };
+      map.setRoute(r.coordinates);
+    })
+    .catch((err: Error) => {
+      if (token !== routeToken) return;
+      routeState = { status: "error", text: err.message };
+    })
+    .finally(() => token === routeToken && renderRouteBox());
+}
+
+function renderRouteBox() {
+  const box = document.getElementById("route-box");
+  if (!box) return;
+  const e = selectedId ? byId(selectedId) : undefined;
+  if (!e) return;
+  const luft = `${fmtInt(Math.round(e.distKm))} km Luftlinie`;
+  let auto = "";
+  if (routeState.status === "loading") auto = `<span class="muted"><span class="spinner inline"></span> Route wird berechnet …</span>`;
+  else if (routeState.status === "ok")
+    auto = `<strong>🚗 ${esc(routeState.text!)}</strong> <button class="linkish" data-route-fit>Route ansehen</button>`;
+  else if (routeState.status === "error") auto = `<span class="muted">Keine Route: ${esc(routeState.text!)}</span>`;
+  box.innerHTML = `
+    <div>${auto}</div>
+    <div class="muted small">${luft}${e.resort.anfahrt ? ` · Ziel: ${esc(e.resort.anfahrt.name)}` : ""}</div>
+    ${routeState.status === "ok" ? `<div class="muted small">Fahrzeit ohne Verkehr und Wetter, Route: OSRM / OpenStreetMap</div>` : ""}`;
+}
+
+function renderPanel(e: Entry) {
+  const r = e.resort;
+  const pTier = tierFor(PISTEN_TIERS, r.pistenKm);
+  const hTier = tierFor(HOEHEN_TIERS, r.maxHoeheM);
+
+  const link = (url: string | null, text: string, fehlt: string) =>
+    url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)} ↗</a>` : `<span class="muted">${esc(fehlt)}</span>`;
+
+  const webcams = r.webcams.length
+    ? `<ul class="links">${r.webcams.map((w) => `<li>${link(w.url, w.titel, "")}</li>`).join("")}</ul>`
+    : `<p class="muted">Keine Webcam-Seite gefunden, siehe offizielle Webseite.</p>`;
+
+  const lawinen =
+    r.land === "CH"
+      ? { url: "https://www.slf.ch/de/lawinenbulletin-und-schneesituation/", text: "Lawinenbulletin (SLF)" }
+      : { url: "https://lawinen-warnung.eu/", text: "Lawinenlagebericht (lawinen-warnung.eu)" };
+
+  panel.innerHTML = `
+    <header class="panel-head">
+      <div>
+        <h2>${esc(r.name)}</h2>
+        <p class="muted">${esc(r.region)} · ${esc(r.land)}</p>
+      </div>
+      <button class="icon-btn" id="panel-close" aria-label="Panel schließen">✕</button>
+    </header>
+
+    <section class="route">
+      <h3>Anfahrt ab ${esc(start.name)}</h3>
+      <div id="route-box"></div>
+    </section>
+
+    <div id="rank-box"></div>
+
+    <dl class="facts">
+      <div><dt>Pisten</dt><dd><span class="swatch" style="background:${pTier.color}"></span>${fmtInt(r.pistenKm)} km</dd></div>
+      <div><dt>Höchster Punkt</dt><dd>${fmtInt(r.maxHoeheM)} m <span class="muted">(${esc(hTier.label)})</span></dd></div>
+      <div><dt>Talstation</dt><dd>${r.talHoeheM ? `${fmtInt(r.talHoeheM)} m` : `<span class="muted">–</span>`}</dd></div>
+      <div><dt>Höhenunterschied</dt><dd>${r.talHoeheM ? `${fmtInt(r.maxHoeheM - r.talHoeheM)} m` : `<span class="muted">–</span>`}</dd></div>
+    </dl>
+
+    ${r.teilgebiete ? `<p class="sub-info">Eingerechnet: ${esc(r.teilgebiete)}</p>` : ""}
+    ${r.verbund ? `<p class="sub-info">Die ${fmtInt(r.pistenKm)} km gelten für den ganzen Verbund ${esc(r.verbund)}.</p>` : ""}
+    ${r.verified ? "" : `<p class="note">Vorläufige Werte, noch nicht mit offiziellen Angaben abgeglichen.</p>`}
+    ${r.hinweis ? `<p class="note">${esc(r.hinweis)}</p>` : ""}
+
+    <section>
+      <h3>Links</h3>
+      <ul class="links">
+        <li>${link(r.website, "Offizielle Webseite", "Keine Webseite hinterlegt")}</li>
+        <li>${link(r.snowReport, "Schnee- und Pistenbericht des Betreibers", "Kein eigener Schneebericht gefunden, siehe Webseite")}</li>
+        <li>${link(lawinen.url, lawinen.text, "")}</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Webcams</h3>
+      ${webcams}
+    </section>
+
+    <section>
+      <h3>Schnee & Wetter</h3>
+      <div id="wetter"></div>
+    </section>
+
+    ${r.quelle ? `<p class="wx-meta">Gebietsdaten: ${esc(r.quelle)}</p>` : ""}
+  `;
+  panel.hidden = false;
+  panel.scrollTop = 0;
+  $("panel-close").addEventListener("click", closePanel);
+  renderPanelInfo();
+}
+
+/** Teile des Panels, die sich mit Live-Daten ändern */
+function renderPanelInfo() {
+  renderRouteBox();
+  renderWeather();
+  const box = document.getElementById("rank-box");
+  const e = selectedId ? byId(selectedId) : undefined;
+  if (!box || !e) return;
+  const all = ranking(ui.day, false);
+  const k = all.findIndex((x) => x.e === e);
+  if (k < 0) {
+    box.innerHTML = "";
+    return;
+  }
+  const s = all[k].s;
+  box.innerHTML = `
+    <div class="rank-card">
+      <span class="rank-card-no">${k + 1}.</span>
+      <span>Platz im Ranking ${ui.day === 0 ? "heute" : "morgen"} von ${all.length}<br>
+      <span class="muted small">${Math.round(s.total)} Punkte: Schnee ${Math.round(s.schnee)}/${MAX.schnee}, Anfahrt ${Math.round(s.erreichbarkeit)}/${MAX.erreichbarkeit}, Wetter ${Math.round(s.wetter)}/${MAX.wetter}</span></span>
+    </div>`;
+}
+
+function renderWeather() {
+  const box = document.getElementById("wetter");
+  if (!box || !selectedId) return;
+  if (wx.status === "loading") box.innerHTML = loadingHtml();
+  else if (wx.status === "error") box.innerHTML = errorHtml(wx.message);
+  else {
+    const w = wx.data.byId[selectedId];
+    box.innerHTML = w ? weatherHtml(w, wx.data.abgerufenMs, fcLevel) : errorHtml("Keine Daten für dieses Gebiet");
+  }
+}
+
+panel.addEventListener("click", (ev) => {
+  const t = (ev.target as HTMLElement).closest("button");
+  if (!t) return;
+  if (t.hasAttribute("data-wx-retry")) refreshWeather(true);
+  if (t.hasAttribute("data-route-fit") && routeState.coords) map.fitTo(routeState.coords);
+  const lvl = t.getAttribute("data-wx-level");
+  if (lvl === "berg" || lvl === "tal") {
+    fcLevel = lvl;
+    renderWeather();
+  }
+});
+
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && selectedId) closePanel();
+});
+
+// --- Live-Daten: Wetter ------------------------------------------------------
+function refreshWeather(force = false) {
+  // Vorhandene Daten bleiben sichtbar, bis neue da sind
+  if (wx.status !== "ok") {
+    wx = { status: "loading" };
+    renderAll();
+  }
+  loadWeather(data.resorts, { force })
+    .then((d) => (wx = { status: "ok", data: d }))
+    .catch((e: Error) => {
+      if (wx.status !== "ok" || force) wx = { status: "error", message: e.message || "Unbekannter Fehler" };
+    })
+    .finally(renderAll);
+}
+
+// Alle 5 Minuten prüfen, ob die Daten älter als 30 Minuten sind
+setInterval(() => {
+  if (document.visibilityState === "visible" && isStale(wx.status === "ok" ? wx.data : null)) refreshWeather();
+}, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && isStale(wx.status === "ok" ? wx.data : null)) refreshWeather();
+});
+
+// --- Live-Daten: Fahrzeiten --------------------------------------------------
+function loadDrives() {
+  drives = { status: "loading" };
+  const s = start;
+  driveTable(s, entries.map((e) => routingPoint(e.resort)))
+    .then((res) => {
+      if (s !== start) return;
+      entries.forEach((e, k) => (e.drive = res[k]));
+      drives = { status: "ok" };
+    })
+    .catch((err: Error) => {
+      if (s !== start) return;
+      entries.forEach((e) => (e.drive = null));
+      drives = { status: "error", message: err.message };
+    })
+    .finally(() => s === start && renderAll());
+}
+
+// --- Startort ------------------------------------------------------------------
+function applyStart(p: Place, { fly = true } = {}) {
+  start = p;
+  saveStart(p);
+  startMarker.setLngLat(p.lon, p.lat);
+  $("start-name").textContent = p.name;
+  $("title-start").textContent = p.name;
+  for (const e of entries) {
+    e.distKm = distanceKm(p.lat, p.lon, e.resort.lat, e.resort.lon);
+    e.drive = null;
+  }
+  loadDrives();
+  renderAll();
+  if (selectedId) {
+    renderPanel(byId(selectedId)!);
+    loadRoute(byId(selectedId)!);
+  } else if (fly) map.resetView(p);
+}
+
+const startForm = $("start-form");
+const startMsg = $("start-msg");
+const startResults = $("start-results");
+const showMsg = (t: string) => {
+  startMsg.textContent = t;
+  startMsg.hidden = !t;
+};
+function setStartFormOpen(open: boolean) {
+  startForm.hidden = !open;
+  $("start-edit").setAttribute("aria-expanded", String(open));
+  $("start-edit").textContent = open ? "schließen" : "ändern";
+  if (open) $<HTMLInputElement>("start-query").focus();
+  else {
+    startResults.innerHTML = "";
+    showMsg("");
+  }
+}
+$("start-edit").addEventListener("click", () => setStartFormOpen(startForm.hidden !== false));
+
+$("start-search").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const q = $<HTMLInputElement>("start-query").value.trim();
+  if (q.length < 2) return;
+  showMsg("Suche …");
+  startResults.innerHTML = "";
+  try {
+    const res = await searchPlaces(q);
+    if (!res.length) return showMsg("Kein Ort gefunden.");
+    showMsg("");
+    startResults.innerHTML = res
+      .map(
+        (p, k) =>
+          `<li><button type="button" data-k="${k}"><strong>${esc(p.name)}</strong><br><span class="muted small">${esc(p.detail)}</span></button></li>`,
+      )
+      .join("");
+    startResults.querySelectorAll<HTMLButtonElement>("button").forEach((b) =>
+      b.addEventListener("click", () => {
+        const p = res[Number(b.dataset.k)];
+        applyStart({ name: p.name, lat: p.lat, lon: p.lon });
+        setStartFormOpen(false);
+      }),
+    );
+  } catch (e) {
+    showMsg((e as Error).message || "Ortssuche nicht erreichbar.");
+  }
+});
+
+$("start-locate").addEventListener("click", async () => {
+  showMsg("Standort wird bestimmt …");
+  try {
+    const pos = await locateMe();
+    const name = await reverseName(pos.lat, pos.lon);
+    applyStart({ name, ...pos });
+    setStartFormOpen(false);
+  } catch (e) {
+    showMsg((e as Error).message);
+  }
+});
+
+let cancelPick: (() => void) | null = null;
+function endPick() {
+  cancelPick?.();
+  cancelPick = null;
+  $("pick-hint").hidden = true;
+}
+$("start-pick").addEventListener("click", () => {
+  endPick();
+  $("pick-hint").hidden = false;
+  closeSidebarOnMobile();
+  cancelPick = map.pickOnce(async (lon, lat) => {
+    $("pick-hint").hidden = true;
+    cancelPick = null;
+    const name = await reverseName(lat, lon);
+    applyStart({ name, lat, lon }, { fly: false });
+    setStartFormOpen(false);
+  });
+});
+$("pick-cancel").addEventListener("click", endPick);
+
+$("start-reset").addEventListener("click", () => {
+  applyStart(DEFAULT_START);
+  setStartFormOpen(false);
+});
+
+// --- Seitenleiste einklappen -------------------------------------------------
+const sidebar = $("sidebar");
+const toggle = $("menu-toggle");
+function setSidebar(open: boolean, persist = true) {
+  sidebar.classList.toggle("open", open);
+  document.body.classList.toggle("sidebar-closed", !open);
+  toggle.hidden = open;
+  toggle.setAttribute("aria-expanded", String(open));
+  if (persist && !isMobile()) {
+    ui.sidebar = open;
+    saveUi();
+  }
+}
+toggle.addEventListener("click", () => setSidebar(true));
+$("sidebar-close").addEventListener("click", () => setSidebar(false));
+function closeSidebarOnMobile() {
+  if (isMobile()) setSidebar(false, false);
+}
+
+$("reset-view").addEventListener("click", () => {
+  closePanel();
+  map.resetView(start);
+  closeSidebarOnMobile();
+});
+
+// --- Start -------------------------------------------------------------------
+setSidebar(isMobile() ? false : ui.sidebar, false);
+setTab(ui.tab);
+applyStart(start, { fly: false });
+refreshWeather();

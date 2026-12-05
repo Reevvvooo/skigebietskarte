@@ -1,0 +1,710 @@
+{
+  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft.",
+  "start": {
+    "name": "Stiefenhofen",
+    "lon": 10.0033,
+    "lat": 47.5929
+  },
+  "resorts": [
+    {
+      "id": "boedele",
+      "name": "Bödele",
+      "region": "Bregenzerwald, Vorarlberg",
+      "land": "AT",
+      "lon": 9.8107,
+      "lat": 47.4114,
+      "pistenKm": 25,
+      "maxHoeheM": 1467,
+      "talHoeheM": 700,
+      "website": "https://www.boedele.info/",
+      "webcams": [
+        {
+          "titel": "Webcams Bödele",
+          "url": "https://www.boedele.info/skigebietsinfos/webcams"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "ofterschwang",
+      "name": "Ofterschwang",
+      "region": "Allgäu",
+      "land": "DE",
+      "lon": 10.2405,
+      "lat": 47.5002,
+      "pistenKm": 16.5,
+      "maxHoeheM": 1405,
+      "talHoeheM": 880,
+      "website": "https://www.go-ofterschwang.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Ofterschwang",
+          "url": "https://www.go-ofterschwang.de/webcams.html"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "balderschwang",
+      "name": "Balderschwang",
+      "region": "Allgäu",
+      "land": "DE",
+      "lon": 10.1043,
+      "lat": 47.4657,
+      "pistenKm": 41,
+      "maxHoeheM": 1500,
+      "talHoeheM": 1000,
+      "website": "https://www.skigebiet-balderschwang.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Balderschwang",
+          "url": "https://www.skigebiet-balderschwang.de/webcams/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "ehrwalder-alm",
+      "name": "Ehrwalder Alm",
+      "region": "Zugspitz Arena, Tirol",
+      "land": "AT",
+      "lon": 10.9731,
+      "lat": 47.3837,
+      "pistenKm": 27.5,
+      "maxHoeheM": 1923,
+      "talHoeheM": 1112,
+      "website": "https://www.almbahn.at/de/",
+      "webcams": [
+        {
+          "titel": "Webcams Ehrwalder Alm",
+          "url": "https://www.almbahn.at/de/service/aktuelles/webcams/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "feldberg",
+      "name": "Feldberg (Seebuck, Grafenmatt, Fahl)",
+      "region": "Schwarzwald",
+      "land": "DE",
+      "lon": 8.0328,
+      "lat": 47.8607,
+      "pistenKm": 28.4,
+      "maxHoeheM": 1450,
+      "talHoeheM": 950,
+      "website": "https://www.feldberg-erlebnis.de/winter",
+      "webcams": [
+        {
+          "titel": "Webcams Feldberg",
+          "url": "https://www.feldberg-erlebnis.de/aktuelles/webcam"
+        }
+      ],
+      "snowReport": "https://www.feldberg-erlebnis.de/aktuelles/schneebericht",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "oberjoch",
+      "name": "Oberjoch",
+      "region": "Allgäu",
+      "land": "DE",
+      "lon": 10.4064,
+      "lat": 47.5164,
+      "pistenKm": 32,
+      "maxHoeheM": 1559,
+      "talHoeheM": 1130,
+      "website": "https://www.bergbahnen-hindelang-oberjoch.de/",
+      "webcams": [
+        {
+          "titel": "Webcams & Wetter Oberjoch",
+          "url": "https://www.bergbahnen-hindelang-oberjoch.de/webcams/"
+        }
+      ],
+      "snowReport": "https://www.bergbahnen-hindelang-oberjoch.de/schneebericht/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "berwang",
+      "name": "Berwang Bichlbach Rinnen",
+      "region": "Zugspitz Arena, Tirol",
+      "land": "AT",
+      "lon": 10.7551,
+      "lat": 47.3909,
+      "pistenKm": 35,
+      "maxHoeheM": 1743,
+      "talHoeheM": 1079,
+      "website": "https://www.berwang.tirol/",
+      "webcams": [
+        {
+          "titel": "Webcams Berwang-Bichlbach",
+          "url": "https://www.berwang.tirol/webcams"
+        }
+      ],
+      "snowReport": "https://www.berwang.tirol/schneehoehen",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "soellereck",
+      "name": "Söllereck",
+      "region": "Allgäu",
+      "land": "DE",
+      "lon": 10.244,
+      "lat": 47.3997,
+      "pistenKm": 14,
+      "maxHoeheM": 1450,
+      "talHoeheM": 820,
+      "website": "https://www.ok-bergbahnen.com/berge/soellereck/",
+      "webcams": [
+        {
+          "titel": "Panomax Söllereck",
+          "url": "https://soellereck.panomax.com/"
+        },
+        {
+          "titel": "Alle Webcams OK Bergbahnen",
+          "url": "https://www.ok-bergbahnen.com/info-service/webcams-wetter/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "laterns",
+      "name": "Laterns Gapfohren",
+      "region": "Vorarlberg",
+      "land": "AT",
+      "lon": 9.7603,
+      "lat": 47.2755,
+      "pistenKm": 27,
+      "maxHoeheM": 1785,
+      "talHoeheM": 1040,
+      "website": "https://www.laterns.net/winter",
+      "webcams": [
+        {
+          "titel": "Webcam Laterns (feratel)",
+          "url": "https://webtv.feratel.com/webtv/?design=v5&cam=5002"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "tannheimer-tal",
+      "name": "Tannheimer Tal",
+      "region": "Tirol",
+      "land": "AT",
+      "lon": 10.51,
+      "lat": 47.4867,
+      "pistenKm": 48.7,
+      "maxHoeheM": 1821,
+      "talHoeheM": 1058,
+      "website": "https://www.tannheimertal.com/de/erleben/winter/skifahren",
+      "webcams": [
+        {
+          "titel": "Webcams Tannheimer Tal",
+          "url": "https://www.tannheimertal.com/de/live/webcams"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
+      "teilgebiete": "Neunerköpfle, Füssener Jöchle, Schattwald-Zöblen, Jungholz, Krinnenalpe-Nesselwängle"
+    },
+    {
+      "id": "oberstaufen",
+      "name": "Oberstaufen (Hochgrat, Imberg, Hündle)",
+      "region": "Allgäu",
+      "land": "DE",
+      "lon": 10.0232,
+      "lat": 47.5208,
+      "pistenKm": 35.6,
+      "maxHoeheM": 1708,
+      "talHoeheM": 745,
+      "website": "https://hochgrat.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Hochgrat",
+          "url": "https://hochgrat.de/service/livecam"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
+      "teilgebiete": "Hochgrat (nur 5 km Skirouten), Steibis-Imberg 17,6 km, Hündle-Thalkirchdorf 18 km"
+    },
+    {
+      "id": "walmendingerhorn",
+      "name": "Walmendingerhorn Heuberg",
+      "region": "Kleinwalsertal, Vorarlberg",
+      "land": "AT",
+      "lon": 10.1545,
+      "lat": 47.3241,
+      "pistenKm": 33.7,
+      "maxHoeheM": 1946,
+      "talHoeheM": 1070,
+      "website": "https://www.ok-bergbahnen.com/berge/walmendingerhorn/",
+      "webcams": [
+        {
+          "titel": "Alle Webcams OK Bergbahnen",
+          "url": "https://www.ok-bergbahnen.com/info-service/webcams-wetter/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "damuels-mellau",
+      "name": "Damüls-Mellau",
+      "region": "Bregenzerwald, Vorarlberg",
+      "land": "AT",
+      "lon": 9.891,
+      "lat": 47.2804,
+      "pistenKm": 75.8,
+      "maxHoeheM": 2050,
+      "talHoeheM": 710,
+      "website": "https://www.damuels-mellau.at/",
+      "webcams": [
+        {
+          "titel": "Webcams Damüls-Mellau",
+          "url": "https://www.damuels-mellau.at/de/webcams-damuels-mellau.html"
+        }
+      ],
+      "snowReport": "https://www.damuels-mellau.at/de/schneebericht.html",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "brandnertal",
+      "name": "Brandnertal",
+      "region": "Vorarlberg",
+      "land": "AT",
+      "lon": 9.7379,
+      "lat": 47.1042,
+      "pistenKm": 47.6,
+      "maxHoeheM": 2000,
+      "talHoeheM": 904,
+      "website": "https://www.vorarlberg-alpenregion.at/brandnertal/de/unsere-bergbahnen/bergbahnen-brandnertal",
+      "webcams": [
+        {
+          "titel": "Webcams Brandnertal",
+          "url": "https://www.vorarlberg-alpenregion.at/brandnertal/de/services/webcams"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "malbun",
+      "name": "Malbun",
+      "region": "Liechtenstein",
+      "land": "LI",
+      "lon": 9.6083,
+      "lat": 47.1026,
+      "pistenKm": 23,
+      "maxHoeheM": 2000,
+      "talHoeheM": 1600,
+      "website": "https://www.bergbahnen.li/",
+      "webcams": [
+        {
+          "titel": "Webcams Malbun",
+          "url": "https://www.bergbahnen.li/malbun/webcams"
+        }
+      ],
+      "snowReport": "https://www.bergbahnen.li/winter/pisten-und-bahnen/schneehoehen",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "lermoos",
+      "name": "Lermoos Grubigstein",
+      "region": "Zugspitz Arena, Tirol",
+      "land": "AT",
+      "lon": 10.8742,
+      "lat": 47.3968,
+      "pistenKm": 26.5,
+      "maxHoeheM": 2100,
+      "talHoeheM": 1004,
+      "website": "https://www.bergbahnen-langes.at/",
+      "webcams": [
+        {
+          "titel": "Webcams Bergbahnen Langes",
+          "url": "https://www.bergbahnen-langes.at/service/webcams/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "fellhorn-kanzelwand",
+      "name": "Fellhorn Kanzelwand",
+      "region": "Allgäu / Kleinwalsertal",
+      "land": "DE",
+      "lon": 10.2648,
+      "lat": 47.3527,
+      "pistenKm": 36,
+      "maxHoeheM": 1967,
+      "talHoeheM": 920,
+      "website": "https://www.ok-bergbahnen.com/berge/fellhorn/",
+      "webcams": [
+        {
+          "titel": "Panomax Kanzelwand",
+          "url": "https://ok-bergbahnen.panomax.com/kanzelwand"
+        },
+        {
+          "titel": "Alle Webcams OK Bergbahnen",
+          "url": "https://www.ok-bergbahnen.com/info-service/webcams-wetter/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "diedamskopf",
+      "name": "Diedamskopf",
+      "region": "Bregenzerwald, Vorarlberg",
+      "land": "AT",
+      "lon": 10.01,
+      "lat": 47.32,
+      "pistenKm": 40,
+      "maxHoeheM": 2060,
+      "talHoeheM": 820,
+      "website": "https://www.diedamskopf.at/",
+      "webcams": [
+        {
+          "titel": "Webcams Diedamskopf",
+          "url": "https://www.diedamskopf.at/de/webcams.html"
+        }
+      ],
+      "snowReport": "https://www.diedamskopf.at/de/wetter.html",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "flumserberg",
+      "name": "Flumserberg",
+      "region": "St. Gallen",
+      "land": "CH",
+      "lon": 9.278,
+      "lat": 47.0926,
+      "pistenKm": 65,
+      "maxHoeheM": 2222,
+      "talHoeheM": 665,
+      "website": "https://www.flumserberg.ch/de",
+      "webcams": [
+        {
+          "titel": "Webcams Flumserberg",
+          "url": "https://www.flumserberg.ch/webcam"
+        }
+      ],
+      "snowReport": "https://www.flumserberg.ch/wetter",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "nebelhorn",
+      "name": "Nebelhorn",
+      "region": "Allgäu",
+      "land": "DE",
+      "lon": 10.2854,
+      "lat": 47.4049,
+      "pistenKm": 12.9,
+      "maxHoeheM": 2224,
+      "talHoeheM": 828,
+      "website": "https://www.ok-bergbahnen.com/berge/nebelhorn/",
+      "webcams": [
+        {
+          "titel": "Panomax Nebelhorn",
+          "url": "https://ok-bergbahnen.panomax.com/nebelhorn"
+        },
+        {
+          "titel": "Alle Webcams OK Bergbahnen",
+          "url": "https://www.ok-bergbahnen.com/info-service/webcams-wetter/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "pizol",
+      "name": "Pizol",
+      "region": "St. Gallen",
+      "land": "CH",
+      "lon": 9.4325,
+      "lat": 47.0326,
+      "pistenKm": 53,
+      "maxHoeheM": 2250,
+      "talHoeheM": 509,
+      "website": "https://pizol.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Pizol",
+          "url": "https://pizol.com/aktuell/webcam/"
+        }
+      ],
+      "snowReport": "https://pizol.com/aktuell/wetter/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "warth-schroecken",
+      "name": "Warth Schröcken (Ski Arlberg)",
+      "region": "Vorarlberg",
+      "land": "AT",
+      "lon": 10.1864,
+      "lat": 47.2597,
+      "pistenKm": 300,
+      "maxHoeheM": 2050,
+      "talHoeheM": 1270,
+      "website": "https://www.warth-schroecken.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Ski Arlberg",
+          "url": "https://www.skiarlberg.at/de/live-infos/webcams"
+        }
+      ],
+      "snowReport": "https://www.skiarlberg.at/de/live-infos/schnee-lawinenwarnbericht",
+      "verified": true,
+      "quelle": "Pisten: Lech Zürs in Zahlen 2026 (Ski Arlberg gesamt); Höhen: Saloberkopf 2.050 m laut Reiseportalen",
+      "verbund": "Ski Arlberg"
+    },
+    {
+      "id": "silvretta-montafon",
+      "name": "Silvretta Montafon",
+      "region": "Montafon, Vorarlberg",
+      "land": "AT",
+      "lon": 9.9197,
+      "lat": 47.0802,
+      "pistenKm": 141.6,
+      "maxHoeheM": 2430,
+      "talHoeheM": 700,
+      "website": "https://www.silvretta-montafon.at/de",
+      "webcams": [
+        {
+          "titel": "Webcams Silvretta Montafon",
+          "url": "https://www.silvretta-montafon.at/de/webcams"
+        }
+      ],
+      "snowReport": "https://www.silvretta-montafon.at/de/schneebericht",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "lech-zuers",
+      "name": "Lech Zürs (Ski Arlberg)",
+      "region": "Vorarlberg",
+      "land": "AT",
+      "lon": 10.1422,
+      "lat": 47.2075,
+      "pistenKm": 300,
+      "maxHoeheM": 2450,
+      "talHoeheM": 1444,
+      "website": "https://www.lechzuers.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Ski Arlberg",
+          "url": "https://www.skiarlberg.at/de/live-infos/webcams"
+        }
+      ],
+      "snowReport": "https://www.skiarlberg.at/de/live-infos/schnee-lawinenwarnbericht",
+      "verified": true,
+      "quelle": "Pisten und Talhöhe: Lech Zürs in Zahlen 2026; höchster Punkt laut Reiseportalen",
+      "verbund": "Ski Arlberg",
+      "hinweis": "Höchster Punkt unsicher: Quellen nennen 2.420 bis 2.450 m."
+    },
+    {
+      "id": "arosa-lenzerheide",
+      "name": "Arosa Lenzerheide",
+      "region": "Graubünden",
+      "land": "CH",
+      "lon": 9.5584,
+      "lat": 46.728,
+      "pistenKm": 225,
+      "maxHoeheM": 2865,
+      "talHoeheM": 1229,
+      "website": "https://arosalenzerheide.swiss/de",
+      "webcams": [
+        {
+          "titel": "Webcams Arosa Lenzerheide",
+          "url": "https://arosalenzerheide.swiss/de/Skigebiet/Aktuell/Webcams"
+        }
+      ],
+      "snowReport": "https://arosalenzerheide.swiss/de/Skigebiet/Aktuell/Wetter",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "st-anton",
+      "name": "St. Anton (Ski Arlberg)",
+      "region": "Tirol",
+      "land": "AT",
+      "lon": 10.2664,
+      "lat": 47.1289,
+      "pistenKm": 300,
+      "maxHoeheM": 2811,
+      "talHoeheM": 1304,
+      "website": "https://www.stantonamarlberg.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Ski Arlberg",
+          "url": "https://www.skiarlberg.at/de/live-infos/webcams"
+        }
+      ],
+      "snowReport": "https://www.skiarlberg.at/de/live-infos/schnee-lawinenwarnbericht",
+      "verified": true,
+      "quelle": "Pisten: Lech Zürs in Zahlen 2026 (Ski Arlberg gesamt); Höhen: skiresort.info (abgerufen 05.12.2026)",
+      "verbund": "Ski Arlberg"
+    },
+    {
+      "id": "davos-klosters",
+      "name": "Davos Klosters",
+      "region": "Graubünden",
+      "land": "CH",
+      "lon": 9.842,
+      "lat": 46.8097,
+      "pistenKm": 224,
+      "maxHoeheM": 2844,
+      "talHoeheM": 810,
+      "website": "https://www.davosklostersmountains.ch/de",
+      "webcams": [
+        {
+          "titel": "Webcams Davos Klosters",
+          "url": "https://www.davosklostersmountains.ch/de/mountains/winter/live-info/webcams"
+        }
+      ],
+      "snowReport": "https://www.davosklostersmountains.ch/de/mountains/winter/live-info/aktuelle-betriebsinfos",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
+      "teilgebiete": "Parsenn 95,5 km, Rinerhorn 51,5 km, Jakobshorn 41,2 km, Madrisa 26 km, Schatzalp und kleinere Lifte; Pischa ohne präparierte Pisten"
+    },
+    {
+      "id": "ischgl",
+      "name": "Ischgl (Silvretta Arena)",
+      "region": "Paznaun, Tirol",
+      "land": "AT",
+      "lon": 10.2913,
+      "lat": 47.012,
+      "pistenKm": 239,
+      "maxHoeheM": 2872,
+      "talHoeheM": 1360,
+      "website": "https://www.ischgl.com/de/winter",
+      "webcams": [
+        {
+          "titel": "Webcams Ischgl",
+          "url": "https://www.ischgl.com/de/reise-planen/webcams"
+        }
+      ],
+      "snowReport": "https://www.ischgl.com/de/winter/schneebericht",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "zugspitze",
+      "name": "Zugspitze",
+      "region": "Werdenfelser Land, Bayern",
+      "land": "DE",
+      "lon": 10.98,
+      "lat": 47.4134,
+      "pistenKm": 17,
+      "maxHoeheM": 2650,
+      "talHoeheM": 2000,
+      "website": "https://zugspitze.de/de",
+      "webcams": [
+        {
+          "titel": "Webcams Zugspitze",
+          "url": "https://zugspitze.de/de/Service-Informationen/Webcams"
+        },
+        {
+          "titel": "Panomax Zugspitze Gipfel",
+          "url": "https://zugspitze.panomax.com/"
+        }
+      ],
+      "snowReport": "https://zugspitze.de/de/Service-Informationen/Wetter",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "anfahrt": {
+        "name": "Talstation Seilbahn Zugspitze (Eibsee)",
+        "lat": 47.4566,
+        "lon": 10.9922
+      }
+    },
+    {
+      "id": "laax-flims",
+      "name": "Laax Flims",
+      "region": "Graubünden",
+      "land": "CH",
+      "lon": 9.2581,
+      "lat": 46.8064,
+      "pistenKm": 176,
+      "maxHoeheM": 3018,
+      "talHoeheM": 1100,
+      "website": "https://www.laax.com/",
+      "webcams": [
+        {
+          "titel": "Webcams LAAX",
+          "url": "https://www.laax.com/de/webcams"
+        }
+      ],
+      "snowReport": "https://www.laax.com/de/weather",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "kaunertal",
+      "name": "Kaunertaler Gletscher",
+      "region": "Tirol",
+      "land": "AT",
+      "lon": 10.72,
+      "lat": 46.87,
+      "pistenKm": 55,
+      "maxHoeheM": 3113,
+      "talHoeheM": 2150,
+      "website": "https://www.kaunertaler-gletscher.at/",
+      "webcams": [
+        {
+          "titel": "Webcams Kaunertaler Gletscher",
+          "url": "https://www.kaunertaler-gletscher.at/webcam.html"
+        }
+      ],
+      "snowReport": "https://www.kaunertaler-gletscher.at/kaunertaler-gletscher/wetter.html",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "pitztal",
+      "name": "Pitztaler Gletscher",
+      "region": "Tirol",
+      "land": "AT",
+      "lon": 10.87,
+      "lat": 46.93,
+      "pistenKm": 41,
+      "maxHoeheM": 3440,
+      "talHoeheM": 2685,
+      "website": "https://www.pitztaler-gletscher.at/",
+      "webcams": [
+        {
+          "titel": "Webcams Pitztaler Gletscher",
+          "url": "https://www.pitztaler-gletscher.at/webcam"
+        }
+      ],
+      "snowReport": "https://www.pitztaler-gletscher.at/wetter",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    }
+  ]
+}

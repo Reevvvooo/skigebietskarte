@@ -1,0 +1,32 @@
+# Skigebiete rund um Stiefenhofen – 3D-Karte
+
+Statische Webapp mit 32 Skigebieten in Allgäu, Vorarlberg, Tirol, Liechtenstein und der Schweiz auf einer 3D-Karte.
+
+- 3D-Gelände mit Satellitenbild (MapLibre GL JS)
+- Infopanel je Gebiet: Pisten, Höhen, Webseite, Webcams, Schneebericht, Lawinenlage
+- Schnee und Wetter live (Modellwerte von Open-Meteo, Berg und Tal, 6 Tage)
+- Frei wählbarer Startort mit Fahrzeit und Autoroute (OSRM)
+- Live-Ranking nach Schnee (60 P.), Erreichbarkeit (25 P.) und Wetter (15 P.)
+- Sortier- und durchsuchbare Liste, Filter nach Höhe und Land, mobil bedienbar
+
+Kein API-Key nötig: alle Dienste sind frei nutzbar.
+
+## Entwicklung
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # Ausgabe in dist/
+```
+
+Gebietsdaten stehen in `src/data/resorts.json`. Jeder Push auf `main` baut die Seite über GitHub Actions und veröffentlicht sie auf GitHub Pages.
+
+## Quellen und Attribution
+
+- Satellitenbild: [Sentinel-2 cloudless](https://s2maps.eu) von EOX IT Services GmbH (enthält modifizierte Copernicus-Sentinel-Daten 2020), CC BY-NC-SA 4.0
+- Höhendaten: [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (AWS Open Data)
+- Wetter und Schnee: [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0
+- Routing: [OSRM](https://project-osrm.org/), Ortssuche: [Nominatim](https://nominatim.org/), Kartendaten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright)
+- Pistenkilometer und Höhen: skiresort.info und Angaben der Betreiber, geprüft am 05.12.2026
+
+Wegen des Satellitenbilds (CC BY-NC-SA) und der Open-Meteo-Bedingungen ist die Seite nur für nicht kommerzielle Nutzung gedacht.

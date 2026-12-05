@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Skigebiete rund um Stiefenhofen – 3D-Karte</title>
+    <meta name="description" content="32 Skigebiete in Allgäu, Vorarlberg, Tirol und der Schweiz auf einer 3D-Karte mit Schnee, Wetter, Fahrzeit und Live-Ranking." />
+  </head>
+  <body class="labels-on">
+    <div id="map" aria-label="3D-Karte"></div>
+
+    <button id="menu-toggle" class="menu-toggle" aria-controls="sidebar" aria-expanded="true" hidden>☰ Gebiete & Ranking</button>
+
+    <div id="pick-hint" class="pick-hint" hidden>
+      Klicke auf die Karte, um den Startort zu setzen. <button id="pick-cancel" class="linkish">Abbrechen</button>
+    </div>
+
+    <aside id="sidebar" class="sidebar open" aria-label="Startort, Gebietsliste und Ranking">
+      <header class="sidebar-head">
+        <h1>Skigebiete rund um <span id="title-start">Stiefenhofen</span></h1>
+        <button id="sidebar-close" class="icon-btn" aria-label="Seitenleiste einklappen" title="Einklappen">«</button>
+      </header>
+
+      <section class="start-box" aria-label="Startort">
+        <div class="start-current">
+          <span class="start-dot" aria-hidden="true"></span>
+          <span>Start: <strong id="start-name">Stiefenhofen</strong></span>
+          <button id="start-edit" class="linkish" aria-expanded="false" aria-controls="start-form">ändern</button>
+        </div>
+        <div id="start-form" class="start-form" hidden>
+          <form id="start-search" class="row">
+            <input id="start-query" type="search" placeholder="Ort oder Adresse …" autocomplete="off" aria-label="Ort suchen" />
+            <button class="btn btn-small" type="submit">Suchen</button>
+          </form>
+          <p id="start-msg" class="muted small" hidden></p>
+          <ul id="start-results" class="start-results"></ul>
+          <div class="row wrap">
+            <button id="start-locate" class="btn btn-small" type="button">📍 Mein Standort</button>
+            <button id="start-pick" class="btn btn-small" type="button">🖱️ Auf Karte wählen</button>
+            <button id="start-reset" class="btn btn-small" type="button">↺ Stiefenhofen</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-btn-list" aria-selected="true" aria-controls="tab-list">Gebiete</button>
+        <button role="tab" id="tab-btn-ranking" aria-selected="false" aria-controls="tab-ranking">🏆 Ranking</button>
+      </div>
+
+      <!-- Gebiete -->
+      <section id="tab-list" class="tab-panel" role="tabpanel">
+        <div class="row">
+          <input id="search" type="search" placeholder="Gebiet suchen …" aria-label="Gebiet suchen" />
+          <select id="sort" aria-label="Sortierung">
+            <option value="nah">Nächste zuerst</option>
+            <option value="name">Name A–Z</option>
+            <option value="pisten">Pistenlänge</option>
+            <option value="hoehe">Höchster Punkt</option>
+            <option value="schnee">Schneehöhe</option>
+            <option value="ranking">Ranking-Punkte</option>
+          </select>
+        </div>
+
+        <details id="filter-box" class="filter-box">
+          <summary>Filter & Legende</summary>
+          <h2>Höchster Punkt</h2>
+          <div id="hoehen-filter" class="filter"></div>
+          <h2>Land</h2>
+          <div id="land-filter" class="filter filter-inline"></div>
+          <h2>Pistenlänge (Pinfarbe)</h2>
+          <ul id="legende" class="legende"></ul>
+        </details>
+
+        <h2 class="list-head">Gebiete <span id="count" class="muted"></span></h2>
+        <ul id="resort-list" class="resort-list"></ul>
+      </section>
+
+      <!-- Ranking -->
+      <section id="tab-ranking" class="tab-panel" role="tabpanel" hidden>
+        <div class="row rank-head">
+          <div class="seg" role="group" aria-label="Tag für das Ranking">
+            <button data-day="0" aria-pressed="true">Heute</button>
+            <button data-day="1" aria-pressed="false">Morgen</button>
+          </div>
+          <span id="rank-stand" class="muted small"></span>
+        </div>
+        <ol id="rank-list" class="rank-list"></ol>
+        <details class="rank-info">
+          <summary>So wird gerechnet</summary>
+          <p>Bis zu 100 Punkte, live aus Open-Meteo, automatisch alle 30 Minuten neu:</p>
+          <ul>
+            <li><strong>Schnee, bis 60 P.:</strong> Schneehöhe am Berg (40, voll ab 150 cm), im Tal (10, voll ab 50 cm), Neuschnee der letzten 72 h (10, voll ab 30 cm).</li>
+            <li><strong>Erreichbarkeit, bis 25 P.:</strong> Fahrzeit ab Startort, volle Punkte bis 30 min, null ab 4 h. Ohne Routing ersatzweise die Luftlinie.</li>
+            <li><strong>Wetter, bis 15 P.:</strong> Wetterlage, Wind und Temperatur am Berg für den gewählten Tag.</li>
+          </ul>
+          <p>Schneehöhen sind Modellwerte, keine Messung der Bergbahnen. Filter aus dem Tab „Gebiete“ gelten auch hier.</p>
+        </details>
+      </section>
+
+      <footer class="sidebar-foot">
+        <label class="toggle"><input id="labels-toggle" type="checkbox" checked /> Namen auf der Karte</label>
+        <button id="reset-view" class="btn btn-small">Zurück zum Startort</button>
+        <p class="sources">
+          Satellitenbild: Sentinel-2 cloudless (EOX, CC BY-NC-SA 4.0) · Höhendaten: Mapzen Terrain Tiles (AWS) ·
+          Wetter und Schnee: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0, Modellwerte) ·
+          Routing: OSRM, Ortssuche: Nominatim, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> ·
+          Gebietsdaten: skiresort.info und Betreiberangaben, geprüft am 05.12.2026.
+        </p>
+      </footer>
+    </aside>
+
+    <article id="panel" class="panel" hidden aria-live="polite"></article>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
