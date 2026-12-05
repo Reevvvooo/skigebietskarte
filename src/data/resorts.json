@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft.",
+  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft. Frankreich, Italien und weitere Schweizer Gebiete ergänzt am 05.12.2026 nach demselben Verfahren (108 Links geprüft).",
   "start": {
     "name": "Stiefenhofen",
     "lon": 10.0033,
@@ -703,6 +703,864 @@
         }
       ],
       "snowReport": "https://www.pitztaler-gletscher.at/wetter",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "3-vallees",
+      "name": "Les 3 Vallées (Courchevel, Méribel, Val Thorens)",
+      "region": "Tarentaise, Savoyen",
+      "land": "FR",
+      "lon": 6.5685,
+      "lat": 45.3897,
+      "pistenKm": 600,
+      "maxHoeheM": 3230,
+      "talHoeheM": 1100,
+      "website": "https://www.les3vallees.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Les 3 Vallées",
+          "url": "https://www.les3vallees.com/fr/live/webcams"
+        }
+      ],
+      "snowReport": "https://www.les3vallees.com/fr/live/ouverture-des-pistes-et-remontees",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "les-arcs",
+      "name": "Les Arcs (Paradiski)",
+      "region": "Tarentaise, Savoyen",
+      "land": "FR",
+      "lon": 6.7788,
+      "lat": 45.5734,
+      "pistenKm": 200,
+      "maxHoeheM": 3226,
+      "talHoeheM": 1200,
+      "website": "https://www.lesarcs.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Les Arcs",
+          "url": "https://www.lesarcs.com/fr/webcams"
+        }
+      ],
+      "snowReport": "https://www.lesarcs.com/fr/les-arcs-en-direct",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Über die Seilbahn Vanoise Express mit La Plagne verbunden (Paradiski, zusammen rund 425 km)."
+    },
+    {
+      "id": "la-plagne",
+      "name": "La Plagne (Paradiski)",
+      "region": "Tarentaise, Savoyen",
+      "land": "FR",
+      "lon": 6.6744,
+      "lat": 45.5059,
+      "pistenKm": 225,
+      "maxHoeheM": 3167,
+      "talHoeheM": 1207,
+      "website": "https://www.la-plagne.com/",
+      "webcams": [
+        {
+          "titel": "Webcams La Plagne",
+          "url": "https://www.la-plagne.com/decouvrir-la-plagne/domaine-skiable/webcams"
+        }
+      ],
+      "snowReport": "https://www.la-plagne.com/meteo",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Über die Seilbahn Vanoise Express mit Les Arcs verbunden (Paradiski, zusammen rund 425 km)."
+    },
+    {
+      "id": "tignes-val-disere",
+      "name": "Tignes – Val d'Isère",
+      "region": "Tarentaise, Savoyen",
+      "land": "FR",
+      "lon": 6.9076,
+      "lat": 45.4697,
+      "pistenKm": 300,
+      "maxHoeheM": 3456,
+      "talHoeheM": 1550,
+      "website": "https://www.tignes.net/",
+      "webcams": [
+        {
+          "titel": "Webcams Tignes",
+          "url": "https://www.tignes.net/webcams"
+        },
+        {
+          "titel": "Webcams Val d'Isère",
+          "url": "https://www.valdisere.com/live/webcams/"
+        }
+      ],
+      "snowReport": "https://www.valdisere.com/live/enneigement/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "chamonix",
+      "name": "Chamonix Mont-Blanc",
+      "region": "Haute-Savoie (Hochsavoyen)",
+      "land": "FR",
+      "lon": 6.87,
+      "lat": 45.9231,
+      "pistenKm": 169,
+      "maxHoeheM": 2765,
+      "talHoeheM": 1000,
+      "website": "https://www.chamonix.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Chamonix",
+          "url": "https://www.chamonix.com/webcams"
+        }
+      ],
+      "snowReport": "https://www.chamonix.com/infos-live",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
+      "teilgebiete": "Grands Montets, Brévent-Flégère, Balme, Les Houches (nicht direkt verbunden)"
+    },
+    {
+      "id": "portes-du-soleil",
+      "name": "Les Portes du Soleil (Avoriaz, Morzine, Châtel)",
+      "region": "Haute-Savoie / Wallis",
+      "land": "FR",
+      "lon": 6.7091,
+      "lat": 46.18,
+      "pistenKm": 580,
+      "maxHoeheM": 2254,
+      "talHoeheM": 985,
+      "website": "https://www.portesdusoleil.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Portes du Soleil",
+          "url": "https://www.portesdusoleil.com/webcams/"
+        }
+      ],
+      "snowReport": "https://www.portesdusoleil.com/meteo-enneigement-portes-du-soleil/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Grenzüberschreitend zwischen Frankreich und der Schweiz."
+    },
+    {
+      "id": "grand-massif",
+      "name": "Grand Massif (Flaine)",
+      "region": "Haute-Savoie (Hochsavoyen)",
+      "land": "FR",
+      "lon": 6.6904,
+      "lat": 46.0069,
+      "pistenKm": 265,
+      "maxHoeheM": 2480,
+      "talHoeheM": 697,
+      "website": "https://www.grand-massif.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Grand Massif",
+          "url": "https://www.grand-massif.com/webcams/"
+        }
+      ],
+      "snowReport": "https://www.grand-massif.com/infos-ouverture-pistes/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "alpe-d-huez",
+      "name": "Alpe d'Huez",
+      "region": "Isère",
+      "land": "FR",
+      "lon": 6.0699,
+      "lat": 45.0924,
+      "pistenKm": 250,
+      "maxHoeheM": 3330,
+      "talHoeheM": 1125,
+      "website": "https://www.alpedhuez.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Alpe d'Huez",
+          "url": "https://www.alpedhuez.com/fr/webcams/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "les-2-alpes",
+      "name": "Les 2 Alpes",
+      "region": "Isère",
+      "land": "FR",
+      "lon": 6.1238,
+      "lat": 45.01,
+      "pistenKm": 220,
+      "maxHoeheM": 3523,
+      "talHoeheM": 1280,
+      "website": "https://www.les2alpes.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Les 2 Alpes",
+          "url": "https://www.les2alpes.com/hiver/live/webcams/"
+        }
+      ],
+      "snowReport": "https://www.les2alpes.com/hiver/live/etat-des-pistes-en-live/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "megeve",
+      "name": "Megève Saint-Gervais (Évasion Mont-Blanc)",
+      "region": "Haute-Savoie (Hochsavoyen)",
+      "land": "FR",
+      "lon": 6.6179,
+      "lat": 45.8567,
+      "pistenKm": 185,
+      "maxHoeheM": 2353,
+      "talHoeheM": 850,
+      "website": "https://www.evasionmontblanc.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Megève",
+          "url": "https://www.megeve-tourisme.fr/informations-pratiques/infos-live/webcams/"
+        }
+      ],
+      "snowReport": "https://www.megeve-tourisme.fr/informations-pratiques/infos-live/enneigement/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "serre-chevalier",
+      "name": "Serre Chevalier",
+      "region": "Hautes-Alpes",
+      "land": "FR",
+      "lon": 6.5926,
+      "lat": 44.9325,
+      "pistenKm": 250,
+      "maxHoeheM": 2800,
+      "talHoeheM": 1200,
+      "website": "https://www.serre-chevalier.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Serre Chevalier",
+          "url": "https://www.serre-chevalier.com/fr/domaine-skiable/webcam-live-serre-chevalier-briancon"
+        }
+      ],
+      "snowReport": "https://www.serre-chevalier.com/fr/domaine-skiable/plan-pistes-interactif",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "les-sybelles",
+      "name": "Les Sybelles",
+      "region": "Maurienne, Savoyen",
+      "land": "FR",
+      "lon": 6.2682,
+      "lat": 45.2402,
+      "pistenKm": 275,
+      "maxHoeheM": 2620,
+      "talHoeheM": 1100,
+      "website": "https://www.sybelles.ski/",
+      "webcams": [
+        {
+          "titel": "Webcams Les Sybelles",
+          "url": "https://www.sybelles.ski/webcams/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "groeden",
+      "name": "Gröden / Seiser Alm",
+      "region": "Dolomiten, Südtirol",
+      "land": "IT",
+      "lon": 11.7601,
+      "lat": 46.5552,
+      "pistenKm": 243,
+      "maxHoeheM": 2518,
+      "talHoeheM": 1227,
+      "website": "https://www.valgardena.it/de/",
+      "webcams": [
+        {
+          "titel": "Webcams Gröden",
+          "url": "https://www.valgardena.it/de/webcams-groeden/"
+        },
+        {
+          "titel": "Webcams Seiser Alm",
+          "url": "https://www.seiseralm.it/de/info-service/aktuelle-infos/webcams.html"
+        }
+      ],
+      "snowReport": "https://www.valgardena.it/de/winterurlaub-dolomiten/pisten-lifte-groeden/offene-anlagen/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
+      "teilgebiete": "Gröden und Seiser Alm (verbunden)",
+      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski."
+    },
+    {
+      "id": "alta-badia",
+      "name": "Alta Badia",
+      "region": "Dolomiten, Südtirol",
+      "land": "IT",
+      "lon": 11.874,
+      "lat": 46.5496,
+      "pistenKm": 130,
+      "maxHoeheM": 2778,
+      "talHoeheM": 1324,
+      "website": "https://www.altabadia.org/de/",
+      "webcams": [
+        {
+          "titel": "Webcams Alta Badia",
+          "url": "https://www.altabadia.org/de/webcams-alta-badia-livecam"
+        }
+      ],
+      "snowReport": "https://www.altabadia.org/de/pistenplan-alta-badia/skilifte-alta-badia",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski."
+    },
+    {
+      "id": "kronplatz",
+      "name": "Kronplatz",
+      "region": "Pustertal, Südtirol",
+      "land": "IT",
+      "lon": 11.9503,
+      "lat": 46.7767,
+      "pistenKm": 125,
+      "maxHoeheM": 2275,
+      "talHoeheM": 973,
+      "website": "https://www.kronplatz.com/de",
+      "webcams": [
+        {
+          "titel": "Webcams Kronplatz",
+          "url": "https://www.kronplatz.com/de/planen-buchen/webcams"
+        }
+      ],
+      "snowReport": "https://www.kronplatz.com/de/der-kronplatz/pisten-anlagen",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Teil des Skipassverbunds Dolomiti Superski."
+    },
+    {
+      "id": "cortina",
+      "name": "Cortina d'Ampezzo",
+      "region": "Dolomiten, Venetien",
+      "land": "IT",
+      "lon": 12.1396,
+      "lat": 46.5367,
+      "pistenKm": 120,
+      "maxHoeheM": 2828,
+      "talHoeheM": 1217,
+      "website": "https://cortina.dolomiti.org/",
+      "webcams": [
+        {
+          "titel": "Webcams Cortina",
+          "url": "https://cortina.dolomiti.org/it/inverno/info/webcam/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Teil des Skipassverbunds Dolomiti Superski."
+    },
+    {
+      "id": "arabba",
+      "name": "Arabba / Marmolada",
+      "region": "Dolomiten, Venetien",
+      "land": "IT",
+      "lon": 11.8741,
+      "lat": 46.4972,
+      "pistenKm": 63,
+      "maxHoeheM": 3269,
+      "talHoeheM": 1446,
+      "website": "https://www.arabba.it/",
+      "webcams": [
+        {
+          "titel": "Webcams Arabba",
+          "url": "https://www.arabba.it/de/webcam-arabba-dolomiten/43-0.html"
+        }
+      ],
+      "snowReport": "https://www.arabba.it/de/information/lifte/45-0.html",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski."
+    },
+    {
+      "id": "val-di-fassa",
+      "name": "Val di Fassa (Canazei, Campitello)",
+      "region": "Dolomiten, Trentino",
+      "land": "IT",
+      "lon": 11.7711,
+      "lat": 46.4769,
+      "pistenKm": 55.2,
+      "maxHoeheM": 2485,
+      "talHoeheM": 1320,
+      "website": "https://www.fassa.com/de",
+      "webcams": [
+        {
+          "titel": "Webcams Fassatal",
+          "url": "https://www.fassa.com/de/webcams-und-wetter/webcams"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski."
+    },
+    {
+      "id": "drei-zinnen",
+      "name": "3 Zinnen Dolomiten",
+      "region": "Hochpustertal, Südtirol",
+      "land": "IT",
+      "lon": 12.3871,
+      "lat": 46.672,
+      "pistenKm": 86.4,
+      "maxHoeheM": 2225,
+      "talHoeheM": 1130,
+      "website": "https://www.dreizinnen.com/de",
+      "webcams": [
+        {
+          "titel": "Webcams 3 Zinnen",
+          "url": "https://www.dreizinnen.com/de/webcams"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Teil des Skipassverbunds Dolomiti Superski."
+    },
+    {
+      "id": "livigno",
+      "name": "Livigno",
+      "region": "Lombardei",
+      "land": "IT",
+      "lon": 10.136,
+      "lat": 46.5382,
+      "pistenKm": 115,
+      "maxHoeheM": 2798,
+      "talHoeheM": 1816,
+      "website": "https://www.livigno.eu/",
+      "webcams": [
+        {
+          "titel": "Webcams Livigno",
+          "url": "https://www.livigno.eu/webcam"
+        }
+      ],
+      "snowReport": "https://www.livigno.eu/dati-neve",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "bormio",
+      "name": "Bormio",
+      "region": "Lombardei",
+      "land": "IT",
+      "lon": 10.3775,
+      "lat": 46.4677,
+      "pistenKm": 50,
+      "maxHoeheM": 3017,
+      "talHoeheM": 1200,
+      "website": "https://www.bormioski.eu/",
+      "webcams": [
+        {
+          "titel": "Webcams Bormio",
+          "url": "https://www.bormioski.eu/webcam-bormio/"
+        }
+      ],
+      "snowReport": "https://www.bormioski.eu/bollettino-neve/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "madonna-di-campiglio",
+      "name": "Madonna di Campiglio (Skiarea Campiglio)",
+      "region": "Trentino",
+      "land": "IT",
+      "lon": 10.827,
+      "lat": 46.227,
+      "pistenKm": 155,
+      "maxHoeheM": 2504,
+      "talHoeheM": 852,
+      "website": "https://www.ski.it/de",
+      "webcams": [
+        {
+          "titel": "Webcams Skiarea Campiglio",
+          "url": "https://www.ski.it/de/live-infos/webcams-livecams"
+        }
+      ],
+      "snowReport": "https://www.ski.it/de/live-infos/schneebericht",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "tonale",
+      "name": "Pontedilegno – Tonale",
+      "region": "Lombardei / Trentino",
+      "land": "IT",
+      "lon": 10.5818,
+      "lat": 46.258,
+      "pistenKm": 100,
+      "maxHoeheM": 3000,
+      "talHoeheM": 1121,
+      "website": "https://www.pontedilegnotonale.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Pontedilegno-Tonale",
+          "url": "https://www.pontedilegnotonale.com/it/webcam/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "schnalstal",
+      "name": "Schnalstaler Gletscher",
+      "region": "Vinschgau, Südtirol",
+      "land": "IT",
+      "lon": 10.7827,
+      "lat": 46.7565,
+      "pistenKm": 42,
+      "maxHoeheM": 3212,
+      "talHoeheM": 2011,
+      "website": "https://www.schnalstal.com/de/",
+      "webcams": [
+        {
+          "titel": "Webcams Schnalstal",
+          "url": "https://www.schnalstal.com/de/webcam-schnalstal"
+        }
+      ],
+      "snowReport": "https://www.schnalstal.com/de/geoeffnete-skigebiete-suedtirol-italien/pisten-lifte-schnalstal",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "sulden",
+      "name": "Sulden am Ortler",
+      "region": "Vinschgau, Südtirol",
+      "land": "IT",
+      "lon": 10.5843,
+      "lat": 46.528,
+      "pistenKm": 40.2,
+      "maxHoeheM": 3250,
+      "talHoeheM": 1900,
+      "website": "https://seilbahnensulden.it/",
+      "webcams": [
+        {
+          "titel": "Webcams Sulden",
+          "url": "https://seilbahnensulden.it/webcam-wetter/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "cervinia",
+      "name": "Breuil-Cervinia (Matterhorn)",
+      "region": "Aostatal",
+      "land": "IT",
+      "lon": 7.6304,
+      "lat": 45.9356,
+      "pistenKm": 322,
+      "maxHoeheM": 3899,
+      "talHoeheM": 1562,
+      "website": "https://www.cervinia.it/",
+      "webcams": [
+        {
+          "titel": "Webcams Cervinia",
+          "url": "https://www.cervinia.it/webcam/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "verbund": "Matterhorn Ski Paradise"
+    },
+    {
+      "id": "courmayeur",
+      "name": "Courmayeur",
+      "region": "Aostatal",
+      "land": "IT",
+      "lon": 6.9462,
+      "lat": 45.8317,
+      "pistenKm": 41.5,
+      "maxHoeheM": 2755,
+      "talHoeheM": 1205,
+      "website": "https://www.courmayeur-montblanc.com/",
+      "webcams": [
+        {
+          "titel": "Meteo & Cam Courmayeur",
+          "url": "https://www.courmayeur-montblanc.com/meteo-cam/"
+        }
+      ],
+      "snowReport": "https://www.courmayeur-montblanc.com/piste-impianti/situazione-live/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "monterosa",
+      "name": "Monterosa Ski",
+      "region": "Aostatal / Piemont",
+      "land": "IT",
+      "lon": 7.8251,
+      "lat": 45.8728,
+      "pistenKm": 132,
+      "maxHoeheM": 3275,
+      "talHoeheM": 1212,
+      "website": "https://monterosaski.eu/",
+      "webcams": [
+        {
+          "titel": "Webcams Monterosa Ski",
+          "url": "https://monterosaski.eu/webcam"
+        }
+      ],
+      "snowReport": "https://monterosaski.eu/esperienze/quali-sono-gli-impianti-e-le-piste-aperti-25257",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "via-lattea",
+      "name": "Via Lattea (Sestriere)",
+      "region": "Piemont",
+      "land": "IT",
+      "lon": 6.8787,
+      "lat": 44.9585,
+      "pistenKm": 400,
+      "maxHoeheM": 2789,
+      "talHoeheM": 1538,
+      "website": "https://www.vialattea.it/",
+      "webcams": [
+        {
+          "titel": "Webcams Via Lattea",
+          "url": "https://www.vialattea.it/webcam/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Grenzüberschreitend mit Montgenèvre (Frankreich)."
+    },
+    {
+      "id": "zermatt",
+      "name": "Zermatt (Matterhorn)",
+      "region": "Wallis",
+      "land": "CH",
+      "lon": 7.7493,
+      "lat": 46.0212,
+      "pistenKm": 322,
+      "maxHoeheM": 3899,
+      "talHoeheM": 1562,
+      "website": "https://www.matterhornparadise.ch/de",
+      "webcams": [
+        {
+          "titel": "Webcams Zermatt Bergbahnen",
+          "url": "https://www.matterhornparadise.ch/de/informationen/webcams"
+        },
+        {
+          "titel": "Webcams Zermatt Tourismus",
+          "url": "https://zermatt.swiss/info/webcams"
+        }
+      ],
+      "snowReport": "https://www.matterhornparadise.ch/de/informationen/schneebericht",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "verbund": "Matterhorn Ski Paradise",
+      "anfahrt": {
+        "name": "Täsch (autofreies Zermatt, weiter mit dem Zug)",
+        "lat": 46.0677,
+        "lon": 7.777
+      }
+    },
+    {
+      "id": "verbier",
+      "name": "Verbier (4 Vallées)",
+      "region": "Wallis",
+      "land": "CH",
+      "lon": 7.2287,
+      "lat": 46.0961,
+      "pistenKm": 412,
+      "maxHoeheM": 3330,
+      "talHoeheM": 1350,
+      "website": "https://verbier4vallees.ch/de",
+      "webcams": [
+        {
+          "titel": "Webcams Verbier 4 Vallées",
+          "url": "https://verbier4vallees.ch/de/nuetzliche-informationen/webcams"
+        }
+      ],
+      "snowReport": "https://verbier4vallees.ch/de/nuetzliche-informationen/live-oeffnungszeiten-winter",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "st-moritz",
+      "name": "St. Moritz (Corviglia)",
+      "region": "Engadin, Graubünden",
+      "land": "CH",
+      "lon": 9.8392,
+      "lat": 46.4979,
+      "pistenKm": 155,
+      "maxHoeheM": 3057,
+      "talHoeheM": 1772,
+      "website": "https://www.mountains.ch/de",
+      "webcams": [
+        {
+          "titel": "Webcams Corviglia",
+          "url": "https://www.mountains.ch/de/webcam"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "saas-fee",
+      "name": "Saas-Fee",
+      "region": "Wallis",
+      "land": "CH",
+      "lon": 7.9247,
+      "lat": 46.1073,
+      "pistenKm": 101,
+      "maxHoeheM": 3573,
+      "talHoeheM": 1800,
+      "website": "https://www.saas-fee.ch/de/",
+      "webcams": [
+        {
+          "titel": "Webcams Saas-Fee",
+          "url": "https://www.saas-fee.ch/de/webcam"
+        }
+      ],
+      "snowReport": "https://www.saas-fee.ch/de/offene-anlagen/saas-fee",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "jungfrau",
+      "name": "Jungfrau Region (Grindelwald, Wengen, Mürren)",
+      "region": "Berner Oberland",
+      "land": "CH",
+      "lon": 8.0367,
+      "lat": 46.6243,
+      "pistenKm": 205,
+      "maxHoeheM": 2970,
+      "talHoeheM": 796,
+      "website": "https://www.jungfrau.ch/de-ch/",
+      "webcams": [
+        {
+          "titel": "Webcams Jungfraubahnen",
+          "url": "https://www.jungfrau.ch/de-ch/live/webcams/"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
+      "teilgebiete": "Kleine Scheidegg-Männlichen, First, Mürren-Schilthorn"
+    },
+    {
+      "id": "engelberg",
+      "name": "Engelberg Titlis",
+      "region": "Obwalden",
+      "land": "CH",
+      "lon": 8.4044,
+      "lat": 46.8223,
+      "pistenKm": 70,
+      "maxHoeheM": 3020,
+      "talHoeheM": 1003,
+      "website": "https://www.titlis.ch/de",
+      "webcams": [
+        {
+          "titel": "Webcams Titlis",
+          "url": "https://www.titlis.ch/de/webcams"
+        }
+      ],
+      "snowReport": "https://www.titlis.ch/de/live",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "andermatt",
+      "name": "Andermatt Sedrun Disentis",
+      "region": "Uri / Graubünden",
+      "land": "CH",
+      "lon": 8.5948,
+      "lat": 46.634,
+      "pistenKm": 161,
+      "maxHoeheM": 2961,
+      "talHoeheM": 1227,
+      "website": "https://www.andermatt-sedrun-disentis.ch/de/",
+      "webcams": [
+        {
+          "titel": "Webcams Andermatt+Sedrun+Disentis",
+          "url": "https://www.andermatt-sedrun-disentis.ch/de/stories/webcams"
+        }
+      ],
+      "snowReport": "https://live.andermatt-sedrun-disentis.ch/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
+      "teilgebiete": "Andermatt-Oberalp-Sedrun, Gemsstock, Disentis"
+    },
+    {
+      "id": "crans-montana",
+      "name": "Crans-Montana",
+      "region": "Wallis",
+      "land": "CH",
+      "lon": 7.469,
+      "lat": 46.3069,
+      "pistenKm": 140,
+      "maxHoeheM": 2927,
+      "talHoeheM": 1510,
+      "website": "https://www.mycma.ch/",
+      "webcams": [
+        {
+          "titel": "Webcams Crans-Montana",
+          "url": "https://www.crans-montana.ch/fr/webcam"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "aletsch-arena",
+      "name": "Aletsch Arena (Riederalp, Bettmeralp, Fiesch)",
+      "region": "Wallis",
+      "land": "CH",
+      "lon": 8.0335,
+      "lat": 46.3782,
+      "pistenKm": 104,
+      "maxHoeheM": 2869,
+      "talHoeheM": 1845,
+      "website": "https://www.aletscharena.ch/",
+      "webcams": [
+        {
+          "titel": "Webcams Aletsch Arena",
+          "url": "https://www.aletscharena.ch/hier-jetzt/live/webcams"
+        }
+      ],
+      "snowReport": "https://www.aletscharena.ch/hier-jetzt/live/statusbericht/statusbericht-winter",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "anfahrt": {
+        "name": "Talstation Mörel (autofreie Dörfer, weiter mit der Seilbahn)",
+        "lat": 46.3494,
+        "lon": 8.0493
+      }
+    },
+    {
+      "id": "adelboden-lenk",
+      "name": "Adelboden-Lenk",
+      "region": "Berner Oberland",
+      "land": "CH",
+      "lon": 7.5588,
+      "lat": 46.4927,
+      "pistenKm": 86,
+      "maxHoeheM": 2200,
+      "talHoeheM": 1260,
+      "website": "https://www.adelboden-lenk.ch/de",
+      "webcams": [
+        {
+          "titel": "Webcams Adelboden-Lenk",
+          "url": "https://www.adelboden-lenk.ch/de/Service/Webcams"
+        }
+      ],
+      "snowReport": "https://www.adelboden-lenk.ch/betriebszeiten",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)"
     }

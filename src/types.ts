@@ -7,7 +7,7 @@ export interface Resort {
   id: string;
   name: string;
   region: string;
-  land: "DE" | "AT" | "CH" | "LI";
+  land: "DE" | "AT" | "CH" | "LI" | "FR" | "IT";
   lon: number;
   lat: number;
   pistenKm: number;

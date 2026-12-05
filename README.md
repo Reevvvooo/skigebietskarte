@@ -1,6 +1,6 @@
-# Skigebiete rund um Stiefenhofen – 3D-Karte
+# Skigebietsanalyse – 3D-Karte der Alpen
 
-Statische Webapp mit 32 Skigebieten in Allgäu, Vorarlberg, Tirol, Liechtenstein und der Schweiz auf einer 3D-Karte.
+Statische Webapp mit 71 Skigebieten in Deutschland, Österreich, Liechtenstein, der Schweiz, Frankreich und Italien auf einer 3D-Karte, mit Live-Schnee, Wetter, Fahrzeit und Ranking (Tagesausflug oder Urlaub) ab einem wählbaren Startort.
 
 - 3D-Gelände mit Satellitenbild (MapLibre GL JS)
 - Infopanel je Gebiet: Pisten, Höhen, Webseite, Webcams, Schneebericht, Lawinenlage

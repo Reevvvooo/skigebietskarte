@@ -7,7 +7,8 @@ import { HOEHEN_TIERS, PISTEN_TIERS, distanceKm, fmtInt, tierFor } from "./categ
 import { isStale, loadWeather, wmo, type WeatherResult } from "./weather";
 import { errorHtml, loadingHtml, weatherHtml, type ForecastLevel } from "./weatherView";
 import { driveRoute, driveTable, fmtDuration, type Drive } from "./routing";
-import { MAX, scoreResort, type RankDay, type Score } from "./ranking";
+import { MAXES, scoreResort, type RankDay, type RankMode, type Score } from "./ranking";
+import { LAND_NAME, flagHtml } from "./flags";
 import { loadStart, locateMe, reverseName, saveStart, searchPlaces, type Place } from "./startpoint";
 import { esc } from "./util";
 import { favPlaces, favResorts, samePlace } from "./favorites";
@@ -26,6 +27,7 @@ interface Ui {
   labels: boolean;
   sidebar: boolean; // nur Desktop
   day: RankDay;
+  mode: RankMode;
   tab: "list" | "ranking";
   /** ausgeblendete Filterstufen und "nur Favoriten" */
   hoehenAus: string[];
@@ -38,6 +40,7 @@ const ui: Ui = {
   labels: true,
   sidebar: true,
   day: 0,
+  mode: "tag",
   tab: "list",
   hoehenAus: [],
   landAus: [],
@@ -87,6 +90,8 @@ const LAENDER: { id: Resort["land"]; label: string }[] = [
   { id: "AT", label: "AT" },
   { id: "CH", label: "CH" },
   { id: "LI", label: "LI" },
+  { id: "FR", label: "FR" },
+  { id: "IT", label: "IT" },
 ];
 const activeLand = new Set<string>(LAENDER.map((l) => l.id).filter((id) => !ui.landAus.includes(id)));
 
@@ -107,7 +112,7 @@ for (const r of data.resorts) {
   listEl.innerHTML = `
     <button class="resort-item">
       <span class="swatch" style="background:${farbe}"></span>
-      <span class="ri-name">${esc(r.name)}</span>
+      <span class="ri-name">${flagHtml(r.land)}${esc(r.name)}</span>
       <span class="ri-meta"></span>
     </button>
     ${favBtnHtml(r.id, r.name)}`;
@@ -143,7 +148,8 @@ for (const l of LAENDER) {
   const n = entries.filter((e) => e.resort.land === l.id).length;
   const label = document.createElement("label");
   label.className = "chip";
-  label.innerHTML = `<input type="checkbox" data-land="${l.id}"> ${l.label} <span class="muted">(${n})</span>`;
+  label.title = LAND_NAME[l.id];
+  label.innerHTML = `<input type="checkbox" data-land="${l.id}"> ${flagHtml(l.id)}${l.label} <span class="muted">(${n})</span>`;
   label.querySelector("input")!.addEventListener("change", (ev) => {
     (ev.target as HTMLInputElement).checked ? activeLand.add(l.id) : activeLand.delete(l.id);
     filterChanged();
@@ -235,7 +241,7 @@ const weatherOf = (e: Entry) => (wx.status === "ok" ? wx.data.byId[e.resort.id] 
 function scoreOf(e: Entry, day: RankDay = ui.day): Score | null {
   const w = weatherOf(e);
   if (!w) return null;
-  return scoreResort(w, { fahrMin: e.drive ? e.drive.durationS / 60 : null, luftKm: e.distKm }, day);
+  return scoreResort(w, { fahrMin: e.drive ? e.drive.durationS / 60 : null, luftKm: e.distKm }, day, ui.mode);
 }
 
 /** Rangliste aller sichtbaren Gebiete (beste zuerst) */
@@ -358,7 +364,7 @@ function renderRanking() {
         <button class="rank-item${e.resort.id === selectedId ? " selected" : ""}" data-id="${e.resort.id}">
           <span class="rank-no">${k + 1}</span>
           <span class="rank-main">
-            <span class="rank-name">${esc(e.resort.name)}</span>
+            <span class="rank-name">${flagHtml(e.resort.land)}${esc(e.resort.name)}</span>
             <span class="rank-sub">❄ ${s.schneeBergCm ?? "–"} cm Berg · ${s.schneeTalCm ?? "–"} cm Tal${s.neuschneeCm >= 1 ? ` · +${Math.round(s.neuschneeCm)} cm neu` : ""} · ${reachText(e)} · ${sym}</span>
             <span class="rank-bar" title="Schnee ${Math.round(s.schnee)} / Anfahrt ${Math.round(s.erreichbarkeit)} / Wetter ${Math.round(s.wetter)}">
               <span class="b-schnee" style="width:${pct(s.schnee)}"></span><span class="b-reach" style="width:${pct(s.erreichbarkeit)}"></span><span class="b-wx" style="width:${pct(s.wetter)}"></span>
@@ -388,11 +394,21 @@ document.querySelectorAll<HTMLButtonElement>("[data-day]").forEach((b) =>
     renderAll();
   }),
 );
+document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((b) =>
+  b.addEventListener("click", () => {
+    ui.mode = b.dataset.mode === "urlaub" ? "urlaub" : "tag";
+    saveUi();
+    renderAll();
+  }),
+);
 
 // --- Alles neu zeichnen ----------------------------------------------------
 function renderAll() {
   document.querySelectorAll<HTMLButtonElement>("[data-day]").forEach((b) =>
     b.setAttribute("aria-pressed", String(Number(b.dataset.day) === ui.day)),
+  );
+  document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.mode === ui.mode)),
   );
   renderList();
   renderRanking();
@@ -550,7 +566,7 @@ function renderPanel(e: Entry) {
     <header class="panel-head">
       <div>
         <h2>${esc(r.name)}</h2>
-        <p class="muted">${esc(r.region)} · ${esc(r.land)}</p>
+        <p class="muted panel-land">${esc(r.region)} · ${flagHtml(r.land)}${LAND_NAME[r.land]}</p>
       </div>
       <div class="panel-actions">
         ${favBtnHtml(r.id, r.name)}
@@ -620,10 +636,11 @@ function renderPanelInfo() {
     return;
   }
   const s = all[k].s;
+  const MAX = MAXES[ui.mode];
   box.innerHTML = `
     <div class="rank-card">
       <span class="rank-card-no">${k + 1}.</span>
-      <span>Platz im Ranking ${ui.day === 0 ? "heute" : "morgen"} von ${all.length}<br>
+      <span>Platz im Ranking ${ui.day === 0 ? "heute" : "morgen"} von ${all.length} <span class="muted small">(${ui.mode === "tag" ? "Tagesausflug" : "Urlaub"})</span><br>
       <span class="muted small">${Math.round(s.total)} Punkte: Schnee ${Math.round(s.schnee)}/${MAX.schnee}, Anfahrt ${Math.round(s.erreichbarkeit)}/${MAX.erreichbarkeit}, Wetter ${Math.round(s.wetter)}/${MAX.wetter}</span></span>
     </div>`;
   sheet.refresh();
@@ -703,7 +720,6 @@ function applyStart(p: Place, { fly = true } = {}) {
   saveStart(p);
   map.setStart(p.lon, p.lat, p.name);
   $("start-name").textContent = p.name;
-  $("title-start").textContent = p.name;
   renderStartFavs();
   for (const e of entries) {
     e.distKm = distanceKm(p.lat, p.lon, e.resort.lat, e.resort.lon);
@@ -853,8 +869,22 @@ function closeSidebarOnMobile() {
   if (isMobile()) setSidebar(false, false);
 }
 
+/** Panel sofort schließen (ohne Animation), damit die Kamerafahrt sauber startet */
+function closePanelNow() {
+  if (!selectedId) return;
+  finishClose();
+  if (sheet.active) sheet.close();
+}
+
+$("show-all").addEventListener("click", () => {
+  closePanelNow();
+  closeSidebarOnMobile();
+  const pts: [number, number][] = entries.filter(isVisible).map((e) => [e.resort.lon, e.resort.lat]);
+  map.fitTo([[start.lon, start.lat], ...pts]);
+});
+
 $("reset-view").addEventListener("click", () => {
-  closePanel();
+  closePanelNow();
   map.resetView(start);
   closeSidebarOnMobile();
 });

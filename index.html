@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Skigebiete rund um Stiefenhofen – 3D-Karte</title>
-    <meta name="description" content="32 Skigebiete in Allgäu, Vorarlberg, Tirol und der Schweiz auf einer 3D-Karte mit Schnee, Wetter, Fahrzeit und Live-Ranking." />
+    <title>Skigebietsanalyse – 3D-Karte der Alpen</title>
+    <meta name="description" content="71 Skigebiete in Deutschland, Österreich, der Schweiz, Liechtenstein, Frankreich und Italien auf einer 3D-Karte mit Schnee, Wetter, Fahrzeit und Live-Ranking." />
   </head>
   <body class="labels-on">
     <div id="map" aria-label="3D-Karte"></div>
@@ -17,7 +17,7 @@
 
     <aside id="sidebar" class="sidebar open" aria-label="Startort, Gebietsliste und Ranking">
       <header class="sidebar-head">
-        <h1>Skigebiete rund um <span id="title-start">Stiefenhofen</span></h1>
+        <h1>Skigebietsanalyse</h1>
         <button id="sidebar-close" class="icon-btn" aria-label="Seitenleiste einklappen" title="Einklappen">«</button>
       </header>
 
@@ -86,18 +86,22 @@
             <button data-day="0" aria-pressed="true">Heute</button>
             <button data-day="1" aria-pressed="false">Morgen</button>
           </div>
-          <span id="rank-stand" class="muted small"></span>
+          <div class="seg" role="group" aria-label="Art der Reise">
+            <button data-mode="tag" aria-pressed="true" title="Fahrzeit zählt viel">🚗 Tagesausflug</button>
+            <button data-mode="urlaub" aria-pressed="false" title="Fahrzeit zählt kaum">🧳 Urlaub</button>
+          </div>
         </div>
+        <span id="rank-stand" class="muted small"></span>
         <ol id="rank-list" class="rank-list"></ol>
         <details class="rank-info">
           <summary>So wird gerechnet</summary>
-          <p>Bis zu 100 Punkte, live aus Open-Meteo, automatisch alle 30 Minuten neu:</p>
+          <p>Bis zu 100 Punkte, live aus Open-Meteo, automatisch alle 30 Minuten neu. Punkte für 🚗 Tagesausflug / 🧳 Urlaub:</p>
           <ul>
-            <li><strong>Schnee, bis 60 P.:</strong> Schneehöhe am Berg (40, voll ab 150 cm), im Tal (10, voll ab 50 cm), Neuschnee der letzten 72 h (10, voll ab 30 cm).</li>
-            <li><strong>Erreichbarkeit, bis 25 P.:</strong> Fahrzeit ab Startort, volle Punkte bis 30 min, null ab 4 h. Ohne Routing ersatzweise die Luftlinie.</li>
-            <li><strong>Wetter, bis 15 P.:</strong> Wetterlage, Wind und Temperatur am Berg für den gewählten Tag.</li>
+            <li><strong>Schnee, bis 60 / 75 P.:</strong> zu zwei Dritteln die Schneehöhe am Berg (voll ab 150 cm), je ein Sechstel Schneehöhe im Tal (voll ab 50 cm) und Neuschnee der letzten 72 h (voll ab 30 cm).</li>
+            <li><strong>Erreichbarkeit, bis 25 / 5 P.:</strong> Fahrzeit ab Startort. Tagesausflug: volle Punkte bis 30 min, null ab 4 h. Urlaub: voll bis 2 h, null ab 10 h. Ohne Routing ersatzweise die Luftlinie.</li>
+            <li><strong>Wetter, bis 15 / 20 P.:</strong> Wetterlage, Wind und Temperatur am Berg für den gewählten Tag.</li>
           </ul>
-          <p>Schneehöhen sind Modellwerte, keine Messung der Bergbahnen. Suche und Filter gelten auch hier. Die Platzierung im Infofenster zählt immer alle 32 Gebiete.</p>
+          <p>Schneehöhen sind Modellwerte, keine Messung der Bergbahnen. Suche und Filter gelten auch hier. Die Platzierung im Infofenster zählt immer alle Gebiete.</p>
         </details>
       </section>
 
@@ -122,7 +126,10 @@
           </p>
         </details>
         <label class="toggle"><input id="labels-toggle" type="checkbox" checked /> Namen auf der Karte</label>
-        <button id="reset-view" class="btn btn-small">Zurück zum Startort</button>
+        <div class="row">
+          <button id="reset-view" class="btn btn-small grow">⌂ Zum Startort</button>
+          <button id="show-all" class="btn btn-small grow">🗺 Alle Gebiete zeigen</button>
+        </div>
       </footer>
     </aside>
 

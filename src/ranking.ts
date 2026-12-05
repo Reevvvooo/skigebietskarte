@@ -1,10 +1,12 @@
-// Ranking der Gebiete nach aktuellen Bedingungen (max. 100 Punkte):
-//   Schnee         60 P.  liegender Schnee Berg (40) + Tal (10) + Neuschnee 72 h (10)
-//   Erreichbarkeit 25 P.  Fahrzeit mit dem Auto, ersatzweise Luftlinie
-//   Wetter         15 P.  Wetterlage (8) + Wind (4) + Temperatur (3) am gewählten Tag (Bergstation)
+// Ranking der Gebiete nach aktuellen Bedingungen (max. 100 Punkte), zwei Modi:
+//                  Tagesausflug   Urlaub
+//   Schnee            60 P.        75 P.   Berg 2/3, Tal 1/6, Neuschnee 72 h 1/6
+//   Erreichbarkeit    25 P.         5 P.   Fahrzeit (ersatzweise Luftlinie)
+//   Wetter            15 P.        20 P.   Wetterlage, Wind, Temperatur am Berg
 import type { ResortWeather } from "./weather";
 
 export type RankDay = 0 | 1; // 0 = heute, 1 = morgen
+export type RankMode = "tag" | "urlaub";
 
 export interface Score {
   total: number;
@@ -16,7 +18,15 @@ export interface Score {
   neuschneeCm: number;
 }
 
-export const MAX = { schnee: 60, erreichbarkeit: 25, wetter: 15 };
+export const MAXES: Record<RankMode, { schnee: number; erreichbarkeit: number; wetter: number }> = {
+  tag: { schnee: 60, erreichbarkeit: 25, wetter: 15 },
+  urlaub: { schnee: 75, erreichbarkeit: 5, wetter: 20 },
+};
+/** Fahrzeit (min) bzw. Luftlinie (km): volle Punkte bis … / null ab … */
+const REACH: Record<RankMode, { min: [number, number]; km: [number, number] }> = {
+  tag: { min: [30, 240], km: [20, 200] },
+  urlaub: { min: [120, 600], km: [100, 800] },
+};
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 /** linear: bei `gut` volle Punkte, bei `schlecht` null */
@@ -39,26 +49,33 @@ export function scoreResort(
   w: ResortWeather,
   reach: { fahrMin: number | null; luftKm: number },
   day: RankDay,
+  mode: RankMode = "tag",
 ): Score {
+  const M = MAXES[mode];
+  const R = REACH[mode];
   const berg = day === 0 ? w.berg.schneehoeheCm : w.berg.morgen.schneehoeheCm;
   const tal = day === 0 ? w.tal.schneehoeheCm : w.tal.morgen.schneehoeheCm;
   const neu = day === 0 ? w.berg.neuschnee72Cm : w.berg.morgen.neuschnee72Cm;
 
   // Wurzel-Kurve: die ersten Zentimeter zählen am meisten, ab 150 cm (Berg) bzw. 50 cm (Tal) voll
   const schnee =
-    40 * Math.sqrt(clamp01((berg ?? 0) / 150)) +
-    10 * Math.sqrt(clamp01((tal ?? 0) / 50)) +
-    10 * clamp01(neu / 30);
+    M.schnee *
+    ((4 / 6) * Math.sqrt(clamp01((berg ?? 0) / 150)) +
+      (1 / 6) * Math.sqrt(clamp01((tal ?? 0) / 50)) +
+      (1 / 6) * clamp01(neu / 30));
 
   const erreichbarkeit =
-    25 * (reach.fahrMin != null ? lin(reach.fahrMin, 30, 240) : lin(reach.luftKm, 20, 200));
+    M.erreichbarkeit *
+    (reach.fahrMin != null ? lin(reach.fahrMin, R.min[0], R.min[1]) : lin(reach.luftKm, R.km[0], R.km[1]));
 
   const t = w.berg.tage[day];
-  const wetter = t
-    ? 8 * wetterlage(t.code) +
-      4 * (t.windMaxKmh == null ? 0.5 : lin(t.windMaxKmh, 20, 60)) +
-      3 * (t.tMax == null ? 0.5 : lin(t.tMax, 2, 10))
-    : 7.5;
+  const wetter =
+    (M.wetter / 15) *
+    (t
+      ? 8 * wetterlage(t.code) +
+        4 * (t.windMaxKmh == null ? 0.5 : lin(t.windMaxKmh, 20, 60)) +
+        3 * (t.tMax == null ? 0.5 : lin(t.tMax, 2, 10))
+      : 7.5);
 
   return {
     total: schnee + erreichbarkeit + wetter,
