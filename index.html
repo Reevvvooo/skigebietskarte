@@ -12,9 +12,10 @@
     <button id="menu-toggle" class="menu-toggle" aria-controls="sidebar" aria-expanded="true" hidden>☰ Gebiete & Ranking</button>
 
     <div id="pick-hint" class="pick-hint" hidden>
-      Klicke auf die Karte, um den Startort zu setzen. <button id="pick-cancel" class="linkish">Abbrechen</button>
+      <span id="pick-verb">Klicke</span> auf die Karte, um den Startort zu setzen. <button id="pick-cancel" class="linkish">Abbrechen</button>
     </div>
 
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
     <aside id="sidebar" class="sidebar open" aria-label="Startort, Gebietsliste und Ranking">
       <header class="sidebar-head">
         <h1>Skigebietsanalyse</h1>
@@ -76,6 +77,7 @@
             <option value="fav">Favoriten zuerst</option>
           </select>
         </div>
+        <p id="list-empty" class="list-empty muted" hidden>Keine Gebiete gefunden. Suche oder Filter oben ändern.</p>
         <ul id="resort-list" class="resort-list"></ul>
       </section>
 

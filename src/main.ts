@@ -300,6 +300,7 @@ function renderList() {
     if (v) visible++;
   }
   $("count").textContent = `(${visible} von ${entries.length})`;
+  $("list-empty").hidden = visible > 0;
   renderMapData();
 }
 
@@ -661,7 +662,11 @@ panel.addEventListener("click", (ev) => {
   const t = (ev.target as HTMLElement).closest("button");
   if (!t) return;
   if (t.hasAttribute("data-wx-retry")) refreshWeather(true);
-  if (t.hasAttribute("data-route-fit") && routeState.coords) map.fitTo(routeState.coords);
+  if (t.hasAttribute("data-route-fit") && routeState.coords) {
+    // Im ausgeklappten Zustand würde das Sheet die Route verdecken
+    if (sheet.active && sheet.state === "full") sheet.open("peek");
+    map.fitTo([[start.lon, start.lat], ...routeState.coords]);
+  }
   const lvl = t.getAttribute("data-wx-level");
   if (lvl === "berg" || lvl === "tal") {
     fcLevel = lvl;
@@ -843,6 +848,7 @@ $("start-pick").addEventListener("click", () => {
   });
 });
 $("pick-cancel").addEventListener("click", endPick);
+$("pick-verb").textContent = window.matchMedia("(pointer: coarse)").matches ? "Tippe" : "Klicke";
 
 $("start-reset").addEventListener("click", () => {
   applyStart(DEFAULT_START);
@@ -857,6 +863,7 @@ function setSidebar(open: boolean, persist = true) {
   document.body.classList.toggle("sidebar-closed", !open);
   toggle.hidden = open;
   toggle.setAttribute("aria-expanded", String(open));
+  $("sidebar-backdrop").hidden = !(open && isMobile());
   if (!isMobile()) map.setInsets({ left: open ? 350 : 0 });
   if (persist && !isMobile()) {
     ui.sidebar = open;
@@ -864,7 +871,15 @@ function setSidebar(open: boolean, persist = true) {
   }
 }
 toggle.addEventListener("click", () => setSidebar(true));
+$("sidebar-backdrop").addEventListener("click", () => setSidebar(false, false));
 $("sidebar-close").addEventListener("click", () => setSidebar(false));
+// Aufgeklappte Bereiche (Filter, Legende, Rechenweg) ganz ins Bild holen
+sidebar.querySelectorAll("details").forEach((d) =>
+  d.addEventListener("toggle", () => {
+    if (d.open) requestAnimationFrame(() => d.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  }),
+);
+
 function closeSidebarOnMobile() {
   if (isMobile()) setSidebar(false, false);
 }

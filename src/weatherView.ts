@@ -16,6 +16,10 @@ const cm = (v: number | null) => (v == null ? dash : v === 0 ? "0 cm" : v < 1 ? 
 const temp = (v: number | null) => (v == null ? dash : `${Math.round(v)} °C`);
 const wind = (v: number | null) => (v == null ? dash : `${Math.round(v)} km/h`);
 const mm = (v: number | null) => (v == null ? dash : `${nf1.format(v)} mm`);
+// Kompakte Werte für die Vorhersage-Tabelle: Einheit steht im Kopf
+const n0 = (v: number | null) => (v == null ? dash : `${Math.round(v)}`);
+const nCm = (v: number | null) => (v == null ? dash : v === 0 ? "0" : v < 1 ? "&lt;1" : `${Math.round(v)}`);
+const nMm = (v: number | null) => (v == null ? dash : nf1.format(v));
 
 export type ForecastLevel = "berg" | "tal";
 
@@ -48,10 +52,10 @@ export function weatherHtml(w: ResortWeather, abgerufenMs: number, level: Foreca
       return `<tr>
         <th scope="row">${label}</th>
         <td><span class="wx-icon" title="${s.text}">${s.icon}</span></td>
-        <td>${temp(d.tMax)}<span class="muted"> / ${temp(d.tMin)}</span></td>
-        <td>${mm(d.niederschlagMm)}</td>
-        <td>${cm(d.schneefallCm)}</td>
-        <td>${wind(d.windMaxKmh)}</td>
+        <td>${n0(d.tMax)}<span class="muted"> / ${n0(d.tMin)}</span></td>
+        <td>${nMm(d.niederschlagMm)}</td>
+        <td>${nCm(d.schneefallCm)}</td>
+        <td>${n0(d.windMaxKmh)}</td>
       </tr>`;
     })
     .join("");
@@ -78,7 +82,7 @@ export function weatherHtml(w: ResortWeather, abgerufenMs: number, level: Foreca
     </div>
     <div class="wx-scroll">
       <table class="wx-fc">
-        <thead><tr><th></th><th></th><th scope="col">Max / Min</th><th scope="col">Niederschl.</th><th scope="col">Schnee</th><th scope="col">Wind max</th></tr></thead>
+        <thead><tr><th></th><th></th><th scope="col">Max / Min<br>°C</th><th scope="col">Nieder&shy;schlag<br>mm</th><th scope="col">Neu&shy;schnee<br>cm</th><th scope="col">Wind max<br>km/h</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>

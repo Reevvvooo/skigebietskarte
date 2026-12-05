@@ -62,7 +62,10 @@ input[type="search"] { flex: 1; }
   background: var(--bg); backdrop-filter: blur(6px); border-radius: var(--radius);
   box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
   z-index: 10; transition: transform 0.25s ease, opacity 0.25s ease;
+  /* Passt der Inhalt nicht (z. B. Legende offen), scrollt die ganze Leiste statt zu überlappen */
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
 }
+.sidebar > * { flex-shrink: 0; }
 .sidebar:not(.open) { transform: translateX(calc(-100% - 20px)); opacity: 0; pointer-events: none; }
 .sidebar-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
 
@@ -91,7 +94,9 @@ input[type="search"] { flex: 1; }
   color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px;
 }
 .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-.tab-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+/* Kein min-height: 0, sonst ragt geöffneter Inhalt über die Leiste hinaus */
+.sidebar > .tab-panel { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; }
+.tab-panel > * { flex-shrink: 0; }
 
 .filter-box { border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 8px; font-size: 0.88rem; }
 .filter-box summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
@@ -141,7 +146,9 @@ input[type="search"] { flex: 1; }
 
 .list-head-row { justify-content: space-between; }
 .list-head { margin: 0; }
-.resort-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; flex: 1; min-height: 80px; border-top: 1px solid var(--line); }
+.list-empty { margin: 4px 0; font-size: 0.88rem; }
+.resort-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; flex: 1 1 0; min-height: 180px; border-top: 1px solid var(--line); }
+.tab-panel > .resort-list, .tab-panel > .rank-list { flex-shrink: 1; }
 .resort-item {
   width: 100%; display: grid; grid-template-columns: 20px 1fr; align-items: center; column-gap: 0; padding: 6px 4px;
   background: none; border: none; border-bottom: 1px solid var(--line);
@@ -176,7 +183,7 @@ input[type="search"] { flex: 1; }
 .filter-inline .flag { width: 16px; height: 12px; margin-right: 3px; }
 .panel-land .flag { margin-left: 2px; margin-right: 4px; }
 .grow { flex: 1; }
-.rank-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; flex: 1; min-height: 80px; border-top: 1px solid var(--line); }
+.rank-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; flex: 1 1 0; min-height: 180px; border-top: 1px solid var(--line); }
 .rank-msg { padding: 8px 0; }
 .rank-item {
   width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 4px;
@@ -260,12 +267,14 @@ input[type="search"] { flex: 1; }
 .wx-scroll { overflow-x: auto; }
 .wx-fc { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 6px; white-space: nowrap; }
 .wx-fc th, .wx-fc td { padding: 4px 5px; border-bottom: 1px solid var(--line); text-align: left; }
-.wx-fc thead th { font-weight: normal; color: var(--muted); font-size: 0.75rem; }
+.wx-fc thead th { font-weight: normal; color: var(--muted); font-size: 0.72rem; line-height: 1.2; vertical-align: bottom; white-space: normal; }
+.wx-fc td:nth-child(n+3), .wx-fc thead th:nth-child(n+3) { text-align: right; }
 .wx-fc tbody th { font-weight: 600; }
 .wx-meta { font-size: 0.75rem; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
 
 /* ---------- Bottom Sheet (nur mobil aktiv) ---------- */
 .sheet-handle { display: none; }
+.sidebar-backdrop { display: none; }
 .peek-end { height: 0; }
 
 /* ---------- Mobil ---------- */
@@ -276,6 +285,14 @@ input[type="search"] { flex: 1; }
     top: 0; left: 0; bottom: 0; width: min(88vw, 360px); border-radius: 0; z-index: 20;
   }
   .menu-toggle { top: max(12px, env(safe-area-inset-top)); }
+  /* Notch / Statusleiste und Home-Balken (iPhone) */
+  .sidebar { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  /* Unter 16 px zoomt iOS beim Antippen von Eingabefeldern die ganze Seite */
+  input[type="search"], select { font-size: 16px; }
+  /* Hinweis „Startort wählen“ unter den Menü-Knopf statt darüber */
+  .pick-hint { top: calc(max(12px, env(safe-area-inset-top)) + 52px); width: calc(100% - 24px); text-align: center; border-radius: 14px; }
+  /* Abgedunkelte Karte neben der offenen Leiste: Tippen schließt sie */
+  .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 19; background: rgba(10, 20, 35, 0.28); }
 
   .panel {
     top: auto; left: 0; right: 0; bottom: 0; width: auto;

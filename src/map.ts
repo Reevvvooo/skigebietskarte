@@ -136,6 +136,8 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
     attributionControl: false,
   });
 
+  if (import.meta.env.DEV) (window as unknown as { __map: maplibregl.Map }).__map = map; // nur zum Testen
+
   if (!mobile) map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
   map.addControl(
@@ -285,6 +287,47 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
     right: insets.right + extra,
   });
 
+  const sameInsets = (a: Insets, b: Insets) => a.top === b.top && a.bottom === b.bottom && a.left === b.left && a.right === b.right;
+  let padPending = false;
+  /** Insets, mit denen die letzte Kamerafahrt geplant wurde */
+  let camInsets: Insets = { ...insets };
+  map.on("moveend", () => {
+    if (!padPending) return;
+    padPending = false;
+    // Nur nachziehen, wenn sich die verdeckten Bereiche während der Fahrt geändert haben
+    if (!sameInsets(camInsets, insets)) {
+      camInsets = { ...insets };
+      map.easeTo({ padding: insets, duration: 250 });
+    }
+  });
+
+  /** Abstände so verkleinern, dass immer mindestens 70 px Karte übrig bleiben
+   *  (sonst verweigert MapLibre fitBounds und die Kamera bleibt irgendwo stehen) */
+  const safePadded = (extra: number): maplibregl.PaddingOptions => {
+    const p = padded(extra);
+    const c = map.getContainer();
+    const squeeze = (a: number, b: number, total: number): [number, number] => {
+      const max = Math.max(0, total - 70);
+      return a + b <= max ? [a, b] : [(a * max) / (a + b), (b * max) / (a + b)];
+    };
+    [p.top, p.bottom] = squeeze(p.top ?? 0, p.bottom ?? 0, c.clientHeight);
+    [p.left, p.right] = squeeze(p.left ?? 0, p.right ?? 0, c.clientWidth);
+    return p;
+  };
+
+  /** MapLibre addiert die übergebenen Abstände zum bereits gesetzten Karten-Padding:
+   *  deshalb nur die Differenz zum gewünschten Gesamtabstand übergeben */
+  const extraPadding = (extra: number): maplibregl.PaddingOptions => {
+    const want = safePadded(extra);
+    const cur = map.getPadding();
+    return {
+      top: Math.max(0, (want.top ?? 0) - (cur.top ?? 0)),
+      bottom: Math.max(0, (want.bottom ?? 0) - (cur.bottom ?? 0)),
+      left: Math.max(0, (want.left ?? 0) - (cur.left ?? 0)),
+      right: Math.max(0, (want.right ?? 0) - (cur.right ?? 0)),
+    };
+  };
+
   return {
     setResorts(list) {
       resortData = fc(
@@ -308,7 +351,17 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
       resortClick = cb;
     },
     setInsets(p, animate = false) {
-      insets = { ...insets, ...p };
+      const next = { ...insets, ...p };
+      const same = sameInsets(next, insets);
+      insets = next;
+      if (same) return;
+      // Eine Padding-Animation würde eine laufende Kamerafahrt (flyTo/fitBounds) abbrechen:
+      // dann erst nach deren Ende anwenden. Neue Fahrten nutzen `insets` ohnehin.
+      if (map.isMoving()) {
+        padPending = true;
+        return;
+      }
+      camInsets = { ...insets };
       if (animate) map.easeTo({ padding: insets, duration: 250 });
       else map.setPadding(insets);
     },
@@ -320,9 +373,10 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
       if (!coords.length) return;
       const b = new maplibregl.LngLatBounds(coords[0], coords[0]);
       coords.forEach((c) => b.extend(c));
+      camInsets = { ...insets };
       map.fitBounds(b, {
-        padding: padded(mobile ? 36 : 70),
-        pitch: mobile ? 25 : 30,
+        padding: extraPadding(mobile ? 36 : 70),
+        pitch: mobile ? 10 : 20, // flach, damit Pins in Tälern nicht hinter Bergen verschwinden
         bearing: map.getBearing(),
         duration: mobile ? 1200 : 2000,
         maxZoom: 13,
@@ -345,6 +399,7 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
       return cancel;
     },
     flyTo(lon, lat) {
+      camInsets = { ...insets };
       map.flyTo({
         center: [lon, lat],
         zoom: mobile ? 11.6 : 12.3,
@@ -357,6 +412,7 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
     },
     resetView(s) {
       if (s) home = homeFor(s);
+      camInsets = { ...insets };
       map.flyTo({ ...home, padding: insets, duration: mobile ? 1400 : 2000, essential: true });
     },
   };
