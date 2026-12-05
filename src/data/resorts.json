@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft. Frankreich, Italien und weitere Schweizer Gebiete ergänzt am 05.12.2026 nach demselben Verfahren (108 Links geprüft).",
+  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft. Frankreich, Italien und weitere Schweizer Gebiete ergänzt am 05.12.2026 nach demselben Verfahren (108 Links geprüft). Weitere 22 bekannte Gebiete in AT, DE, CH, IT und FR ergänzt am 05.12.2026 nach demselben Verfahren.",
   "start": {
     "name": "Stiefenhofen",
     "lon": 10.0033,
@@ -1561,6 +1561,474 @@
         }
       ],
       "snowReport": "https://www.adelboden-lenk.ch/betriebszeiten",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "hintertux",
+      "name": "Hintertuxer Gletscher",
+      "region": "Zillertal, Tirol",
+      "land": "AT",
+      "lon": 11.6825,
+      "lat": 47.115,
+      "pistenKm": 64,
+      "maxHoeheM": 3250,
+      "talHoeheM": 1500,
+      "website": "https://www.hintertuxergletscher.at/de/",
+      "webcams": [
+        {
+          "titel": "Webcams Hintertuxer Gletscher",
+          "url": "https://www.hintertuxergletscher.at/de/skifahren/skigebietsinfo/webcams/"
+        }
+      ],
+      "snowReport": "https://www.hintertuxergletscher.at/de/informationen/aktuelles/geoeffnete-anlagen/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Ganzjahres-Gletscherskigebiet."
+    },
+    {
+      "id": "soelden",
+      "name": "Sölden",
+      "region": "Ötztal, Tirol",
+      "land": "AT",
+      "lon": 11.0073,
+      "lat": 46.9666,
+      "pistenKm": 144,
+      "maxHoeheM": 3340,
+      "talHoeheM": 1350,
+      "website": "https://www.soelden.com/de",
+      "webcams": [
+        {
+          "titel": "Webcams Sölden",
+          "url": "https://www.soelden.com/de/live-infos/livecams"
+        }
+      ],
+      "snowReport": "https://www.soelden.com/de/live-infos/schneebericht",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "obergurgl",
+      "name": "Obergurgl-Hochgurgl",
+      "region": "Ötztal, Tirol",
+      "land": "AT",
+      "lon": 11.0282,
+      "lat": 46.8712,
+      "pistenKm": 112,
+      "maxHoeheM": 3030,
+      "talHoeheM": 1793,
+      "website": "https://www.gurgl.com/de",
+      "webcams": [
+        {
+          "titel": "Webcams Obergurgl-Hochgurgl",
+          "url": "https://www.gurgl.com/de/live-infos/livecams"
+        }
+      ],
+      "snowReport": "https://www.gurgl.com/de/live-infos/schneebericht",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "stubaier-gletscher",
+      "name": "Stubaier Gletscher",
+      "region": "Stubaital, Tirol",
+      "land": "AT",
+      "lon": 11.1562,
+      "lat": 47.0118,
+      "pistenKm": 65,
+      "maxHoeheM": 3210,
+      "talHoeheM": 1695,
+      "website": "https://www.stubaier-gletscher.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Stubaier Gletscher",
+          "url": "https://www.stubaier-gletscher.com/stubai-live/webcams/"
+        }
+      ],
+      "snowReport": "https://www.stubaier-gletscher.com/stubai-live/schneebericht/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "serfaus-fiss-ladis",
+      "name": "Serfaus-Fiss-Ladis",
+      "region": "Oberes Gericht, Tirol",
+      "land": "AT",
+      "lon": 10.6103,
+      "lat": 47.0375,
+      "pistenKm": 186,
+      "maxHoeheM": 2828,
+      "talHoeheM": 1200,
+      "website": "https://www.serfaus-fiss-ladis.at/de",
+      "webcams": [
+        {
+          "titel": "Webcams Serfaus-Fiss-Ladis",
+          "url": "https://www.serfaus-fiss-ladis.at/de/live-info/webcams"
+        }
+      ],
+      "snowReport": "https://www.serfaus-fiss-ladis.at/de/live-info",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "mayrhofen",
+      "name": "Mayrhofen (Penken, Ahorn)",
+      "region": "Zillertal, Tirol",
+      "land": "AT",
+      "lon": 11.8642,
+      "lat": 47.1671,
+      "pistenKm": 142,
+      "maxHoeheM": 2500,
+      "talHoeheM": 630,
+      "website": "https://www.mayrhofen.at/de/mountopolis/winter",
+      "webcams": [
+        {
+          "titel": "Webcams Mayrhofen",
+          "url": "https://www.mayrhofen.at/de/webcams"
+        }
+      ],
+      "snowReport": "https://www.mayrhofen.at/de/mountopolis/winter/pistenplan-geoeffnete-anlagen",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "zillertal-arena",
+      "name": "Zillertal Arena (Zell, Gerlos, Königsleiten)",
+      "region": "Zillertal, Tirol/Salzburg",
+      "land": "AT",
+      "lon": 12.0346,
+      "lat": 47.2256,
+      "pistenKm": 150,
+      "maxHoeheM": 2500,
+      "talHoeheM": 580,
+      "website": "https://www.zillertalarena.com/winter/",
+      "webcams": [
+        {
+          "titel": "Livecams Zillertal Arena",
+          "url": "https://www.zillertalarena.com/info-service/livecams-wetter/livecams/"
+        }
+      ],
+      "snowReport": "https://www.zillertalarena.com/info-service/livecams-wetter/schneebericht/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "kitzbuehel",
+      "name": "Kitzbühel (KitzSki)",
+      "region": "Kitzbüheler Alpen, Tirol",
+      "land": "AT",
+      "lon": 12.3911,
+      "lat": 47.4464,
+      "pistenKm": 188,
+      "maxHoeheM": 2000,
+      "talHoeheM": 800,
+      "website": "https://www.kitzski.at/",
+      "webcams": [
+        {
+          "titel": "Webcams KitzSki",
+          "url": "https://www.kitzski.at/de/aktuelle-info/webcams.html"
+        }
+      ],
+      "snowReport": "https://www.kitzski.at/de/aktuelle-info/schneebericht-kitzski.html",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "skiwelt",
+      "name": "SkiWelt Wilder Kaiser – Brixental",
+      "region": "Kitzbüheler Alpen, Tirol",
+      "land": "AT",
+      "lon": 12.3025,
+      "lat": 47.5137,
+      "pistenKm": 275,
+      "maxHoeheM": 1869,
+      "talHoeheM": 620,
+      "website": "https://www.skiwelt.at/",
+      "webcams": [
+        {
+          "titel": "Webcams SkiWelt",
+          "url": "https://www.skiwelt.at/de/webcams.html"
+        }
+      ],
+      "snowReport": "https://www.skiwelt.at/de/pistenstatus.html",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "saalbach",
+      "name": "Skicircus Saalbach Hinterglemm Leogang Fieberbrunn",
+      "region": "Pinzgau, Salzburg",
+      "land": "AT",
+      "lon": 12.6364,
+      "lat": 47.3915,
+      "pistenKm": 270,
+      "maxHoeheM": 2096,
+      "talHoeheM": 830,
+      "website": "https://www.saalbach.com/de",
+      "webcams": [
+        {
+          "titel": "Webcams Saalbach Hinterglemm",
+          "url": "https://www.saalbach.com/de/live-info/livecams"
+        }
+      ],
+      "snowReport": "https://www.saalbach.com/de/live-info/schneebericht",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "kitzsteinhorn",
+      "name": "Kitzsteinhorn (Kaprun)",
+      "region": "Pinzgau, Salzburg",
+      "land": "AT",
+      "lon": 12.7574,
+      "lat": 47.2714,
+      "pistenKm": 62.5,
+      "maxHoeheM": 3029,
+      "talHoeheM": 768,
+      "website": "https://www.kitzsteinhorn.at/de",
+      "webcams": [
+        {
+          "titel": "Wetter und Webcams Kitzsteinhorn",
+          "url": "https://www.kitzsteinhorn.at/de/service/informationen/wetter-webcams"
+        }
+      ],
+      "snowReport": "https://www.kitzsteinhorn.at/de/winter/informationen/pistenplan-oeffnungszeiten",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Gletscherskigebiet, zusammen mit dem Maiskogel in Kaprun."
+    },
+    {
+      "id": "obertauern",
+      "name": "Obertauern",
+      "region": "Radstädter Tauern, Salzburg",
+      "land": "AT",
+      "lon": 13.557,
+      "lat": 47.2494,
+      "pistenKm": 100,
+      "maxHoeheM": 2313,
+      "talHoeheM": 1630,
+      "website": "https://www.obertauern.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Obertauern",
+          "url": "https://www.obertauern.com/winter/service-info/webcams.html"
+        }
+      ],
+      "snowReport": "https://www.obertauern.com/winter/schneehoehen.html",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "garmisch-classic",
+      "name": "Garmisch-Classic",
+      "region": "Werdenfelser Land, Bayern",
+      "land": "DE",
+      "lon": 11.0963,
+      "lat": 47.4924,
+      "pistenKm": 40,
+      "maxHoeheM": 2050,
+      "talHoeheM": 740,
+      "website": "https://zugspitze.de/de/Unsere-Bergwelten/Winter/Skigebiet-Garmisch-Classic",
+      "webcams": [
+        {
+          "titel": "Webcams Bayerische Zugspitzbahn",
+          "url": "https://zugspitze.de/de/Service-Informationen/Webcams"
+        }
+      ],
+      "snowReport": "https://zugspitze.de/anlagen",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Kandahar-Abfahrt (Weltcup)."
+    },
+    {
+      "id": "glacier-3000",
+      "name": "Glacier 3000 (Les Diablerets)",
+      "region": "Waadtländer Alpen",
+      "land": "CH",
+      "lon": 7.2046,
+      "lat": 46.3534,
+      "pistenKm": 28,
+      "maxHoeheM": 3016,
+      "talHoeheM": 1343,
+      "website": "https://www.glacier3000.ch/de",
+      "webcams": [
+        {
+          "titel": "Webcams Glacier 3000",
+          "url": "https://www.glacier3000.ch/de/webcams/"
+        }
+      ],
+      "snowReport": "https://www.glacier3000.ch/de/live-offnungen/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "gstaad",
+      "name": "Gstaad (Rinderberg, Saanersloch, Horneggli)",
+      "region": "Saanenland, Berner Oberland",
+      "land": "CH",
+      "lon": 7.3045,
+      "lat": 46.5127,
+      "pistenKm": 105,
+      "maxHoeheM": 2011,
+      "talHoeheM": 948,
+      "website": "https://www.gstaad.ch/winter",
+      "webcams": [
+        {
+          "titel": "Wetter und Webcams Gstaad",
+          "url": "https://www.gstaad.ch/quick-links/wetter-webcams"
+        }
+      ],
+      "snowReport": "https://www.gstaad.ch/winter/erleben-geniessen/ski-snowboard/pistenbericht",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Größter Teil der Region Gstaad (Bergbahnen Gstaad). Kennzahlen nur für diesen Teil."
+    },
+    {
+      "id": "corvatsch",
+      "name": "Corvatsch-Furtschellas",
+      "region": "Engadin, Graubünden",
+      "land": "CH",
+      "lon": 9.8118,
+      "lat": 46.4578,
+      "pistenKm": 120,
+      "maxHoeheM": 3303,
+      "talHoeheM": 1797,
+      "website": "https://www.corvatsch-diavolezza.ch/berge/corvatsch",
+      "webcams": [
+        {
+          "titel": "Webcams Corvatsch",
+          "url": "https://www.corvatsch-diavolezza.ch/aktuelles/webcams"
+        }
+      ],
+      "snowReport": "https://www.corvatsch-diavolezza.ch/betriebszeiten-tarife/anlagen-und-pisten",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "latemar",
+      "name": "Obereggen (Latemar)",
+      "region": "Dolomiten, Südtirol/Trentino",
+      "land": "IT",
+      "lon": 11.526,
+      "lat": 46.385,
+      "pistenKm": 49,
+      "maxHoeheM": 2388,
+      "talHoeheM": 1540,
+      "website": "https://www.latemar.it/",
+      "webcams": [
+        {
+          "titel": "Webcams Latemar",
+          "url": "https://www.latemar.it/webcam/"
+        }
+      ],
+      "snowReport": "https://www.latemar.it/impianti-e-piste/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "san-martino",
+      "name": "San Martino di Castrozza",
+      "region": "Primiero, Trentino",
+      "land": "IT",
+      "lon": 11.8028,
+      "lat": 46.2623,
+      "pistenKm": 60,
+      "maxHoeheM": 2357,
+      "talHoeheM": 1404,
+      "website": "https://www.sanmartino.com/it",
+      "webcams": [
+        {
+          "titel": "Webcams San Martino",
+          "url": "https://www.sanmartino.com/it/piste-impianti-live-info/webcams"
+        }
+      ],
+      "snowReport": "https://www.sanmartino.com/it/piste-impianti-live-info/piste-aperte",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "val-cenis",
+      "name": "Val Cenis",
+      "region": "Haute Maurienne, Savoyen",
+      "land": "FR",
+      "lon": 6.9325,
+      "lat": 45.251,
+      "pistenKm": 125,
+      "maxHoeheM": 2800,
+      "talHoeheM": 1300,
+      "website": "https://www.valcenis.com/",
+      "webcams": [
+        {
+          "titel": "Webcams Val Cenis",
+          "url": "https://www.valcenis.com/webcams/"
+        }
+      ],
+      "snowReport": "https://www.valcenis.com/info-neige-et-pistes-alpin/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+    },
+    {
+      "id": "la-rosiere",
+      "name": "La Rosière (Espace San Bernardo)",
+      "region": "Tarentaise, Savoyen",
+      "land": "FR",
+      "lon": 6.8478,
+      "lat": 45.6286,
+      "pistenKm": 143,
+      "maxHoeheM": 2800,
+      "talHoeheM": 1190,
+      "website": "https://www.larosiere.net/",
+      "webcams": [
+        {
+          "titel": "Webcams La Rosière",
+          "url": "https://www.larosiere.net/webcams/"
+        }
+      ],
+      "snowReport": "https://www.larosiere.net/ouverture-station/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Über den Kleinen St. Bernhard mit La Thuile (Italien) verbunden."
+    },
+    {
+      "id": "valloire",
+      "name": "Valloire (Galibier-Thabor)",
+      "region": "Maurienne, Savoyen",
+      "land": "FR",
+      "lon": 6.4296,
+      "lat": 45.165,
+      "pistenKm": 160,
+      "maxHoeheM": 2750,
+      "talHoeheM": 1430,
+      "website": "https://www.valloire.net/",
+      "webcams": [
+        {
+          "titel": "Webcams Valloire",
+          "url": "https://www.valloire.net/webcams-valloire/"
+        }
+      ],
+      "snowReport": "https://www.valloire.net/en-live/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "hinweis": "Mit Valmeinier verbunden."
+    },
+    {
+      "id": "la-clusaz",
+      "name": "La Clusaz",
+      "region": "Aravis, Haute-Savoie",
+      "land": "FR",
+      "lon": 6.4239,
+      "lat": 45.9044,
+      "pistenKm": 125,
+      "maxHoeheM": 2485,
+      "talHoeheM": 1050,
+      "website": "https://www.laclusaz.com/",
+      "webcams": [
+        {
+          "titel": "Webcams La Clusaz",
+          "url": "https://www.laclusaz.com/webcams/"
+        }
+      ],
+      "snowReport": "https://www.laclusaz.com/ski/ski-alpin/ouverture-domaine-skiable/",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)"
     }

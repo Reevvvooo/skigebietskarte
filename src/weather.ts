@@ -4,7 +4,7 @@
 import type { Resort } from "./types";
 
 const API = "https://api.open-meteo.com/v1/forecast";
-const CACHE_KEY = "skikarte-wetter-v4";
+const CACHE_KEY = "skikarte-wetter-v5";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const TIMEOUT_MS = 15000;
 
