@@ -1,70 +1,102 @@
 // Kartenschicht. Alles Engine-spezifische (MapLibre) liegt hier, damit sich
 // später eine Cesium-/Google-3D-Tiles-Variante dahinter austauschen lässt.
+//
+// Performance: Pins und Namen sind GPU-Ebenen (circle/symbol) statt HTML-Marker.
+// Auf Handys wird mit geringerer Pixeldichte, gröberem Höhenmodell, ohne
+// Schattierung und mit flacherer Neigung gerendert.
 import maplibregl, { type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 const SATELLIT_URL =
   "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg";
 const TERRAIN_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+const GLYPHS_URL = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
 
 const ATTR_SAT =
   '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless – s2maps.eu</a> von EOX IT Services GmbH (enthält modifizierte Copernicus-Sentinel-Daten 2020)';
 const ATTR_TERRAIN =
   'Höhendaten: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles (AWS)</a>';
 
-const style: StyleSpecification = {
-  version: 8,
-  sources: {
-    satellit: {
-      type: "raster",
-      tiles: [SATELLIT_URL],
-      tileSize: 256,
-      maxzoom: 15,
-      attribution: ATTR_SAT,
-    },
-    terrain: {
-      type: "raster-dem",
-      tiles: [TERRAIN_URL],
-      tileSize: 256,
-      maxzoom: 15,
-      encoding: "terrarium",
-      attribution: ATTR_TERRAIN,
-    },
-    hillshade: {
-      type: "raster-dem",
-      tiles: [TERRAIN_URL],
-      tileSize: 256,
-      maxzoom: 15,
-      encoding: "terrarium",
-    },
-  },
-  layers: [
-    { id: "satellit", type: "raster", source: "satellit" },
-    {
-      id: "hillshade",
-      type: "hillshade",
-      source: "hillshade",
-      paint: { "hillshade-exaggeration": 0.25, "hillshade-shadow-color": "#1a2433" },
-    },
-  ],
-  terrain: { source: "terrain", exaggeration: 1.3 },
-  sky: {
-    "sky-color": "#6fa3d8",
-    "horizon-color": "#dbe8f5",
-    "fog-color": "#e8eff7",
-    "sky-horizon-blend": 0.6,
-    "horizon-fog-blend": 0.6,
-    "fog-ground-blend": 0.4,
-  },
-};
+export const IS_MOBILE = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 
-export interface MarkerHandle {
-  setVisible(v: boolean): void;
-  setLngLat(lon: number, lat: number): void;
+function buildStyle(mobile: boolean): StyleSpecification {
+  return {
+    version: 8,
+    glyphs: GLYPHS_URL,
+    sources: {
+      satellit: { type: "raster", tiles: [SATELLIT_URL], tileSize: 256, maxzoom: 15, attribution: ATTR_SAT },
+      // Mobil: 512er-Kacheln bis Zoom 12 -> etwa ein Viertel der Höhenkacheln
+      terrain: {
+        type: "raster-dem",
+        tiles: [TERRAIN_URL],
+        tileSize: mobile ? 512 : 256,
+        maxzoom: mobile ? 12 : 15,
+        encoding: "terrarium",
+        attribution: ATTR_TERRAIN,
+      },
+      ...(mobile
+        ? {}
+        : {
+            hillshade: {
+              type: "raster-dem" as const,
+              tiles: [TERRAIN_URL],
+              tileSize: 256,
+              maxzoom: 15,
+              encoding: "terrarium" as const,
+            },
+          }),
+    },
+    layers: [
+      { id: "satellit", type: "raster", source: "satellit", paint: { "raster-fade-duration": 0 } },
+      ...(mobile
+        ? []
+        : [
+            {
+              id: "hillshade",
+              type: "hillshade" as const,
+              source: "hillshade",
+              paint: { "hillshade-exaggeration": 0.25, "hillshade-shadow-color": "#1a2433" },
+            },
+          ]),
+    ],
+    terrain: { source: "terrain", exaggeration: 1.3 },
+    sky: {
+      "sky-color": "#6fa3d8",
+      "horizon-color": "#dbe8f5",
+      "fog-color": "#e8eff7",
+      "sky-horizon-blend": 0.6,
+      "horizon-fog-blend": 0.6,
+      "fog-ground-blend": 0.4,
+    },
+  };
+}
+
+export interface ResortFeature {
+  id: string;
+  label: string;
+  lon: number;
+  lat: number;
+  color: string;
+  selected: boolean;
+  top3: boolean;
+  /** kleiner = wichtiger (bekommt bei Platzmangel zuerst einen Namen) */
+  sortKey: number;
+}
+
+export interface Insets {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
 }
 
 export interface MapView {
-  addMarker(el: HTMLElement, lon: number, lat: number): MarkerHandle;
+  setResorts(list: ResortFeature[]): void;
+  setStart(lon: number, lat: number, name: string): void;
+  setLabelsVisible(v: boolean): void;
+  onResortClick(cb: (id: string) => void): void;
+  /** Bereiche, die von Seitenleiste/Panel verdeckt sind */
+  setInsets(p: Partial<Insets>, animate?: boolean): void;
   flyTo(lon: number, lat: number): void;
   /** Kamera über einen Startpunkt mit Blick nach Süden */
   resetView(start?: { lon: number; lat: number }): void;
@@ -74,104 +106,239 @@ export interface MapView {
   pickOnce(cb: (lon: number, lat: number) => void): () => void;
 }
 
-const ROUTE_SRC = "route";
+type FC = GeoJSON.FeatureCollection<GeoJSON.Geometry, Record<string, unknown>>;
+const fc = (features: GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>>[]): FC => ({
+  type: "FeatureCollection",
+  features,
+});
 
 export function createMap(container: HTMLElement, start: { lon: number; lat: number }): MapView {
-  // Kamera über Stiefenhofen, Blick nach Süden: Kartenmitte liegt südlich davon,
-  // die Kamera steht dann ungefähr über dem Startpunkt.
+  const mobile = IS_MOBILE;
+
+  // Kamera über dem Start, Blick nach Süden: Kartenmitte liegt südlich davon.
   const homeFor = (s: { lon: number; lat: number }) => ({
-    center: [s.lon, s.lat - 0.33] as [number, number],
-    zoom: 9.2,
-    pitch: 60,
+    center: [s.lon, s.lat - (mobile ? 0.28 : 0.33)] as [number, number],
+    zoom: mobile ? 8.6 : 9.2,
+    pitch: mobile ? 50 : 60,
     bearing: 180,
   });
   let home = homeFor(start);
+  let insets: Insets = { top: 0, bottom: 0, left: 0, right: 0 };
 
   const map = new maplibregl.Map({
     container,
-    style,
+    style: buildStyle(mobile),
     ...home,
-    maxPitch: 80,
+    maxPitch: mobile ? 60 : 80,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2),
+    fadeDuration: mobile ? 0 : 300,
+    renderWorldCopies: false,
     attributionControl: false,
   });
 
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+  if (!mobile) map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
   map.addControl(
     new maplibregl.AttributionControl({
       compact: true,
       customAttribution:
-        'Routing &amp; Ortssuche: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>',
+        'Routing &amp; Ortssuche: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>, <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> · Schrift: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>',
     }),
     "bottom-right",
   );
 
-  // Routenlinie (wird auf das Gelände gelegt)
-  let pendingRoute: [number, number][] | null = null;
-  const routeData = (coords: [number, number][] | null) => ({
-    type: "FeatureCollection" as const,
-    features: coords
-      ? [{ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: coords } }]
-      : [],
-  });
+  // --- Daten, die vor dem Laden gesetzt werden, zwischenspeichern ---
+  let resortData: FC = fc([]);
+  let startData: FC = fc([]);
+  let routeData: FC = fc([]);
+  let labelsVisible = true;
+  let loaded = false;
+  const src = (id: string) => (loaded ? (map.getSource(id) as maplibregl.GeoJSONSource | undefined) : undefined);
+
   map.on("load", () => {
-    map.addSource(ROUTE_SRC, { type: "geojson", data: routeData(pendingRoute) });
+    loaded = true;
+    // Auf dem Handy die Quellenangaben eingeklappt starten (ⓘ klappt sie auf)
+    if (mobile) container.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+    map.addSource("route", { type: "geojson", data: routeData });
+    map.addSource("resorts", { type: "geojson", data: resortData });
+    map.addSource("start", { type: "geojson", data: startData });
+
     map.addLayer({
       id: "route-casing",
       type: "line",
-      source: ROUTE_SRC,
+      source: "route",
       layout: { "line-join": "round", "line-cap": "round" },
       paint: { "line-color": "#ffffff", "line-width": 7, "line-opacity": 0.85 },
     });
     map.addLayer({
       id: "route-line",
       type: "line",
-      source: ROUTE_SRC,
+      source: "route",
       layout: { "line-join": "round", "line-cap": "round" },
       paint: { "line-color": "#d7263d", "line-width": 4 },
     });
+
+    map.addLayer({
+      id: "resort-circles",
+      type: "circle",
+      source: "resorts",
+      layout: { "circle-sort-key": ["case", ["get", "selected"], 1, 0] },
+      paint: {
+        "circle-radius": ["case", ["get", "selected"], mobile ? 11 : 10, mobile ? 8 : 7],
+        "circle-color": ["get", "color"],
+        "circle-stroke-color": ["case", ["get", "selected"], "#ffd34d", "#ffffff"],
+        "circle-stroke-width": ["case", ["get", "selected"], 3.5, 2.5],
+        "circle-pitch-alignment": "viewport",
+      },
+    });
+    map.addLayer({
+      id: "resort-labels",
+      type: "symbol",
+      source: "resorts",
+      layout: {
+        visibility: labelsVisible ? "visible" : "none",
+        "text-field": ["get", "label"],
+        "text-font": ["case", ["get", "selected"], ["literal", ["Noto Sans Bold"]], ["literal", ["Noto Sans Regular"]]],
+        "text-size": ["case", ["get", "selected"], mobile ? 13 : 14, mobile ? 11 : 12],
+        "text-variable-anchor": ["top", "bottom", "left", "right", "top-left", "top-right"],
+        "text-radial-offset": 0.95,
+        "text-justify": "auto",
+        "text-padding": 1,
+        "symbol-sort-key": ["get", "sortKey"],
+        "text-max-width": 9,
+      },
+      paint: {
+        "text-color": ["case", ["get", "top3"], "#ffd54f", "#ffffff"],
+        "text-halo-color": "rgba(20, 32, 46, 0.92)",
+        "text-halo-width": 1.6,
+      },
+    });
+
+    map.addLayer({
+      id: "start-circle",
+      type: "circle",
+      source: "start",
+      paint: {
+        "circle-radius": mobile ? 9 : 8,
+        "circle-color": "#d7263d",
+        "circle-stroke-color": "#ffffff",
+        "circle-stroke-width": 3,
+        "circle-pitch-alignment": "viewport",
+      },
+    });
+    map.addLayer({
+      id: "start-label",
+      type: "symbol",
+      source: "start",
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["literal", ["Noto Sans Bold"]],
+        "text-size": mobile ? 12 : 13,
+        "text-anchor": "top",
+        "text-offset": [0, 0.9],
+        "text-allow-overlap": true,
+        "text-ignore-placement": true,
+      },
+      paint: { "text-color": "#ffffff", "text-halo-color": "#8c1424", "text-halo-width": 2 },
+    });
+
+    if (!mobile) {
+      map.on("mouseenter", "resort-circles", () => !picking && (map.getCanvas().style.cursor = "pointer"));
+      map.on("mouseleave", "resort-circles", () => !picking && (map.getCanvas().style.cursor = ""));
+    }
+  });
+
+  // --- Klick auf Gebiete: großzügige Trefferfläche für Finger ---
+  let picking = false;
+  let resortClick: ((id: string) => void) | null = null;
+  map.on("click", (e) => {
+    if (picking || !loaded || !resortClick) return;
+    const r = mobile ? 22 : 12;
+    const hits = map.queryRenderedFeatures(
+      [
+        [e.point.x - r, e.point.y - r],
+        [e.point.x + r, e.point.y + r],
+      ],
+      { layers: ["resort-circles", "resort-labels"] },
+    );
+    if (!hits.length) return;
+    // nächstgelegenen Pin nehmen
+    let best = hits[0];
+    let bestD = Infinity;
+    for (const h of hits) {
+      const g = h.geometry as GeoJSON.Point;
+      const p = map.project(g.coordinates as [number, number]);
+      const d = (p.x - e.point.x) ** 2 + (p.y - e.point.y) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = h;
+      }
+    }
+    const id = best.properties?.id;
+    if (typeof id === "string") resortClick(id);
+  });
+
+  const padded = (extra: number): maplibregl.PaddingOptions => ({
+    top: insets.top + extra + (mobile ? 48 : 0), // Platz für den Menü-Button
+    bottom: insets.bottom + extra,
+    left: insets.left + extra,
+    right: insets.right + extra,
   });
 
   return {
-    addMarker(el, lon, lat) {
-      const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
-        .setLngLat([lon, lat])
-        .addTo(map);
-      return {
-        setVisible(v: boolean) {
-          marker.getElement().style.display = v ? "" : "none";
-        },
-        setLngLat(lo: number, la: number) {
-          marker.setLngLat([lo, la]);
-        },
-      };
+    setResorts(list) {
+      resortData = fc(
+        list.map((r) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [r.lon, r.lat] },
+          properties: { id: r.id, label: r.label, color: r.color, selected: r.selected, top3: r.top3, sortKey: r.sortKey },
+        })),
+      );
+      src("resorts")?.setData(resortData);
+    },
+    setStart(lon, lat, name) {
+      startData = fc([{ type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { name } }]);
+      src("start")?.setData(startData);
+    },
+    setLabelsVisible(v) {
+      labelsVisible = v;
+      if (loaded) map.setLayoutProperty("resort-labels", "visibility", v ? "visible" : "none");
+    },
+    onResortClick(cb) {
+      resortClick = cb;
+    },
+    setInsets(p, animate = false) {
+      insets = { ...insets, ...p };
+      if (animate) map.easeTo({ padding: insets, duration: 250 });
+      else map.setPadding(insets);
     },
     setRoute(coords) {
-      pendingRoute = coords;
-      const src = map.getSource(ROUTE_SRC) as maplibregl.GeoJSONSource | undefined;
-      src?.setData(routeData(coords));
+      routeData = fc(coords ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } }] : []);
+      src("route")?.setData(routeData);
     },
     fitTo(coords) {
       if (!coords.length) return;
       const b = new maplibregl.LngLatBounds(coords[0], coords[0]);
       coords.forEach((c) => b.extend(c));
-      const mobile = window.matchMedia("(max-width: 760px)").matches;
       map.fitBounds(b, {
-        padding: mobile ? { top: 60, bottom: window.innerHeight * 0.6, left: 30, right: 30 } : { top: 80, bottom: 80, left: 360, right: 480 },
-        pitch: 30,
+        padding: padded(mobile ? 36 : 70),
+        pitch: mobile ? 25 : 30,
         bearing: map.getBearing(),
-        duration: 2000,
+        duration: mobile ? 1200 : 2000,
+        maxZoom: 13,
       });
     },
     pickOnce(cb) {
       const canvas = map.getCanvas();
       canvas.style.cursor = "crosshair";
+      picking = true;
       const handler = (e: maplibregl.MapMouseEvent) => {
         cancel();
         cb(+e.lngLat.lng.toFixed(5), +e.lngLat.lat.toFixed(5));
       };
       const cancel = () => {
         canvas.style.cursor = "";
+        picking = false;
         map.off("click", handler);
       };
       map.on("click", handler);
@@ -180,16 +347,17 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
     flyTo(lon, lat) {
       map.flyTo({
         center: [lon, lat],
-        zoom: 12.3,
-        pitch: 62,
+        zoom: mobile ? 11.6 : 12.3,
+        pitch: mobile ? 50 : 62,
         bearing: map.getBearing(),
-        duration: 2200,
+        padding: insets,
+        duration: mobile ? 1400 : 2200,
         essential: true,
       });
     },
     resetView(s) {
       if (s) home = homeFor(s);
-      map.flyTo({ ...home, duration: 2000, essential: true });
+      map.flyTo({ ...home, padding: insets, duration: mobile ? 1400 : 2000, essential: true });
     },
   };
 }

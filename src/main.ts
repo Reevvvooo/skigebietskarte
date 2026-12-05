@@ -1,7 +1,8 @@
 import "./style.css";
 import rawData from "./data/resorts.json";
 import type { Resort, ResortData } from "./types";
-import { createMap, type MarkerHandle } from "./map";
+import { createMap, IS_MOBILE } from "./map";
+import { createSheet } from "./sheet";
 import { HOEHEN_TIERS, PISTEN_TIERS, distanceKm, fmtInt, tierFor } from "./categories";
 import { isStale, loadWeather, wmo, type WeatherResult } from "./weather";
 import { errorHtml, loadingHtml, weatherHtml, type ForecastLevel } from "./weatherView";
@@ -55,9 +56,7 @@ interface Entry {
   distKm: number;
   drive: Drive | null;
   hoehenTier: string;
-  marker: MarkerHandle;
-  pinEl: HTMLElement;
-  labelEl: HTMLElement;
+  color: string;
   listEl: HTMLLIElement;
   metaEl: HTMLElement;
 }
@@ -88,26 +87,12 @@ const entries: Entry[] = [];
 const byId = (id: string) => entries.find((e) => e.resort.id === id);
 const routingPoint = (r: Resort) => r.anfahrt ?? { lat: r.lat, lon: r.lon };
 
-// --- Startpunkt-Marker -----------------------------------------------------
-const startEl = document.createElement("div");
-startEl.className = "pin pin-start";
-startEl.innerHTML = `<span class="pin-label"></span><span class="pin-dot"></span>`;
-const startMarker = map.addMarker(startEl, start.lon, start.lat);
+map.onResortClick((id) => select(id));
 
 // --- Gebiete anlegen -------------------------------------------------------
 const list = $("resort-list");
 for (const r of data.resorts) {
   const farbe = tierFor(PISTEN_TIERS, r.pistenKm).color;
-
-  const pinEl = document.createElement("button");
-  pinEl.className = "pin";
-  pinEl.style.setProperty("--pin-color", farbe);
-  pinEl.setAttribute("aria-label", `${r.name}, ${fmtInt(r.pistenKm)} km Pisten, bis ${fmtInt(r.maxHoeheM)} m`);
-  pinEl.innerHTML = `<span class="pin-label"></span><span class="pin-dot"></span>`;
-  pinEl.addEventListener("click", (e) => {
-    e.stopPropagation();
-    select(r.id);
-  });
 
   const listEl = document.createElement("li");
   listEl.innerHTML = `
@@ -127,9 +112,7 @@ for (const r of data.resorts) {
     distKm: 0,
     drive: null,
     hoehenTier: tierFor(HOEHEN_TIERS, r.maxHoeheM).id,
-    marker: map.addMarker(pinEl, r.lon, r.lat),
-    pinEl,
-    labelEl: pinEl.querySelector(".pin-label")!,
+    color: farbe,
     listEl,
     metaEl: listEl.querySelector(".ri-meta")!,
   });
@@ -234,25 +217,36 @@ function renderList() {
   for (const e of sortEntries(entries)) {
     const v = isVisible(e);
     e.listEl.hidden = !v;
-    e.marker.setVisible(v);
     e.metaEl.textContent = metaFor(e);
     list.appendChild(e.listEl); // Reihenfolge = Sortierung
     if (v) visible++;
   }
   $("count").textContent = `(${visible} von ${entries.length})`;
+  renderMapData();
 }
 
-// --- Namen auf der Karte ---------------------------------------------------
-function renderLabels() {
-  document.body.classList.toggle("labels-on", ui.labels);
+// --- Pins und Namen auf der Karte ----------------------------------------
+function renderMapData() {
   const ranks = new Map<string, number>();
   if (ui.tab === "ranking") ranking().forEach((x, k) => ranks.set(x.e.resort.id, k + 1));
-  for (const e of entries) {
-    const rank = ranks.get(e.resort.id);
-    e.labelEl.textContent = rank ? `${rank}. ${e.resort.name}` : e.resort.name;
-    e.pinEl.classList.toggle("top3", rank != null && rank <= 3);
-  }
-  startEl.querySelector(".pin-label")!.textContent = start.name;
+  map.setResorts(
+    entries.filter(isVisible).map((e) => {
+      const rank = ranks.get(e.resort.id);
+      const sel = e.resort.id === selectedId;
+      return {
+        id: e.resort.id,
+        label: rank ? `${rank}. ${e.resort.name}` : e.resort.name,
+        lon: e.resort.lon,
+        lat: e.resort.lat,
+        color: e.color,
+        selected: sel,
+        top3: rank != null && rank <= 3,
+        // Ausgewählt zuerst, dann nach Ranking bzw. Pistenlänge
+        sortKey: sel ? -1 : rank ?? 100 - Math.min(99, e.resort.pistenKm / 4),
+      };
+    }),
+  );
+  map.setLabelsVisible(ui.labels);
 }
 
 // --- Ranking ---------------------------------------------------------------
@@ -326,7 +320,6 @@ function renderAll() {
   );
   renderList();
   renderRanking();
-  renderLabels();
   if (selectedId) renderPanelInfo();
 }
 
@@ -338,7 +331,7 @@ function setTab(tab: Ui["tab"]) {
   $("tab-btn-ranking").setAttribute("aria-selected", String(tab === "ranking"));
   $("tab-list").hidden = tab !== "list";
   $("tab-ranking").hidden = tab !== "ranking";
-  renderLabels();
+  renderMapData();
 }
 $("tab-btn-list").addEventListener("click", () => setTab("list"));
 $("tab-btn-ranking").addEventListener("click", () => setTab("ranking"));
@@ -360,11 +353,23 @@ labelsToggle.checked = ui.labels;
 labelsToggle.addEventListener("change", () => {
   ui.labels = labelsToggle.checked;
   saveUi();
-  renderLabels();
+  map.setLabelsVisible(ui.labels);
 });
 
 // --- Auswahl & Infopanel ----------------------------------------------------
 const panel = $("panel");
+const sheet = createSheet(panel, {
+  isActive: isMobile,
+  onChange: (_state, visible) => map.setInsets({ bottom: visible }, true),
+  onClose: () => setTimeout(() => sheet.state === "closed" && finishClose(), 260),
+});
+
+/** Verdeckte Kartenbereiche je nach Layout */
+function setPanelInsets() {
+  if (isMobile()) {
+    if (panel.hidden) map.setInsets({ bottom: 0, right: 0 });
+  } else map.setInsets({ right: panel.hidden ? 0 : 470, bottom: 0 });
+}
 let routeToken = 0;
 let routeState: { status: "idle" | "loading" | "ok" | "error"; text?: string; coords?: [number, number][] } = {
   status: "idle",
@@ -374,27 +379,32 @@ function select(id: string) {
   const e = byId(id);
   if (!e) return;
   selectedId = id;
-  for (const x of entries) {
-    const sel = x.resort.id === id;
-    x.pinEl.classList.toggle("selected", sel);
-    x.listEl.classList.toggle("selected", sel);
-  }
-  map.flyTo(e.resort.lon, e.resort.lat);
+  for (const x of entries) x.listEl.classList.toggle("selected", x.resort.id === id);
   renderPanel(e);
+  setPanelInsets();
+  map.flyTo(e.resort.lon, e.resort.lat);
+  renderMapData();
   renderRanking();
   loadRoute(e);
 }
 
 function closePanel() {
+  if (sheet.active && sheet.state !== "closed") {
+    sheet.close();
+    return; // onClose des Sheets räumt auf
+  }
+  finishClose();
+}
+
+function finishClose() {
   panel.hidden = true;
   selectedId = null;
   routeToken++;
   routeState = { status: "idle" };
   map.setRoute(null);
-  for (const x of entries) {
-    x.pinEl.classList.remove("selected");
-    x.listEl.classList.remove("selected");
-  }
+  for (const x of entries) x.listEl.classList.remove("selected");
+  setPanelInsets();
+  renderMapData();
   renderRanking();
 }
 
@@ -412,12 +422,17 @@ function loadRoute(e: Entry) {
         coords: r.coordinates,
       };
       map.setRoute(r.coordinates);
+      if (IS_MOBILE) map.fitTo([[start.lon, start.lat], ...r.coordinates]);
     })
     .catch((err: Error) => {
       if (token !== routeToken) return;
       routeState = { status: "error", text: err.message };
     })
-    .finally(() => token === routeToken && renderRouteBox());
+    .finally(() => {
+      if (token !== routeToken) return;
+      renderRouteBox();
+      sheet.refresh();
+    });
 }
 
 function renderRouteBox() {
@@ -455,6 +470,7 @@ function renderPanel(e: Entry) {
       : { url: "https://lawinen-warnung.eu/", text: "Lawinenlagebericht (lawinen-warnung.eu)" };
 
   panel.innerHTML = `
+    <button class="sheet-handle" aria-label="Infobereich vergrößern oder verkleinern"></button>
     <header class="panel-head">
       <div>
         <h2>${esc(r.name)}</h2>
@@ -469,6 +485,7 @@ function renderPanel(e: Entry) {
     </section>
 
     <div id="rank-box"></div>
+    <div class="peek-end" aria-hidden="true"></div>
 
     <dl class="facts">
       <div><dt>Pisten</dt><dd><span class="swatch" style="background:${pTier.color}"></span>${fmtInt(r.pistenKm)} km</dd></div>
@@ -507,6 +524,7 @@ function renderPanel(e: Entry) {
   panel.scrollTop = 0;
   $("panel-close").addEventListener("click", closePanel);
   renderPanelInfo();
+  if (sheet.active) sheet.open(sheet.state === "full" ? "full" : "peek");
 }
 
 /** Teile des Panels, die sich mit Live-Daten ändern */
@@ -529,6 +547,7 @@ function renderPanelInfo() {
       <span>Platz im Ranking ${ui.day === 0 ? "heute" : "morgen"} von ${all.length}<br>
       <span class="muted small">${Math.round(s.total)} Punkte: Schnee ${Math.round(s.schnee)}/${MAX.schnee}, Anfahrt ${Math.round(s.erreichbarkeit)}/${MAX.erreichbarkeit}, Wetter ${Math.round(s.wetter)}/${MAX.wetter}</span></span>
     </div>`;
+  sheet.refresh();
 }
 
 function renderWeather() {
@@ -603,7 +622,7 @@ function loadDrives() {
 function applyStart(p: Place, { fly = true } = {}) {
   start = p;
   saveStart(p);
-  startMarker.setLngLat(p.lon, p.lat);
+  map.setStart(p.lon, p.lat, p.name);
   $("start-name").textContent = p.name;
   $("title-start").textContent = p.name;
   for (const e of entries) {
@@ -710,6 +729,7 @@ function setSidebar(open: boolean, persist = true) {
   document.body.classList.toggle("sidebar-closed", !open);
   toggle.hidden = open;
   toggle.setAttribute("aria-expanded", String(open));
+  if (!isMobile()) map.setInsets({ left: open ? 350 : 0 });
   if (persist && !isMobile()) {
     ui.sidebar = open;
     saveUi();
