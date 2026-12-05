@@ -528,6 +528,32 @@ function loadRoute(e: Entry) {
     });
 }
 
+// iPhone, iPad (meldet sich teils als "Macintosh") und Mac öffnen Apple Karten,
+// alle anderen Google Maps. Die jeweils andere App gibt es als Zweit-Link.
+const IS_APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+
+function navLinksHtml(r: Resort): string {
+  const ziel = routingPoint(r);
+  const d = `${ziel.lat},${ziel.lon}`;
+  // Auf dem Handy startet die Navigation am aktuellen Standort (direkt losfahren),
+  // am Computer am gewählten Startort.
+  const von = IS_MOBILE ? null : `${start.lat},${start.lon}`;
+  const google =
+    `https://www.google.com/maps/dir/?api=1&destination=${d}&travelmode=driving` + (von ? `&origin=${von}` : "");
+  const apple = `https://maps.apple.com/?daddr=${d}&dirflg=d` + (von ? `&saddr=${von}` : "");
+  const links = [
+    { name: "Apple Karten", url: apple },
+    { name: "Google Maps", url: google },
+  ];
+  if (!IS_APPLE) links.reverse();
+  const [main, alt] = links;
+  return `<div class="nav-links">
+      <a class="btn nav-btn" href="${main.url}" target="_blank" rel="noopener">🧭 Navigation in ${main.name}</a>
+      <a class="small" href="${alt.url}" target="_blank" rel="noopener">oder ${alt.name}</a>
+    </div>
+    <div class="muted small">${IS_MOBILE ? "Startet am aktuellen Standort." : "Startet am gewählten Startort."}</div>`;
+}
+
 function renderRouteBox() {
   const box = document.getElementById("route-box");
   if (!box) return;
@@ -542,6 +568,7 @@ function renderRouteBox() {
   box.innerHTML = `
     <div>${auto}</div>
     <div class="muted small">${luft}${e.resort.anfahrt ? ` · Ziel: ${esc(e.resort.anfahrt.name)}` : ""}</div>
+    ${navLinksHtml(e.resort)}
     ${routeState.status === "ok" ? `<div class="muted small">Fahrzeit ohne Verkehr und Wetter, Route: OSRM / OpenStreetMap</div>` : ""}`;
 }
 

@@ -320,3 +320,11 @@ input[type="search"] { flex: 1; }
   .route h3 { margin-top: 8px; }
   .rank-card { margin-top: 8px; }
 }
+
+/* Navigations-Link im Info-Panel */
+.nav-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.nav-btn {
+  width: auto; display: inline-block; text-decoration: none; font-weight: 600;
+  background: var(--accent, #2563eb); border-color: transparent; color: #fff;
+}
+.nav-btn:hover { background: var(--accent, #2563eb); filter: brightness(1.1); }
