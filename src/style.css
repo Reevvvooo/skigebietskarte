@@ -8,6 +8,7 @@
   --c-schnee: #2b7bd6;
   --c-reach: #2f9e6b;
   --c-wx: #e0a526;
+  --star: #e0a526;
   --radius: 12px;
   --shadow: 0 6px 24px rgba(10, 25, 45, 0.22);
   --sidebar-w: 330px;
@@ -98,9 +99,47 @@ input[type="search"] { flex: 1; }
 .filter input { margin-right: 6px; accent-color: var(--accent); }
 .filter-inline { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .filter-inline label { display: inline-block; }
+.filter-box.active { border-color: var(--accent); }
+.filter-box.active summary { color: var(--accent); }
+.filter-box .fav-only { display: block; margin: 2px 0 2px; cursor: pointer; }
+.filter-box .fav-only input { accent-color: var(--accent); margin-right: 6px; }
+.filter-box #filter-reset { margin-top: 8px; }
+
+.legend-box { font-size: 0.82rem; }
+.legend-box summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+.legend-box[open] { max-height: 40vh; overflow-y: auto; }
 .legende { list-style: none; margin: 0; padding: 0; }
 .legende li { padding: 1px 0; display: flex; align-items: center; }
+.swatch.sel { background: #6baed6; box-shadow: 0 0 0 2px #ffd34d; }
+.legend-sym { width: 20px; flex: none; font-weight: 700; text-align: center; margin-right: 4px; }
+.star-on { color: var(--star); }
+.rank-gold { color: #c99a00; }
 
+/* Favoriten-Stern */
+.fav-btn {
+  flex: none; border: none; background: transparent; cursor: pointer; font: inherit;
+  font-size: 1.2rem; line-height: 1; color: #9aa7b4; padding: 0; width: 36px; min-height: 36px;
+  border-radius: 8px; display: grid; place-items: center;
+}
+.fav-btn:hover { background: #eef2f6; color: var(--star); }
+.fav-btn[aria-pressed="true"] { color: var(--star); }
+.resort-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+.resort-row > .resort-item, .resort-row > .rank-item { flex: 1; min-width: 0; border-bottom: none; }
+.resort-row > .fav-btn { border-radius: 0; align-self: stretch; }
+.panel-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+
+/* Favorisierte Startorte */
+.start-current .fav-btn { width: 30px; min-height: 30px; font-size: 1.1rem; }
+.start-favs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.place-chip {
+  border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 10px;
+  font: inherit; font-size: 0.82rem; cursor: pointer; color: var(--fg); max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.place-chip:hover { background: #f1f5f9; }
+.place-chip.current { background: #eef5ff; border-color: var(--accent); color: var(--accent); font-weight: 600; cursor: default; }
+
+.list-head-row { justify-content: space-between; }
 .list-head { margin: 0; }
 .resort-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; flex: 1; min-height: 80px; border-top: 1px solid var(--line); }
 .resort-item {

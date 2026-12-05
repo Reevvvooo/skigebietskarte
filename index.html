@@ -25,8 +25,10 @@
         <div class="start-current">
           <span class="start-dot" aria-hidden="true"></span>
           <span>Start: <strong id="start-name">Stiefenhofen</strong></span>
+          <button id="start-fav" class="fav-btn" aria-pressed="false" aria-label="Startort als Favorit speichern" title="Als Favorit speichern">☆</button>
           <button id="start-edit" class="linkish" aria-expanded="false" aria-controls="start-form">ändern</button>
         </div>
+        <div id="start-favs" class="start-favs" aria-label="Favorisierte Startorte" hidden></div>
         <div id="start-form" class="start-form" hidden>
           <form id="start-search" class="row">
             <input id="start-query" type="search" placeholder="Ort oder Adresse …" autocomplete="off" aria-label="Ort suchen" />
@@ -42,6 +44,19 @@
         </div>
       </section>
 
+      <div class="row">
+        <input id="search" type="search" placeholder="Gebiet suchen …" aria-label="Gebiet suchen" />
+      </div>
+      <details id="filter-box" class="filter-box">
+        <summary>Filter <span id="filter-state" class="muted"></span></summary>
+        <label class="toggle fav-only"><input id="fav-only" type="checkbox" /> <span class="star-on">★</span> Nur Favoriten <span id="fav-count" class="muted"></span></label>
+        <h2>Höchster Punkt</h2>
+        <div id="hoehen-filter" class="filter"></div>
+        <h2>Land</h2>
+        <div id="land-filter" class="filter filter-inline"></div>
+        <button id="filter-reset" class="linkish small" type="button" hidden>Alle Filter zurücksetzen</button>
+      </details>
+
       <div class="tabs" role="tablist">
         <button role="tab" id="tab-btn-list" aria-selected="true" aria-controls="tab-list">Gebiete</button>
         <button role="tab" id="tab-btn-ranking" aria-selected="false" aria-controls="tab-ranking">🏆 Ranking</button>
@@ -49,8 +64,8 @@
 
       <!-- Gebiete -->
       <section id="tab-list" class="tab-panel" role="tabpanel">
-        <div class="row">
-          <input id="search" type="search" placeholder="Gebiet suchen …" aria-label="Gebiet suchen" />
+        <div class="row list-head-row">
+          <h2 class="list-head">Gebiete <span id="count" class="muted"></span></h2>
           <select id="sort" aria-label="Sortierung">
             <option value="nah">Nächste zuerst</option>
             <option value="name">Name A–Z</option>
@@ -58,20 +73,9 @@
             <option value="hoehe">Höchster Punkt</option>
             <option value="schnee">Schneehöhe</option>
             <option value="ranking">Ranking-Punkte</option>
+            <option value="fav">Favoriten zuerst</option>
           </select>
         </div>
-
-        <details id="filter-box" class="filter-box">
-          <summary>Filter & Legende</summary>
-          <h2>Höchster Punkt</h2>
-          <div id="hoehen-filter" class="filter"></div>
-          <h2>Land</h2>
-          <div id="land-filter" class="filter filter-inline"></div>
-          <h2>Pistenlänge (Pinfarbe)</h2>
-          <ul id="legende" class="legende"></ul>
-        </details>
-
-        <h2 class="list-head">Gebiete <span id="count" class="muted"></span></h2>
         <ul id="resort-list" class="resort-list"></ul>
       </section>
 
@@ -93,19 +97,32 @@
             <li><strong>Erreichbarkeit, bis 25 P.:</strong> Fahrzeit ab Startort, volle Punkte bis 30 min, null ab 4 h. Ohne Routing ersatzweise die Luftlinie.</li>
             <li><strong>Wetter, bis 15 P.:</strong> Wetterlage, Wind und Temperatur am Berg für den gewählten Tag.</li>
           </ul>
-          <p>Schneehöhen sind Modellwerte, keine Messung der Bergbahnen. Filter aus dem Tab „Gebiete“ gelten auch hier.</p>
+          <p>Schneehöhen sind Modellwerte, keine Messung der Bergbahnen. Suche und Filter gelten auch hier. Die Platzierung im Infofenster zählt immer alle 32 Gebiete.</p>
         </details>
       </section>
 
       <footer class="sidebar-foot">
+        <details class="legend-box">
+          <summary>Legende & Quellen</summary>
+          <h2>Pinfarbe = Pistenlänge</h2>
+          <ul id="legende" class="legende"></ul>
+          <h2>Symbole</h2>
+          <ul class="legende">
+            <li><span class="swatch" style="background:var(--start)"></span>Startort</li>
+            <li><span class="swatch sel"></span>ausgewähltes Gebiet</li>
+            <li><span class="legend-sym star-on">★</span>Favorit (vor dem Namen)</li>
+            <li><span class="legend-sym rank-gold">1.</span>Ranking-Platz (im Tab Ranking, Top 3 gelb)</li>
+          </ul>
+          <h2>Quellen</h2>
+          <p class="sources">
+            Satellitenbild: Sentinel-2 cloudless (EOX, CC BY-NC-SA 4.0) · Höhendaten: Mapzen Terrain Tiles (AWS) ·
+            Wetter und Schnee: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0, Modellwerte) ·
+            Routing: OSRM, Ortssuche: Nominatim, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> ·
+            Gebietsdaten: skiresort.info und Betreiberangaben, geprüft am 05.12.2026.
+          </p>
+        </details>
         <label class="toggle"><input id="labels-toggle" type="checkbox" checked /> Namen auf der Karte</label>
         <button id="reset-view" class="btn btn-small">Zurück zum Startort</button>
-        <p class="sources">
-          Satellitenbild: Sentinel-2 cloudless (EOX, CC BY-NC-SA 4.0) · Höhendaten: Mapzen Terrain Tiles (AWS) ·
-          Wetter und Schnee: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0, Modellwerte) ·
-          Routing: OSRM, Ortssuche: Nominatim, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> ·
-          Gebietsdaten: skiresort.info und Betreiberangaben, geprüft am 05.12.2026.
-        </p>
       </footer>
     </aside>
 

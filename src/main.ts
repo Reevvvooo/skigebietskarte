@@ -10,6 +10,7 @@ import { driveRoute, driveTable, fmtDuration, type Drive } from "./routing";
 import { MAX, scoreResort, type RankDay, type Score } from "./ranking";
 import { loadStart, locateMe, reverseName, saveStart, searchPlaces, type Place } from "./startpoint";
 import { esc } from "./util";
+import { favPlaces, favResorts, samePlace } from "./favorites";
 
 const data = rawData as unknown as ResortData;
 const DEFAULT_START: Place = { name: data.start.name, lat: data.start.lat, lon: data.start.lon };
@@ -19,13 +20,17 @@ const isMobile = () => window.matchMedia("(max-width: 760px)").matches;
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 // --- Einstellungen (bleiben im Browser gespeichert) -----------------------
-type SortKey = "nah" | "name" | "pisten" | "hoehe" | "schnee" | "ranking";
+type SortKey = "nah" | "name" | "pisten" | "hoehe" | "schnee" | "ranking" | "fav";
 interface Ui {
   sort: SortKey;
   labels: boolean;
   sidebar: boolean; // nur Desktop
   day: RankDay;
   tab: "list" | "ranking";
+  /** ausgeblendete Filterstufen und "nur Favoriten" */
+  hoehenAus: string[];
+  landAus: string[];
+  favOnly: boolean;
 }
 const UI_KEY = "skikarte-ui-v1";
 const ui: Ui = {
@@ -34,6 +39,9 @@ const ui: Ui = {
   sidebar: true,
   day: 0,
   tab: "list",
+  hoehenAus: [],
+  landAus: [],
+  favOnly: false,
   ...(() => {
     try {
       return JSON.parse(localStorage.getItem(UI_KEY) ?? "{}");
@@ -73,14 +81,14 @@ let drives: DriveState = { status: "loading" };
 let fcLevel: ForecastLevel = "berg";
 let selectedId: string | null = null;
 let search = "";
-const activeHoehen = new Set(HOEHEN_TIERS.map((t) => t.id));
+const activeHoehen = new Set(HOEHEN_TIERS.map((t) => t.id).filter((id) => !ui.hoehenAus.includes(id)));
 const LAENDER: { id: Resort["land"]; label: string }[] = [
   { id: "DE", label: "DE" },
   { id: "AT", label: "AT" },
   { id: "CH", label: "CH" },
   { id: "LI", label: "LI" },
 ];
-const activeLand = new Set<string>(LAENDER.map((l) => l.id));
+const activeLand = new Set<string>(LAENDER.map((l) => l.id).filter((id) => !ui.landAus.includes(id)));
 
 const map = createMap($("map"), start);
 const entries: Entry[] = [];
@@ -95,13 +103,15 @@ for (const r of data.resorts) {
   const farbe = tierFor(PISTEN_TIERS, r.pistenKm).color;
 
   const listEl = document.createElement("li");
+  listEl.className = "resort-row";
   listEl.innerHTML = `
     <button class="resort-item">
       <span class="swatch" style="background:${farbe}"></span>
       <span class="ri-name">${esc(r.name)}</span>
       <span class="ri-meta"></span>
-    </button>`;
-  listEl.querySelector("button")!.addEventListener("click", () => {
+    </button>
+    ${favBtnHtml(r.id, r.name)}`;
+  listEl.querySelector(".resort-item")!.addEventListener("click", () => {
     select(r.id);
     closeSidebarOnMobile();
   });
@@ -122,10 +132,10 @@ for (const r of data.resorts) {
 for (const t of HOEHEN_TIERS) {
   const n = entries.filter((e) => e.hoehenTier === t.id).length;
   const label = document.createElement("label");
-  label.innerHTML = `<input type="checkbox" checked> ${esc(t.label)} <span class="muted">(${n})</span>`;
+  label.innerHTML = `<input type="checkbox" data-hoehe="${t.id}"> ${esc(t.label)} <span class="muted">(${n})</span>`;
   label.querySelector("input")!.addEventListener("change", (ev) => {
     (ev.target as HTMLInputElement).checked ? activeHoehen.add(t.id) : activeHoehen.delete(t.id);
-    renderAll();
+    filterChanged();
   });
   $("hoehen-filter").appendChild(label);
 }
@@ -133,10 +143,10 @@ for (const l of LAENDER) {
   const n = entries.filter((e) => e.resort.land === l.id).length;
   const label = document.createElement("label");
   label.className = "chip";
-  label.innerHTML = `<input type="checkbox" checked> ${l.label} <span class="muted">(${n})</span>`;
+  label.innerHTML = `<input type="checkbox" data-land="${l.id}"> ${l.label} <span class="muted">(${n})</span>`;
   label.querySelector("input")!.addEventListener("change", (ev) => {
     (ev.target as HTMLInputElement).checked ? activeLand.add(l.id) : activeLand.delete(l.id);
-    renderAll();
+    filterChanged();
   });
   $("land-filter").appendChild(label);
 }
@@ -145,7 +155,68 @@ $("legende").innerHTML = PISTEN_TIERS.map((t) => {
   return `<li><span class="swatch" style="background:${t.color}"></span>${esc(t.label)} <span class="muted">(${n})</span></li>`;
 }).join("");
 
+const favOnlyBox = $<HTMLInputElement>("fav-only");
+favOnlyBox.addEventListener("change", () => {
+  ui.favOnly = favOnlyBox.checked;
+  filterChanged();
+});
+$("filter-reset").addEventListener("click", () => {
+  HOEHEN_TIERS.forEach((t) => activeHoehen.add(t.id));
+  LAENDER.forEach((l) => activeLand.add(l.id));
+  ui.favOnly = false;
+  filterChanged();
+});
+
+/** Filter speichern und Bedienelemente auf den Zustand bringen */
+function filterChanged() {
+  ui.hoehenAus = HOEHEN_TIERS.map((t) => t.id).filter((id) => !activeHoehen.has(id));
+  ui.landAus = LAENDER.map((l) => l.id).filter((id) => !activeLand.has(id));
+  saveUi();
+  syncFilterUi();
+  renderAll();
+}
+function syncFilterUi() {
+  document.querySelectorAll<HTMLInputElement>("[data-hoehe]").forEach((i) => (i.checked = activeHoehen.has(i.dataset.hoehe!)));
+  document.querySelectorAll<HTMLInputElement>("[data-land]").forEach((i) => (i.checked = activeLand.has(i.dataset.land!)));
+  favOnlyBox.checked = ui.favOnly;
+  $("fav-count").textContent = `(${favResorts.size})`;
+  const n = ui.hoehenAus.length + ui.landAus.length + (ui.favOnly ? 1 : 0);
+  $("filter-state").textContent = n ? `· ${n} aktiv` : "";
+  $("filter-box").classList.toggle("active", n > 0);
+  $("filter-reset").hidden = n === 0;
+}
+
+// --- Favoriten (Skigebiete) -------------------------------------------------
+function favBtnHtml(id: string, name: string): string {
+  const on = favResorts.has(id);
+  return `<button class="fav-btn" data-fav="${id}" aria-pressed="${on}" aria-label="${esc(name)} ${on ? "aus Favoriten entfernen" : "als Favorit merken"}" title="Favorit">${on ? "★" : "☆"}</button>`;
+}
+function syncFavButtons() {
+  document.querySelectorAll<HTMLButtonElement>("[data-fav]").forEach((b) => {
+    const id = b.dataset.fav!;
+    const on = favResorts.has(id);
+    b.textContent = on ? "★" : "☆";
+    b.setAttribute("aria-pressed", String(on));
+    const name = byId(id)?.resort.name ?? "";
+    b.setAttribute("aria-label", `${name} ${on ? "aus Favoriten entfernen" : "als Favorit merken"}`);
+  });
+}
+function toggleFav(id: string) {
+  favResorts.toggle(id);
+  syncFavButtons();
+  syncFilterUi();
+  renderAll();
+}
+// Ein Handler für alle Sterne (Liste, Ranking, Infofenster)
+document.addEventListener("click", (ev) => {
+  const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-fav]");
+  if (!b) return;
+  ev.stopPropagation();
+  toggleFav(b.dataset.fav!);
+}, true);
+
 const isVisible = (e: Entry) =>
+  (!ui.favOnly || favResorts.has(e.resort.id)) &&
   activeHoehen.has(e.hoehenTier) &&
   activeLand.has(e.resort.land) &&
   (!search || matchesSearch(`${e.resort.name} ${e.resort.region}`));
@@ -188,6 +259,7 @@ function sortEntries(arr: Entry[]): Entry[] {
     hoehe: (a, b) => b.resort.maxHoeheM - a.resort.maxHoeheM,
     schnee: (a, b) => nullsLast(weatherOf(b)?.berg.schneehoeheCm) - nullsLast(weatherOf(a)?.berg.schneehoeheCm),
     ranking: (a, b) => nullsLast(scoreOf(b)?.total) - nullsLast(scoreOf(a)?.total),
+    fav: (a, b) => Number(favResorts.has(b.resort.id)) - Number(favResorts.has(a.resort.id)) || near(a) - near(b),
   };
   return [...arr].sort(cmp[ui.sort]);
 }
@@ -230,19 +302,22 @@ function renderMapData() {
   const ranks = new Map<string, number>();
   if (ui.tab === "ranking") ranking().forEach((x, k) => ranks.set(x.e.resort.id, k + 1));
   map.setResorts(
-    entries.filter(isVisible).map((e) => {
+    // Das ausgewählte Gebiet bleibt sichtbar, auch wenn es gerade herausgefiltert wird
+    entries.filter((e) => isVisible(e) || e.resort.id === selectedId).map((e) => {
       const rank = ranks.get(e.resort.id);
       const sel = e.resort.id === selectedId;
+      const fav = favResorts.has(e.resort.id);
+      const name = fav ? `★ ${e.resort.name}` : e.resort.name; // geschützte Leerzeichen: kein Umbruch nach dem Präfix
       return {
         id: e.resort.id,
-        label: rank ? `${rank}. ${e.resort.name}` : e.resort.name,
+        label: rank ? `${rank}. ${name}` : name,
         lon: e.resort.lon,
         lat: e.resort.lat,
         color: e.color,
         selected: sel,
         top3: rank != null && rank <= 3,
         // Ausgewählt zuerst, dann nach Ranking bzw. Pistenlänge
-        sortKey: sel ? -1 : rank ?? 100 - Math.min(99, e.resort.pistenKm / 4),
+        sortKey: sel ? -1 : rank ?? (fav ? 0 : 100 - Math.min(99, e.resort.pistenKm / 4)),
       };
     }),
   );
@@ -271,7 +346,7 @@ function renderRanking() {
 
   const rows = ranking();
   if (!rows.length) {
-    box.innerHTML = `<li class="rank-msg muted">Keine Gebiete. Filter im Tab „Gebiete“ prüfen.</li>`;
+    box.innerHTML = `<li class="rank-msg muted">Keine Gebiete. Suche und Filter oben prüfen.</li>`;
     return;
   }
   box.innerHTML = rows
@@ -279,7 +354,7 @@ function renderRanking() {
       const t = weatherOf(e)!.berg.tage[ui.day];
       const sym = t ? wmo(t.code).icon : "";
       const pct = (v: number) => `${v.toFixed(1)}%`;
-      return `<li>
+      return `<li class="resort-row">
         <button class="rank-item${e.resort.id === selectedId ? " selected" : ""}" data-id="${e.resort.id}">
           <span class="rank-no">${k + 1}</span>
           <span class="rank-main">
@@ -291,6 +366,7 @@ function renderRanking() {
           </span>
           <span class="rank-score">${Math.round(s.total)}</span>
         </button>
+        ${favBtnHtml(e.resort.id, e.resort.name)}
       </li>`;
     })
     .join("");
@@ -476,7 +552,10 @@ function renderPanel(e: Entry) {
         <h2>${esc(r.name)}</h2>
         <p class="muted">${esc(r.region)} · ${esc(r.land)}</p>
       </div>
-      <button class="icon-btn" id="panel-close" aria-label="Panel schließen">✕</button>
+      <div class="panel-actions">
+        ${favBtnHtml(r.id, r.name)}
+        <button class="icon-btn" id="panel-close" aria-label="Panel schließen">✕</button>
+      </div>
     </header>
 
     <section class="route">
@@ -625,6 +704,7 @@ function applyStart(p: Place, { fly = true } = {}) {
   map.setStart(p.lon, p.lat, p.name);
   $("start-name").textContent = p.name;
   $("title-start").textContent = p.name;
+  renderStartFavs();
   for (const e of entries) {
     e.distKm = distanceKm(p.lat, p.lon, e.resort.lat, e.resort.lon);
     e.drive = null;
@@ -636,6 +716,38 @@ function applyStart(p: Place, { fly = true } = {}) {
     loadRoute(byId(selectedId)!);
   } else if (fly) map.resetView(p);
 }
+
+// --- Favorisierte Startorte ---------------------------------------------------
+const startFavBtn = $("start-fav");
+function renderStartFavs() {
+  const on = favPlaces.has(start);
+  startFavBtn.textContent = on ? "★" : "☆";
+  startFavBtn.setAttribute("aria-pressed", String(on));
+  startFavBtn.title = on ? "Aus Favoriten entfernen" : "Als Favorit speichern";
+  startFavBtn.setAttribute("aria-label", `Startort ${start.name} ${on ? "aus Favoriten entfernen" : "als Favorit speichern"}`);
+  const box = $("start-favs");
+  const favs = favPlaces.list();
+  box.hidden = favs.length === 0;
+  box.innerHTML = favs
+    .map((p, k) => {
+      const cur = samePlace(p, start);
+      return `<button type="button" class="place-chip${cur ? " current" : ""}" data-place="${k}" aria-pressed="${cur}">★ ${esc(p.name)}</button>`;
+    })
+    .join("");
+}
+startFavBtn.addEventListener("click", () => {
+  favPlaces.toggle(start);
+  renderStartFavs();
+});
+$("start-favs").addEventListener("click", (ev) => {
+  const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-place]");
+  if (!b) return;
+  const p = favPlaces.list()[Number(b.dataset.place)];
+  if (p && !samePlace(p, start)) {
+    applyStart({ ...p });
+    setStartFormOpen(false);
+  }
+});
 
 const startForm = $("start-form");
 const startMsg = $("start-msg");
@@ -748,6 +860,7 @@ $("reset-view").addEventListener("click", () => {
 });
 
 // --- Start -------------------------------------------------------------------
+syncFilterUi();
 setSidebar(isMobile() ? false : ui.sidebar, false);
 setTab(ui.tab);
 applyStart(start, { fly: false });
