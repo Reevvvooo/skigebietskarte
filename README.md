@@ -2,7 +2,7 @@
 
 Statische Webapp mit 93 Skigebieten in Deutschland, Österreich, Liechtenstein, der Schweiz, Frankreich und Italien auf einer 3D-Karte, mit Live-Schnee, Wetter, Fahrzeit und Ranking (Tagesausflug oder Urlaub) ab einem wählbaren Startort.
 
-- 3D-Gelände mit Satellitenbild (MapLibre GL JS), umschaltbar auf flache 2D-Ansicht
+- 3D-Gelände mit wählbarem Hintergrund: Satellitenbild, Straßenkarte (OpenFreeMap) oder Topokarte (OpenTopoMap), umschaltbar auf flache 2D-Ansicht
 - Zuschaltbare Pisten: Pistenkarte von OpenSnowMap oder selbst gezeichnete Pisten und Lifte aus OpenStreetMap
 - Infopanel je Gebiet: Pisten, Höhen, Webseite, offizieller Pistenplan, Webcams, Schneebericht, Lawinenlage, Navigation
 - Schnee und Wetter live (Modellwerte von Open-Meteo, Berg und Tal, 6 Tage)
@@ -37,6 +37,8 @@ npm run pisten -- zermatt    # einzelne Gebiete
 - Höhendaten: [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (AWS Open Data)
 - Wetter und Schnee: [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0
 - Routing: [OSRM](https://project-osrm.org/), Ortssuche: [Nominatim](https://nominatim.org/), Kartendaten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright)
+- Straßenkarte: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://www.openmaptiles.org/), Daten von OpenStreetMap
+- Topokarte: Kartendaten © OpenStreetMap-Mitwirkende, SRTM | Kartendarstellung © [OpenTopoMap](https://opentopomap.org) (CC-BY-SA)
 - Pistenkarte: [OpenSnowMap.org](https://www.opensnowmap.org), Daten © OpenStreetMap-Mitwirkende
 - Gezeichnete Pisten und Lifte: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL, importiert über die [Overpass API](https://overpass-api.de)
 - Pistenkilometer und Höhen: skiresort.info und Angaben der Betreiber, geprüft am 05.12.2026

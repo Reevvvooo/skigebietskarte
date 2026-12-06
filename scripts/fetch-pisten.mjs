@@ -128,3 +128,12 @@ for (const r of liste) {
   }
   await new Promise((ok) => setTimeout(ok, 3000));
 }
+
+// Datum des neuesten Imports für den Hinweis im Ebenen-Menü
+let neuester = "";
+for (const f of fs.readdirSync(OUT)) {
+  const stand = JSON.parse(fs.readFileSync(path.join(OUT, f), "utf8")).stand ?? "";
+  if (stand > neuester) neuester = stand;
+}
+fs.writeFileSync(path.join(ROOT, "src", "data", "pisten-stand.json"), JSON.stringify({ stand: neuester.slice(0, 10) }) + "
+");

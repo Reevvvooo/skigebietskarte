@@ -1,7 +1,7 @@
 import "./style.css";
 import rawData from "./data/resorts.json";
 import type { Resort, ResortData } from "./types";
-import { createMap, IS_MOBILE, type PisteMode } from "./map";
+import { createMap, IS_MOBILE, type BaseMode, type PisteMode } from "./map";
 import { ViewControls } from "./viewControls";
 import { createSheet } from "./sheet";
 import { HOEHEN_TIERS, PISTEN_TIERS, distanceKm, fmtInt, tierFor } from "./categories";
@@ -37,6 +37,8 @@ interface Ui {
   /** Kartenansicht: 3D-Gelände oder flach, und welche Pisten-Ebene */
   view3d: boolean;
   pisten: PisteMode;
+  /** Hintergrund: Satellitenbild, Straßenkarte oder Topokarte */
+  basis: BaseMode;
 }
 const UI_KEY = "skikarte-ui-v1";
 const ui: Ui = {
@@ -51,6 +53,7 @@ const ui: Ui = {
   favOnly: false,
   view3d: true,
   pisten: "aus",
+  basis: "satellit",
   ...(() => {
     try {
       return JSON.parse(localStorage.getItem(UI_KEY) ?? "{}");
@@ -61,6 +64,7 @@ const ui: Ui = {
 };
 // alte oder kaputte gespeicherte Werte abfangen
 if (!["aus", "opensnowmap", "eigen"].includes(ui.pisten)) ui.pisten = "aus";
+if (!["satellit", "karte", "topo"].includes(ui.basis)) ui.basis = "satellit";
 ui.view3d = ui.view3d !== false;
 
 const saveUi = () => {
@@ -105,10 +109,16 @@ const LAENDER: { id: Resort["land"]; label: string }[] = [
 ];
 const activeLand = new Set<string>(LAENDER.map((l) => l.id).filter((id) => !ui.landAus.includes(id)));
 
-const map = createMap($("map"), start, { view3d: ui.view3d, pisten: ui.pisten });
+const map = createMap($("map"), start, { view3d: ui.view3d, pisten: ui.pisten, base: ui.basis });
 const viewControls = new ViewControls({
   view3d: ui.view3d,
   pisten: ui.pisten,
+  basis: ui.basis,
+  onBasis: (b) => {
+    ui.basis = b;
+    saveUi();
+    map.setBase(b);
+  },
   onView3d: (v) => {
     ui.view3d = v;
     saveUi();

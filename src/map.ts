@@ -13,11 +13,18 @@ const SATELLIT_URL =
 const TERRAIN_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const GLYPHS_URL = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
 const OPENSNOWMAP_URL = "https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png";
+const KARTE_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+const TOPO_URLS = ["a", "b", "c"].map((s) => `https://${s}.tile.opentopomap.org/{z}/{x}/{y}.png`);
 
 const ATTR_SAT =
   '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless – s2maps.eu</a> von EOX IT Services GmbH (enthält modifizierte Copernicus-Sentinel-Daten 2020)';
 const ATTR_TERRAIN =
   'Höhendaten: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles (AWS)</a>';
+
+const ATTR_KARTE =
+  '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Daten von <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+const ATTR_TOPO =
+  'Kartendaten: © <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>, SRTM | Kartendarstellung: © <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC-BY-SA</a>)';
 
 const ATTR_OPENSNOWMAP =
   'Pisten: <a href="https://www.opensnowmap.org" target="_blank" rel="noopener">OpenSnowMap.org</a>, Daten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)';
@@ -29,18 +36,21 @@ export const PISTEN_MINZOOM_TILES = 10;
 export const PISTEN_MINZOOM_EIGEN = 11;
 
 export type PisteMode = "aus" | "opensnowmap" | "eigen";
+export type BaseMode = "satellit" | "karte" | "topo";
 export type { PisteStatus };
 
 const TERRAIN_SPEC = { source: "terrain", exaggeration: 1.3 };
 
 export const IS_MOBILE = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 
-function buildStyle(mobile: boolean, view3d: boolean): StyleSpecification {
+function buildStyle(mobile: boolean, view3d: boolean, base: BaseMode): StyleSpecification {
+  const show = (on: boolean) => ({ visibility: on ? ("visible" as const) : ("none" as const) });
   return {
     version: 8,
     glyphs: GLYPHS_URL,
     sources: {
       satellit: { type: "raster", tiles: [SATELLIT_URL], tileSize: 256, maxzoom: 15, attribution: ATTR_SAT },
+      topo: { type: "raster", tiles: TOPO_URLS, tileSize: 256, maxzoom: 17, attribution: ATTR_TOPO },
       // Mobil: 512er-Kacheln bis Zoom 12 -> etwa ein Viertel der Höhenkacheln
       terrain: {
         type: "raster-dem",
@@ -70,7 +80,10 @@ function buildStyle(mobile: boolean, view3d: boolean): StyleSpecification {
       },
     },
     layers: [
-      { id: "satellit", type: "raster", source: "satellit", paint: { "raster-fade-duration": 0 } },
+      // Hintergrund für "Karte": sonst bleibt bis zum Laden der Vektorkarte alles leer
+      { id: "karte-hintergrund", type: "background", layout: show(base === "karte"), paint: { "background-color": "#f8f4f0" } },
+      { id: "satellit", type: "raster", source: "satellit", layout: show(base === "satellit"), paint: { "raster-fade-duration": 0 } },
+      { id: "topo", type: "raster", source: "topo", layout: show(base === "topo"), paint: { "raster-fade-duration": 0 } },
       ...(mobile
         ? []
         : [
@@ -78,6 +91,7 @@ function buildStyle(mobile: boolean, view3d: boolean): StyleSpecification {
               id: "hillshade",
               type: "hillshade" as const,
               source: "hillshade",
+              layout: show(base !== "topo"), // OpenTopoMap hat eigene Schattierung
               paint: { "hillshade-exaggeration": 0.25, "hillshade-shadow-color": "#1a2433" },
             },
           ]),
@@ -138,6 +152,7 @@ export interface MapView {
   setPisteMode(mode: PisteMode): void;
   onPisteStatus(cb: (s: PisteStatus) => void): void;
   setView3d(v: boolean): void;
+  setBase(b: BaseMode): void;
   addControl(ctrl: maplibregl.IControl, pos?: "top-right" | "top-left" | "bottom-right" | "bottom-left"): void;
 }
 
@@ -150,7 +165,7 @@ const fc = (features: GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>>
 export function createMap(
   container: HTMLElement,
   start: { lon: number; lat: number },
-  opts: { view3d: boolean; pisten: PisteMode },
+  opts: { view3d: boolean; pisten: PisteMode; base: BaseMode },
 ): MapView {
   const mobile = IS_MOBILE;
   let view3d = opts.view3d;
@@ -175,7 +190,7 @@ export function createMap(
 
   const map = new maplibregl.Map({
     container,
-    style: buildStyle(mobile, view3d),
+    style: buildStyle(mobile, view3d, opts.base),
     ...home,
     maxPitch: view3d ? MAX_PITCH : 0,
     pixelRatio: Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2),
@@ -305,6 +320,7 @@ export function createMap(
     addPisteLayers();
     applyPisteMode();
     if (!view3d) setRotation(false);
+    if (base === "karte") loadKarte();
 
     if (!mobile) {
       map.on("mouseenter", "resort-circles", () => !picking && (map.getCanvas().style.cursor = "pointer"));
@@ -496,6 +512,48 @@ export function createMap(
   }
   map.on("moveend", refreshPistes);
 
+  // --- Hintergrund: Satellit, Karte (OpenFreeMap Liberty) oder Topo (OpenTopoMap) ---
+  let base: BaseMode = opts.base;
+  let karteLayers: string[] = [];
+  let karteState: "none" | "loading" | "ready" = "none";
+
+  /** Liberty-Stil einmalig holen und seine Ebenen unter unsere eigenen einsortieren */
+  async function loadKarte() {
+    if (karteState !== "none") return;
+    karteState = "loading";
+    try {
+      const style = (await (await fetch(KARTE_STYLE_URL)).json()) as StyleSpecification;
+      const omt = style.sources.openmaptiles;
+      if (!map.getSource("openmaptiles"))
+        map.addSource("openmaptiles", { ...omt, attribution: ATTR_KARTE } as maplibregl.SourceSpecification);
+      if (typeof style.sprite === "string") map.setSprite(style.sprite);
+      // Flächen/Linien unter die Schattierung, Beschriftungen darüber
+      const below = map.getLayer("hillshade") ? "hillshade" : "opensnowmap";
+      for (const l of style.layers) {
+        if (!("source" in l) || l.source !== "openmaptiles" || l.type === "fill-extrusion") continue;
+        const id = `karte-${l.id}`;
+        const layout = { ...(l.layout ?? {}), visibility: base === "karte" ? "visible" : "none" };
+        map.addLayer({ ...l, id, layout } as maplibregl.LayerSpecification, l.type === "symbol" ? "opensnowmap" : below);
+        karteLayers.push(id);
+      }
+      karteState = "ready";
+    } catch (e) {
+      console.warn("Karte konnte nicht geladen werden", e);
+      karteState = "none";
+      karteLayers = [];
+    }
+  }
+
+  function applyBase() {
+    if (!loaded) return;
+    map.setLayoutProperty("satellit", "visibility", vis(base === "satellit"));
+    map.setLayoutProperty("topo", "visibility", vis(base === "topo"));
+    map.setLayoutProperty("karte-hintergrund", "visibility", vis(base === "karte"));
+    if (map.getLayer("hillshade")) map.setLayoutProperty("hillshade", "visibility", vis(base !== "topo"));
+    for (const id of karteLayers) map.setLayoutProperty(id, "visibility", vis(base === "karte"));
+    if (base === "karte") loadKarte();
+  }
+
   /** Drehen und Kippen erlauben (3D) oder sperren (2D) */
   function setRotation(on: boolean) {
     if (on) {
@@ -673,6 +731,10 @@ export function createMap(
           if (!view3d) map.setMaxPitch(0);
         });
       }
+    },
+    setBase(b) {
+      base = b;
+      applyBase();
     },
     addControl(ctrl, pos = "top-right") {
       map.addControl(ctrl, pos);
