@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft. Frankreich, Italien und weitere Schweizer Gebiete ergänzt am 05.12.2026 nach demselben Verfahren (108 Links geprüft). Weitere 22 bekannte Gebiete in AT, DE, CH, IT und FR ergänzt am 05.12.2026 nach demselben Verfahren. Links zu offiziellen Pistenplänen ergänzt am 06.12.2026 (geprüft).",
+  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft. Frankreich, Italien und weitere Schweizer Gebiete ergänzt am 05.12.2026 nach demselben Verfahren (108 Links geprüft). Weitere 22 bekannte Gebiete in AT, DE, CH, IT und FR ergänzt am 05.12.2026 nach demselben Verfahren. Links zu offiziellen Pistenplänen ergänzt am 06.12.2026 (geprüft). 15 weitere deutsche Gebiete ab 10 Pistenkilometern ergänzt am 06.12.2026 (Quelle für km und Höhen: skiresort.info, Links geprüft).",
   "start": {
     "name": "Stiefenhofen",
     "lon": 10.0033,
@@ -2117,6 +2117,335 @@
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
       "pistenplan": "https://www.laclusaz.com/ski/plan-des-pistes/"
+    },
+    {
+      "id": "sudelfeld",
+      "name": "Sudelfeld",
+      "region": "Bayrischzell, Oberbayern",
+      "land": "DE",
+      "lon": 12.0416,
+      "lat": 47.6717,
+      "pistenKm": 31.5,
+      "maxHoeheM": 1563,
+      "talHoeheM": 850,
+      "website": "https://www.sudelfeld.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Sudelfeld",
+          "url": "https://www.sudelfeld.de/webcams-am-sudelfeld/"
+        }
+      ],
+      "snowReport": "https://www.sudelfeld.de/schneebericht/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.sudelfeld.de/pistenplan/"
+    },
+    {
+      "id": "brauneck",
+      "name": "Brauneck (Lenggries)",
+      "region": "Tölzer Land, Oberbayern",
+      "land": "DE",
+      "lon": 11.5545,
+      "lat": 47.6749,
+      "pistenKm": 30.7,
+      "maxHoeheM": 1712,
+      "talHoeheM": 700,
+      "website": "https://www.brauneck-bergbahn.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Brauneck",
+          "url": "https://www.brauneck-bergbahn.de/de/webcams.html"
+        }
+      ],
+      "snowReport": "https://www.brauneck-bergbahn.de/de/livedaten.html",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.brauneck-bergbahn.de/de/pistenstatus.html"
+    },
+    {
+      "id": "winterberg",
+      "name": "Winterberg (Skiliftkarussell)",
+      "region": "Sauerland, Nordrhein-Westfalen",
+      "land": "DE",
+      "lon": 8.498,
+      "lat": 51.1893,
+      "pistenKm": 27.5,
+      "maxHoeheM": 820,
+      "talHoeheM": 630,
+      "website": "https://www.skiliftkarussell.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Winterberg",
+          "url": "https://www.skiliftkarussell.de/ski/live-info/webcams"
+        }
+      ],
+      "snowReport": "https://www.skiliftkarussell.de/ski/live-info/lift-und-pisteninfo",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.skiliftkarussell.de/fileadmin/Kundenbereich/winter/dokumente/panoramakarte_skiliftkarussell_winterberg_2025.jpg",
+      "hinweis": "Angabe für das Skiliftkarussell Winterberg. Altastenberg (9,9 km) und Postwiesen Skidorf Neuastenberg (8 km) führt die Quelle als eigene Gebiete, mögliche Überschneidung nicht geklärt."
+    },
+    {
+      "id": "hoernerbahn",
+      "name": "Hörnerbahn (Bolsterlang)",
+      "region": "Hörnerdörfer, Allgäu",
+      "land": "DE",
+      "lon": 10.2086,
+      "lat": 47.4625,
+      "pistenKm": 17,
+      "maxHoeheM": 1665,
+      "talHoeheM": 894,
+      "website": "https://www.hoernerbahn.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Hörnerbahn",
+          "url": "https://www.hoernerbahn.de/wetter-webcams.php"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.hoernerbahn.de/winter-bahnen-pisten.php"
+    },
+    {
+      "id": "willingen",
+      "name": "Willingen (Ettelsberg)",
+      "region": "Sauerland, Hessen",
+      "land": "DE",
+      "lon": 8.6027,
+      "lat": 51.2916,
+      "pistenKm": 16,
+      "maxHoeheM": 838,
+      "talHoeheM": 578,
+      "website": "https://www.skigebiet-willingen.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Willingen",
+          "url": "https://www.skigebiet-willingen.de/news-vom-skigebiet/willinger-webcams/"
+        }
+      ],
+      "snowReport": "https://www.skigebiet-willingen.de/news-vom-skigebiet/lift-und-pistenstatus/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.skigebiet-willingen.de/lift-und-pistenplan/"
+    },
+    {
+      "id": "fichtelberg",
+      "name": "Fichtelberg (Oberwiesenthal)",
+      "region": "Erzgebirge, Sachsen",
+      "land": "DE",
+      "lon": 12.9615,
+      "lat": 50.4261,
+      "pistenKm": 15.5,
+      "maxHoeheM": 1215,
+      "talHoeheM": 911,
+      "website": "https://www.fichtelberg-ski.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Fichtelberg",
+          "url": "https://www.fichtelberg-ski.de/"
+        }
+      ],
+      "snowReport": "https://www.fichtelberg-ski.de/winter/pisten-und-loipenzustand",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.fichtelberg-ski.de/winter/skigebiet"
+    },
+    {
+      "id": "kranzberg",
+      "name": "Kranzberg (Mittenwald)",
+      "region": "Werdenfelser Land, Bayern",
+      "land": "DE",
+      "lon": 11.2399,
+      "lat": 47.4503,
+      "pistenKm": 15,
+      "maxHoeheM": 1350,
+      "talHoeheM": 980,
+      "website": "https://www.familienparadies-kranzberg.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Kranzberg",
+          "url": "https://www.familienparadies-kranzberg.de/webcam.html"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.familienparadies-kranzberg.de/pisten-lifte.html"
+    },
+    {
+      "id": "spitzingsee",
+      "name": "Spitzingsee-Tegernsee",
+      "region": "Schliersee, Oberbayern",
+      "land": "DE",
+      "lon": 11.8869,
+      "lat": 47.662,
+      "pistenKm": 14.2,
+      "maxHoeheM": 1580,
+      "talHoeheM": null,
+      "website": "https://www.alpenbahnen-spitzingsee.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Spitzingsee",
+          "url": "https://www.alpenbahnen-spitzingsee.de/de/webcams.html"
+        }
+      ],
+      "snowReport": "https://www.alpenbahnen-spitzingsee.de/de/livedaten.html",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.alpenbahnen-spitzingsee.de/de/pistenstatus.html"
+    },
+    {
+      "id": "kreuzberg-rhoen",
+      "name": "Kreuzberg (Bischofsheim)",
+      "region": "Rhön, Bayern",
+      "land": "DE",
+      "lon": 9.9895,
+      "lat": 50.3805,
+      "pistenKm": 13,
+      "maxHoeheM": 928,
+      "talHoeheM": null,
+      "website": "https://skilifte-kreuzberg.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Kreuzberg",
+          "url": "https://skilifte-kreuzberg.de/#webcam"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://skilifte-kreuzberg.de/#pistenplan"
+    },
+    {
+      "id": "todtnauberg",
+      "name": "Todtnauberg",
+      "region": "Hochschwarzwald, Baden-Württemberg",
+      "land": "DE",
+      "lon": 7.9421,
+      "lat": 47.8516,
+      "pistenKm": 12.7,
+      "maxHoeheM": 1400,
+      "talHoeheM": 1000,
+      "website": "https://www.skilifte-todtnauberg.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Todtnauberg",
+          "url": "https://www.skilifte-todtnauberg.de/aktuelles-2"
+        }
+      ],
+      "snowReport": "https://www.skilifte-todtnauberg.de/aktuelles-2",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.skilifte-todtnauberg.de/pistenplan"
+    },
+    {
+      "id": "wurmberg",
+      "name": "Wurmberg (Braunlage)",
+      "region": "Harz, Niedersachsen",
+      "land": "DE",
+      "lon": 10.6126,
+      "lat": 51.7316,
+      "pistenKm": 12.2,
+      "maxHoeheM": 970,
+      "talHoeheM": null,
+      "website": "https://www.wurmberg-seilbahn.de/winter.html",
+      "webcams": [
+        {
+          "titel": "Webcams Wurmberg",
+          "url": "https://www.wurmberg-seilbahn.de/webcams.html"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.wurmberg-seilbahn.de/uebersicht-lifte-pisten.html"
+    },
+    {
+      "id": "arber",
+      "name": "Arber",
+      "region": "Bayerischer Wald, Bayern",
+      "land": "DE",
+      "lon": 13.142,
+      "lat": 49.1213,
+      "pistenKm": 11.9,
+      "maxHoeheM": 1456,
+      "talHoeheM": null,
+      "website": "https://www.arber.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Arber",
+          "url": "https://www.arber.de/aktuell/webcams/"
+        }
+      ],
+      "snowReport": "https://www.arber.de/aktuell/schneebericht/",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.arber.de/skigebiet/pistenpanorama/"
+    },
+    {
+      "id": "wendelstein",
+      "name": "Wendelstein (Brannenburg)",
+      "region": "Oberbayern",
+      "land": "DE",
+      "lon": 12.0211,
+      "lat": 47.7077,
+      "pistenKm": 11.2,
+      "maxHoeheM": 1723,
+      "talHoeheM": null,
+      "website": "https://www.wendelsteinbahn.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Wendelstein",
+          "url": "https://www.wendelsteinbahn.de/wetter"
+        }
+      ],
+      "snowReport": "https://www.wendelsteinbahn.de/wetter",
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)"
+    },
+    {
+      "id": "grasgehren",
+      "name": "Grasgehren (Bolgengrat)",
+      "region": "Hörnerdörfer, Allgäu",
+      "land": "DE",
+      "lon": 10.1865,
+      "lat": 47.4451,
+      "pistenKm": 11,
+      "maxHoeheM": 1655,
+      "talHoeheM": 1438,
+      "website": "https://www.bergbahnen-bg.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Grasgehren",
+          "url": "https://www.bergbahnen-bg.de/service/webcam.html"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "pistenplan": "https://www.bergbahnen-bg.de/skigebiet/anlagen-pistenplan.html"
+    },
+    {
+      "id": "muenstertal-wieden",
+      "name": "Münstertal-Wieden",
+      "region": "Südschwarzwald, Baden-Württemberg",
+      "land": "DE",
+      "lon": 7.8513,
+      "lat": 47.8503,
+      "pistenKm": 10,
+      "maxHoeheM": 1240,
+      "talHoeheM": null,
+      "website": "https://www.skilifte-muenstertal-wieden.de/",
+      "webcams": [
+        {
+          "titel": "Webcams Münstertal-Wieden",
+          "url": "https://www.skilifte-muenstertal-wieden.de/webcam.php"
+        }
+      ],
+      "snowReport": null,
+      "verified": true,
+      "quelle": "skiresort.info (abgerufen 06.12.2026)"
     }
   ]
 }
