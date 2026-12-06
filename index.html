@@ -15,6 +15,11 @@
       <span id="pick-verb">Klicke</span> auf die Karte, um den Startort zu setzen. <button id="pick-cancel" class="linkish">Abbrechen</button>
     </div>
 
+    <div id="map-search" class="map-search" role="search">
+      <input id="map-search-input" type="search" placeholder="Skigebiet suchen …" autocomplete="off" enterkeyhint="search" aria-label="Skigebiet suchen" aria-controls="map-search-results" aria-expanded="false" />
+      <ul id="map-search-results" class="map-search-results" role="listbox" hidden></ul>
+    </div>
+
     <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
     <aside id="sidebar" class="sidebar open" aria-label="Startort, Gebietsliste und Ranking">
       <header class="sidebar-head">
@@ -22,10 +27,10 @@
         <button id="sidebar-close" class="icon-btn" aria-label="Seitenleiste einklappen" title="Einklappen">«</button>
       </header>
 
-      <section class="start-box" aria-label="Startort">
+      <section id="start-box" class="start-box" aria-label="Startort">
         <div class="start-current">
           <span class="start-dot" aria-hidden="true"></span>
-          <span>Start: <strong id="start-name">Stiefenhofen</strong></span>
+          <button id="start-name-btn" class="start-name-btn" type="button" title="Startort ändern" aria-controls="start-form">Start: <strong id="start-name">Stiefenhofen</strong></button>
           <button id="start-fav" class="fav-btn" aria-pressed="false" aria-label="Startort als Favorit speichern" title="Als Favorit speichern">☆</button>
           <button id="start-edit" class="linkish" aria-expanded="false" aria-controls="start-form">ändern</button>
         </div>
@@ -53,6 +58,11 @@
         <label class="toggle fav-only"><input id="fav-only" type="checkbox" /> <span class="star-on">★</span> Nur Favoriten <span id="fav-count" class="muted"></span></label>
         <h2>Pistenlänge <span id="km-filter-val" class="muted"></span></h2>
         <input id="km-filter" class="km-slider" type="range" min="0" max="14" step="1" value="0" aria-label="Mindestlänge der Pisten" />
+        <h2>Fahrzeit ab Start <span id="fahrt-filter-val" class="muted"></span></h2>
+        <input id="fahrt-filter" class="km-slider" type="range" min="0" max="10" step="1" value="10" aria-label="Maximale Fahrzeit ab Startort" />
+        <p id="fahrt-note" class="muted small" hidden>Fahrzeiten sind gerade nicht verfügbar, der Filter greift erst wieder, wenn sie geladen sind.</p>
+        <h2>Radius um den Start <span id="radius-filter-val" class="muted"></span></h2>
+        <input id="radius-filter" class="km-slider" type="range" min="0" max="9" step="1" value="9" aria-label="Maximale Luftlinie ab Startort" />
         <h2>Höchster Punkt</h2>
         <div id="hoehen-filter" class="filter"></div>
         <h2>Land</h2>
@@ -150,7 +160,10 @@
     </aside>
 
     <article id="panel" class="panel" hidden aria-live="polite"></article>
-    <button id="panel-reopen" class="panel-reopen" aria-controls="panel" aria-expanded="false" hidden></button>
+    <div id="panel-reopen" class="panel-reopen" hidden>
+      <button id="panel-reopen-main" class="reopen-main" type="button" aria-controls="panel" aria-expanded="false"></button>
+      <button id="panel-reopen-x" class="reopen-x" type="button" aria-label="Auswahl aufheben" title="Auswahl aufheben">✕</button>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

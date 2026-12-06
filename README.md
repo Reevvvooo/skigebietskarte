@@ -4,7 +4,7 @@ Statische Webapp mit 108 Skigebieten in Deutschland, Österreich, Liechtenstein,
 
 - 3D-Gelände mit wählbarem Hintergrund: Satellitenbild, Straßenkarte (OpenFreeMap) oder Topokarte (OpenTopoMap), umschaltbar auf flache 2D-Ansicht
 - Anteile grüner, blauer, roter und schwarzer Pisten je Gebiet: offizielle Angaben der Gebiete (`src/data/pisten-anteile.json`), sonst Schätzung aus OpenStreetMap (`npm run pisten:anteile`)
-- Filter nach Höhe, Land, Favoriten und Mindest-Pistenlänge
+- Filter nach Höhe, Land, Favoriten, Mindest-Pistenlänge sowie Fahrzeit und Radius um den Startort, dazu Gebietssuche direkt auf der Karte
 - Zuschaltbare Pisten: Pistenkarte von OpenSnowMap oder selbst gezeichnete Pisten und Lifte aus OpenStreetMap
 - Infopanel je Gebiet: Pisten, Höhen, Webseite, offizieller Pistenplan, Webcams, Schneebericht, Lawinenlage, Navigation
 - Schnee und Wetter live (Modellwerte von Open-Meteo, Berg und Tal, 6 Tage)
