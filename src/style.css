@@ -405,3 +405,52 @@ input[type="search"] { flex: 1; }
 .anteile-bar span + span { box-shadow: inset 1.5px 0 0 #fff; }
 .anteile-legend { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.85rem; font-weight: 600; }
 .anteile .sub-info { margin-top: 4px; }
+/* MapLibre färbt Knöpfe in Steuerelementen beim Überfahren grau
+   (.maplibregl-ctrl button:not(:disabled):hover). Der aktive 3D/2D-Knopf
+   behält deshalb ausdrücklich seine Farbe, sonst wird die Schrift weiß auf weiß. */
+.maplibregl-ctrl .dim-seg button.active,
+.maplibregl-ctrl .dim-seg button.active:not(:disabled):hover { background-color: var(--accent); color: #fff; }
+.maplibregl-ctrl .dim-seg button:not(.active):not(:disabled):hover { background-color: #eef2f7; }
+/* Gleiches Problem beim Ebenen-Knopf: MapLibres halbtransparentes Grau würde
+   den weißen Hintergrund ersetzen und die Karte durchscheinen lassen. */
+.maplibregl-ctrl .layer-btn { background-color: #fff; }
+.maplibregl-ctrl .layer-btn:not(:disabled):hover { background-color: #eef2f7; }
+.maplibregl-ctrl .layer-menu button:not(:disabled):hover { background-color: #f1f5f9; }
+
+/* ---------- Desktop: Infofenster ganz rechts, Kartenknöpfe weichen nach oben aus ---------- */
+.panel-reopen { display: none; }
+@media (min-width: 761px) {
+  /* Fenster rechts unter der Knopfreihe; unten bleibt Platz für Maßstab und Quellenangaben */
+  .panel {
+    right: 12px; top: 60px; max-height: calc(100% - 60px - 56px);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+  .panel.collapsed { transform: translateX(calc(100% + 20px)); opacity: 0; pointer-events: none; }
+  .panel-reopen {
+    position: fixed; top: 60px; right: 12px; z-index: 9; max-width: 260px;
+    display: block; padding: 9px 14px; border: none; border-radius: 999px; background: var(--bg);
+    box-shadow: var(--shadow); font: inherit; font-weight: 600; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .panel-reopen[hidden] { display: none; }
+
+  /* Gebiet gewählt: Knöpfe als waagerechte Reihe oben rechts */
+  .resort-open .maplibregl-ctrl-top-right { display: flex; flex-direction: row-reverse; align-items: flex-start; z-index: 12; }
+  .resort-open .maplibregl-ctrl-top-right .maplibregl-ctrl-group { display: flex; }
+  .resort-open .maplibregl-ctrl-top-right .maplibregl-ctrl-group button + button { border-top: none; border-left: 1px solid #ddd; }
+  .resort-open .view-ctrl { flex-direction: row; align-items: flex-start; margin-right: 0; }
+  .resort-open .dim-seg button { height: 32px; }
+  .resort-open .layer-btn { width: auto; height: 32px; padding: 2px; flex-direction: row; }
+  .resort-open .layer-btn .layer-thumb { width: 40px; height: 28px; border-radius: 6px; }
+  .resort-open .layer-btn .layer-name { display: none; }
+  .resort-open .layer-mini { width: 16px; height: 12px; }
+  /* Menü klappt nach unten über das Infofenster auf, der Hinweis steht links neben der Reihe */
+  .resort-open .layer-menu { top: calc(100% + 8px); right: 0; }
+  .resort-open .piste-hint { position: absolute; right: calc(100% + 8px); top: 0; width: 190px; }
+}
+@media (min-width: 761px) {
+  .resort-open .maplibregl-ctrl-top-right .maplibregl-ctrl-group button { width: 32px; height: 32px; }
+  .resort-open .dim-seg { height: 32px; }
+}
+/* Auf dem Handy ist das Infofenster ein Sheet, das sich nach unten wegziehen lässt */
+@media (max-width: 760px) { .panel-collapse { display: none; } }

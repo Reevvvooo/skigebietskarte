@@ -515,8 +515,26 @@ const sheet = createSheet(panel, {
 function setPanelInsets() {
   if (isMobile()) {
     if (panel.hidden) map.setInsets({ bottom: 0, right: 0 });
-  } else map.setInsets({ right: panel.hidden ? 0 : 470, bottom: 0 });
+  } else map.setInsets({ right: panel.hidden || panelCollapsed ? 0 : 424, bottom: 0 });
 }
+
+// Desktop: Infofenster rechts einklappen, solange ein Gebiet gewählt ist.
+// Ein neu gewähltes Gebiet klappt es immer wieder auf.
+const reopenBtn = $<HTMLButtonElement>("panel-reopen");
+let panelCollapsed = false;
+function setPanelCollapsed(c: boolean) {
+  panelCollapsed = c && !!selectedId;
+  panel.classList.toggle("collapsed", panelCollapsed);
+  document.body.classList.toggle("resort-open", !!selectedId);
+  document.body.classList.toggle("panel-collapsed", panelCollapsed);
+  const name = selectedId ? byId(selectedId)?.resort.name ?? "" : "";
+  reopenBtn.innerHTML = `<span aria-hidden="true">‹</span> ${esc(name)}`;
+  reopenBtn.setAttribute("aria-label", `Info zu ${name} aufklappen`);
+  reopenBtn.hidden = !panelCollapsed;
+  reopenBtn.setAttribute("aria-expanded", String(!panelCollapsed));
+  setPanelInsets();
+}
+reopenBtn.addEventListener("click", () => setPanelCollapsed(false));
 let routeToken = 0;
 let routeState: { status: "idle" | "loading" | "ok" | "error"; text?: string; coords?: [number, number][] } = {
   status: "idle",
@@ -528,7 +546,7 @@ function select(id: string) {
   selectedId = id;
   for (const x of entries) x.listEl.classList.toggle("selected", x.resort.id === id);
   renderPanel(e);
-  setPanelInsets();
+  setPanelCollapsed(false);
   map.flyTo(e.resort.lon, e.resort.lat);
   renderMapData();
   renderRanking();
@@ -550,7 +568,7 @@ function finishClose() {
   routeState = { status: "idle" };
   map.setRoute(null);
   for (const x of entries) x.listEl.classList.remove("selected");
-  setPanelInsets();
+  setPanelCollapsed(false);
   renderMapData();
   renderRanking();
 }
@@ -659,6 +677,7 @@ function renderPanel(e: Entry) {
       </div>
       <div class="panel-actions">
         ${favBtnHtml(r.id, r.name)}
+        <button class="icon-btn panel-collapse" id="panel-collapse" aria-label="Info einklappen" title="Einklappen">»</button>
         <button class="icon-btn" id="panel-close" aria-label="Panel schließen">✕</button>
       </div>
     </header>
@@ -710,6 +729,7 @@ function renderPanel(e: Entry) {
   panel.hidden = false;
   panel.scrollTop = 0;
   $("panel-close").addEventListener("click", closePanel);
+  $("panel-collapse").addEventListener("click", () => setPanelCollapsed(true));
   renderPanelInfo();
   if (sheet.active) sheet.open(sheet.state === "full" ? "full" : "peek");
 }
