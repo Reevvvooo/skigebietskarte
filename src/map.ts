@@ -140,6 +140,10 @@ export interface Insets {
 export interface MapView {
   setResorts(list: ResortFeature[]): void;
   setStart(lon: number, lat: number, name: string): void;
+  /** Kreis um den Startort (km); null blendet ihn aus */
+  setRadius(lon: number, lat: number, km: number | null): void;
+  /** Klick auf den Startpunkt */
+  onStartClick(cb: () => void): void;
   setLabelsVisible(v: boolean): void;
   onResortClick(cb: (id: string) => void): void;
   /** Bereiche, die von Seitenleiste/Panel verdeckt sind */
@@ -217,6 +221,7 @@ export function createMap(
   // --- Daten, die vor dem Laden gesetzt werden, zwischenspeichern ---
   let resortData: FC = fc([]);
   let startData: FC = fc([]);
+  let radiusData: FC = fc([]);
   let routeData: FC = fc([]);
   let labelsVisible = true;
   let loaded = false;
@@ -237,8 +242,21 @@ export function createMap(
     map.addSource("route", { type: "geojson", data: routeData });
     map.addSource("resorts", { type: "geojson", data: resortData });
     map.addSource("start", { type: "geojson", data: startData });
+    map.addSource("radius", { type: "geojson", data: radiusData });
     map.addSource("pisten-eigen", { type: "geojson", data: pisteData, attribution: ATTR_PISTEN_OSM });
 
+    map.addLayer({
+      id: "radius-fill",
+      type: "fill",
+      source: "radius",
+      paint: { "fill-color": "#d7263d", "fill-opacity": 0.06 },
+    });
+    map.addLayer({
+      id: "radius-line",
+      type: "line",
+      source: "radius",
+      paint: { "line-color": "#d7263d", "line-width": 2, "line-dasharray": [3, 2], "line-opacity": 0.85 },
+    });
     map.addLayer({
       id: "route-casing",
       type: "line",
@@ -333,9 +351,23 @@ export function createMap(
   // --- Klick auf Gebiete: großzügige Trefferfläche für Finger ---
   let picking = false;
   let resortClick: ((id: string) => void) | null = null;
+  let startClick: (() => void) | null = null;
   map.on("click", (e) => {
-    if (picking || !loaded || !resortClick) return;
+    if (picking || !loaded) return;
     const r = mobile ? 22 : 12;
+    // Der Startpunkt hat Vorrang, wenn er direkt getroffen wird
+    if (startClick) {
+      const sr = mobile ? 18 : 10;
+      const sh = map.queryRenderedFeatures(
+        [
+          [e.point.x - sr, e.point.y - sr],
+          [e.point.x + sr, e.point.y + sr],
+        ],
+        { layers: ["start-circle"] },
+      );
+      if (sh.length) return startClick();
+    }
+    if (!resortClick) return;
     const hits = map.queryRenderedFeatures(
       [
         [e.point.x - r, e.point.y - r],
@@ -633,6 +665,23 @@ export function createMap(
     setStart(lon, lat, name) {
       startData = fc([{ type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { name } }]);
       src("start")?.setData(startData);
+    },
+    setRadius(lon, lat, km) {
+      if (km == null) radiusData = fc([]);
+      else {
+        const ring: [number, number][] = [];
+        const dLat = km / 111.32;
+        const dLon = km / (111.32 * Math.cos((lat * Math.PI) / 180));
+        for (let i = 0; i <= 96; i++) {
+          const a = (i / 96) * 2 * Math.PI;
+          ring.push([+(lon + dLon * Math.cos(a)).toFixed(5), +(lat + dLat * Math.sin(a)).toFixed(5)]);
+        }
+        radiusData = fc([{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } }]);
+      }
+      src("radius")?.setData(radiusData);
+    },
+    onStartClick(cb) {
+      startClick = cb;
     },
     setLabelsVisible(v) {
       labelsVisible = v;

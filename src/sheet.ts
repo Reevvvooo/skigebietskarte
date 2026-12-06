@@ -12,6 +12,7 @@ export interface Sheet {
   readonly active: boolean;
   readonly state: SheetState;
   open(state?: SheetState): void;
+  /** Wegfahren ohne Rückmeldung an onSwipeAway (das Wischen meldet sich selbst) */
   close(): void;
   /** Nach unten wegfahren, ohne die Auswahl zu schließen (Einklappen) */
   hide(): void;
@@ -21,7 +22,7 @@ export interface Sheet {
 
 export function createSheet(
   el: HTMLElement,
-  opts: { isActive: () => boolean; onChange: (state: SheetState, visiblePx: number) => void; onClose: () => void },
+  opts: { isActive: () => boolean; onChange: (state: SheetState, visiblePx: number) => void; onSwipeAway: () => void },
 ): Sheet {
   let state: SheetState = "closed";
   let peekPx = 240;
@@ -79,7 +80,7 @@ export function createSheet(
     else target = off < offsetFor("peek") / 2 ? "full" : "peek";
     if (target === "closed") {
       apply("closed");
-      opts.onClose();
+      opts.onSwipeAway();
     } else apply(target);
   };
 
@@ -171,7 +172,6 @@ export function createSheet(
     close() {
       if (!opts.isActive()) return;
       apply("closed");
-      opts.onClose();
     },
     hide() {
       if (!opts.isActive()) return;

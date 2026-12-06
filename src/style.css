@@ -77,7 +77,8 @@ input[type="search"] { flex: 1; }
 
 .start-box { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fff; }
 .start-current { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
-.start-current > span:nth-child(2) { flex: 1; }
+.start-name-btn { flex: 1; min-width: 0; text-align: left; background: none; border: none; padding: 2px 0; font: inherit; color: inherit; cursor: pointer; }
+.start-name-btn:hover strong { text-decoration: underline; }
 .start-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--start); flex: none; box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--start); }
 .start-form { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .start-form p { margin: 0; }
@@ -427,10 +428,9 @@ input[type="search"] { flex: 1; }
   }
   .panel.collapsed { transform: translateX(calc(100% + 20px)); opacity: 0; pointer-events: none; }
   .panel-reopen {
-    position: fixed; top: 60px; right: 12px; z-index: 9; max-width: 260px;
-    display: block; padding: 9px 14px; border: none; border-radius: 999px; background: var(--bg);
-    box-shadow: var(--shadow); font: inherit; font-weight: 600; cursor: pointer;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    position: fixed; top: 60px; right: 12px; z-index: 9; max-width: 300px;
+    display: flex; align-items: center; border-radius: 999px; background: var(--bg);
+    box-shadow: var(--shadow); overflow: hidden;
   }
   .panel-reopen[hidden] { display: none; }
 
@@ -452,14 +452,85 @@ input[type="search"] { flex: 1; }
   .resort-open .maplibregl-ctrl-top-right .maplibregl-ctrl-group button { width: 32px; height: 32px; }
   .resort-open .dim-seg { height: 32px; }
 }
-/* Handy: Einklappen fährt das Sheet nach unten weg, die Pille unten holt es zurück */
+/* Pille mit Namen und ✕ (Auswahl aufheben) */
+.panel-reopen .reopen-main {
+  flex: 1; min-width: 0; padding: 9px 6px 9px 14px; border: none; background: none; font: inherit; font-weight: 600;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+}
+.panel-reopen .reopen-x {
+  flex: none; width: 36px; align-self: stretch; border: none; background: none; font: inherit; color: var(--muted); cursor: pointer;
+  border-left: 1px solid var(--line);
+}
+.panel-reopen .reopen-x:hover { background: #f1f5f9; color: var(--fg); }
+/* Handy: Wegwischen fährt das Sheet nach unten, die Pille unten holt es zurück (Tippen oder nach oben wischen) */
 @media (max-width: 760px) {
-  .panel-collapse, .reopen-arrow { display: inline-block; transform: rotate(90deg); }
+  .panel-collapse { display: none; }
+  .reopen-arrow { display: inline-block; transform: rotate(90deg); }
   .panel-reopen {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 14;
-    display: block; max-width: calc(100vw - 32px); padding: 11px 18px; border: none; border-radius: 999px;
-    background: #fff; box-shadow: var(--shadow); font: inherit; font-weight: 600; cursor: pointer;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: flex; max-width: calc(100vw - 32px); border-radius: 999px; background: #fff; box-shadow: var(--shadow);
+    overflow: hidden; touch-action: none;
   }
+  .panel-reopen .reopen-main { padding: 12px 8px 12px 18px; }
+  .panel-reopen .reopen-x { width: 44px; }
   .panel-reopen[hidden] { display: none; }
 }
+
+/* ---------- Suche auf der Karte ---------- */
+.map-search { position: fixed; top: 12px; left: 374px; z-index: 11; width: 366px; transition: left 0.25s ease; }
+body.sidebar-closed .map-search { left: 188px; }
+.map-search-row { display: flex; gap: 8px; align-items: center; }
+.map-search input {
+  flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 9px 14px; border: none; border-radius: 999px; background: var(--bg);
+  box-shadow: var(--shadow); font: inherit; font-size: 0.92rem; outline: none;
+}
+.map-search input:focus { box-shadow: var(--shadow), 0 0 0 2px var(--accent); }
+.map-search-results {
+  list-style: none; margin: 6px 0 0; padding: 4px; background: #fff; border-radius: 14px; box-shadow: var(--shadow);
+  max-height: 60vh; overflow-y: auto;
+}
+.map-search-results button {
+  display: block; width: 100%; text-align: left; padding: 8px 10px; border: none; background: none; border-radius: 9px;
+  font: inherit; font-size: 0.9rem; cursor: pointer; color: inherit;
+}
+.map-search-results button:hover, .map-search-results button:focus-visible { background: #e8f0fa; }
+.map-search-none { padding: 8px 10px; }
+@media (max-width: 760px) {
+  .map-search { left: 12px; top: calc(max(12px, env(safe-area-inset-top)) + 50px); width: calc(100vw - 24px - 76px); }
+  body.sidebar-closed .map-search { left: 12px; }
+  .map-search input { font-size: 16px; }
+  /* bei offener Seitenleiste liegt die Suche darunter */
+  .sidebar.open ~ .map-search, body:not(.sidebar-closed) .map-search { z-index: 8; }
+}
+
+/* ---------- Hilfe ---------- */
+.help-btn {
+  position: relative; flex: none; width: 38px; height: 38px; border: none; border-radius: 50%; background: var(--bg);
+  box-shadow: var(--shadow); font: inherit; font-size: 1.2rem; font-weight: 700; color: var(--accent); cursor: pointer;
+}
+.help-btn:hover { background: #fff; }
+.help-badge {
+  position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 999px; background: #d7263d; color: #fff; font-size: 0.68rem; font-weight: 700; line-height: 16px;
+  text-align: center; box-shadow: 0 0 0 2px #fff; animation: help-pulse 1.8s ease-out infinite;
+}
+.help-badge[hidden] { display: none; }
+@keyframes help-pulse {
+  0% { box-shadow: 0 0 0 2px #fff, 0 0 0 0 rgba(215, 38, 61, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 9px rgba(215, 38, 61, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .help-badge { animation: none; } }
+.help {
+  position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(10, 20, 35, 0.45);
+}
+.help[hidden] { display: none; }
+.help-card {
+  position: relative; width: min(420px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box;
+  background: #fff; border-radius: 16px; padding: 18px 20px 20px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.help-card h2 { margin: 0 32px 10px 0; font-size: 1.15rem; }
+.help-card ul { margin: 0 0 14px; padding-left: 18px; font-size: 0.92rem; line-height: 1.45; }
+.help-card li + li { margin-top: 6px; }
+.help-x { position: absolute; top: 10px; right: 10px; }
+.help-card .btn { width: 100%; }

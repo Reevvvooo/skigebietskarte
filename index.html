@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Skigebietsanalyse – 3D-Karte der Alpen</title>
-    <meta name="description" content="93 Skigebiete in Deutschland, Österreich, der Schweiz, Liechtenstein, Frankreich und Italien auf einer 3D-Karte mit Schnee, Wetter, Fahrzeit und Live-Ranking." />
+    <meta name="description" content="108 Skigebiete in Deutschland, Österreich, der Schweiz, Liechtenstein, Frankreich und Italien auf einer 3D-Karte mit Schnee, Wetter, Fahrzeit und Live-Ranking." />
   </head>
   <body class="labels-on">
     <div id="map" aria-label="3D-Karte"></div>
@@ -15,6 +15,30 @@
       <span id="pick-verb">Klicke</span> auf die Karte, um den Startort zu setzen. <button id="pick-cancel" class="linkish">Abbrechen</button>
     </div>
 
+    <div id="map-search" class="map-search" role="search">
+      <div class="map-search-row">
+        <input id="map-search-input" type="search" placeholder="Skigebiet suchen …" autocomplete="off" enterkeyhint="search" aria-label="Skigebiet suchen" aria-controls="map-search-results" aria-expanded="false" />
+        <button id="help-btn" class="help-btn" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Hilfe: Kurzanleitung" title="Kurzanleitung">?<span id="help-badge" class="help-badge" aria-hidden="true" hidden>1</span></button>
+      </div>
+      <ul id="map-search-results" class="map-search-results" role="listbox" hidden></ul>
+    </div>
+
+    <div id="help" class="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+      <div class="help-card">
+        <button id="help-close" class="icon-btn help-x" type="button" aria-label="Schließen">✕</button>
+        <h2 id="help-title">Kurzanleitung</h2>
+        <ul>
+          <li><strong>Gebiet finden:</strong> Suchfeld oben nutzen oder einen Punkt auf der Karte antippen.</li>
+          <li><strong>Startort:</strong> Roten Punkt oder „Start“ in der Leiste antippen. Fahrzeit und Ranking gelten ab dort.</li>
+          <li><strong>Filter:</strong> In der Leiste nach Höhe, Land, Pistenlänge, Fahrzeit und Radius.</li>
+          <li><strong>Ranking:</strong> Der Tab sortiert nach Schnee, Anfahrt und Wetter.</li>
+          <li><strong>Infofenster:</strong> Am Handy nach unten wischen zum Einklappen, am PC mit ». Das ✕ hebt die Auswahl auf.</li>
+          <li><strong>Pisten und Karte:</strong> Ebenen-Knopf oben rechts. Pisten erscheinen beim Heranzoomen.</li>
+        </ul>
+        <button id="help-ok" class="btn" type="button">Verstanden</button>
+      </div>
+    </div>
+
     <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
     <aside id="sidebar" class="sidebar open" aria-label="Startort, Gebietsliste und Ranking">
       <header class="sidebar-head">
@@ -22,10 +46,10 @@
         <button id="sidebar-close" class="icon-btn" aria-label="Seitenleiste einklappen" title="Einklappen">«</button>
       </header>
 
-      <section class="start-box" aria-label="Startort">
+      <section id="start-box" class="start-box" aria-label="Startort">
         <div class="start-current">
           <span class="start-dot" aria-hidden="true"></span>
-          <span>Start: <strong id="start-name">Stiefenhofen</strong></span>
+          <button id="start-name-btn" class="start-name-btn" type="button" title="Startort ändern" aria-controls="start-form">Start: <strong id="start-name">Stiefenhofen</strong></button>
           <button id="start-fav" class="fav-btn" aria-pressed="false" aria-label="Startort als Favorit speichern" title="Als Favorit speichern">☆</button>
           <button id="start-edit" class="linkish" aria-expanded="false" aria-controls="start-form">ändern</button>
         </div>
@@ -53,6 +77,11 @@
         <label class="toggle fav-only"><input id="fav-only" type="checkbox" /> <span class="star-on">★</span> Nur Favoriten <span id="fav-count" class="muted"></span></label>
         <h2>Pistenlänge <span id="km-filter-val" class="muted"></span></h2>
         <input id="km-filter" class="km-slider" type="range" min="0" max="14" step="1" value="0" aria-label="Mindestlänge der Pisten" />
+        <h2>Fahrzeit ab Start <span id="fahrt-filter-val" class="muted"></span></h2>
+        <input id="fahrt-filter" class="km-slider" type="range" min="0" max="10" step="1" value="10" aria-label="Maximale Fahrzeit ab Startort" />
+        <p id="fahrt-note" class="muted small" hidden>Fahrzeiten sind gerade nicht verfügbar, der Filter greift erst wieder, wenn sie geladen sind.</p>
+        <h2>Radius um den Start <span id="radius-filter-val" class="muted"></span></h2>
+        <input id="radius-filter" class="km-slider" type="range" min="0" max="9" step="1" value="9" aria-label="Maximale Luftlinie ab Startort" />
         <h2>Höchster Punkt</h2>
         <div id="hoehen-filter" class="filter"></div>
         <h2>Land</h2>
@@ -150,7 +179,10 @@
     </aside>
 
     <article id="panel" class="panel" hidden aria-live="polite"></article>
-    <button id="panel-reopen" class="panel-reopen" aria-controls="panel" aria-expanded="false" hidden></button>
+    <div id="panel-reopen" class="panel-reopen" hidden>
+      <button id="panel-reopen-main" class="reopen-main" type="button" aria-controls="panel" aria-expanded="false"></button>
+      <button id="panel-reopen-x" class="reopen-x" type="button" aria-label="Auswahl aufheben" title="Auswahl aufheben">✕</button>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

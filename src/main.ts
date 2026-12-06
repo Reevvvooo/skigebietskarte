@@ -37,6 +37,9 @@ interface Ui {
   favOnly: boolean;
   /** Mindestlänge der Pisten in km (0 = alle) */
   minKm: number;
+  /** Höchste Fahrzeit (Minuten) und größter Radius (km) ab Startort, 0 = unbegrenzt */
+  maxFahrtMin: number;
+  radiusKm: number;
   /** Kartenansicht: 3D-Gelände oder flach, und welche Pisten-Ebene */
   view3d: boolean;
   pisten: PisteMode;
@@ -57,6 +60,8 @@ const ui: Ui = {
   landAus: [],
   favOnly: false,
   minKm: 0,
+  maxFahrtMin: 0,
+  radiusKm: 0,
   view3d: true,
   pisten: "eigen",
   basis: "karte",
@@ -221,6 +226,25 @@ kmSlider.addEventListener("input", () => {
   filterChanged();
 });
 
+// Fahrzeit und Radius ab Startort: Stufen, ganz rechts = unbegrenzt (0)
+const FAHRT_STUFEN = [30, 60, 90, 120, 150, 180, 240, 300, 360, 480, 0];
+const RADIUS_STUFEN = [25, 50, 75, 100, 150, 200, 300, 400, 500, 0];
+if (!FAHRT_STUFEN.includes(ui.maxFahrtMin)) ui.maxFahrtMin = 0;
+if (!RADIUS_STUFEN.includes(ui.radiusKm)) ui.radiusKm = 0;
+const fahrtSlider = $<HTMLInputElement>("fahrt-filter");
+fahrtSlider.max = String(FAHRT_STUFEN.length - 1);
+fahrtSlider.addEventListener("input", () => {
+  ui.maxFahrtMin = FAHRT_STUFEN[+fahrtSlider.value] ?? 0;
+  filterChanged();
+});
+const radiusSlider = $<HTMLInputElement>("radius-filter");
+radiusSlider.max = String(RADIUS_STUFEN.length - 1);
+radiusSlider.addEventListener("input", () => {
+  ui.radiusKm = RADIUS_STUFEN[+radiusSlider.value] ?? 0;
+  filterChanged();
+});
+const fmtMin = (m: number) => (m % 60 === 0 ? `${m / 60} h` : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
+
 const favOnlyBox = $<HTMLInputElement>("fav-only");
 favOnlyBox.addEventListener("change", () => {
   ui.favOnly = favOnlyBox.checked;
@@ -231,6 +255,8 @@ $("filter-reset").addEventListener("click", () => {
   LAENDER.forEach((l) => activeLand.add(l.id));
   ui.favOnly = false;
   ui.minKm = 0;
+  ui.maxFahrtMin = 0;
+  ui.radiusKm = 0;
   filterChanged();
 });
 
@@ -249,8 +275,15 @@ function syncFilterUi() {
   kmSlider.value = String(KM_STUFEN.indexOf(ui.minKm));
   const nKm = entries.filter((e) => e.resort.pistenKm >= ui.minKm).length;
   $("km-filter-val").textContent = ui.minKm ? `· ab ${ui.minKm} km (${nKm})` : "· alle";
+  fahrtSlider.value = String(FAHRT_STUFEN.indexOf(ui.maxFahrtMin));
+  radiusSlider.value = String(RADIUS_STUFEN.indexOf(ui.radiusKm));
+  $("fahrt-filter-val").textContent = ui.maxFahrtMin ? `· bis ${fmtMin(ui.maxFahrtMin)}` : "· egal";
+  $("radius-filter-val").textContent = ui.radiusKm ? `· bis ${ui.radiusKm} km Luftlinie` : "· egal";
+  $("fahrt-note").hidden = !(ui.maxFahrtMin && drives.status === "error");
+  map.setRadius(start.lon, start.lat, ui.radiusKm || null);
   $("fav-count").textContent = `(${favResorts.size})`;
-  const n = ui.hoehenAus.length + ui.landAus.length + (ui.favOnly ? 1 : 0) + (ui.minKm ? 1 : 0);
+  const n =
+    ui.hoehenAus.length + ui.landAus.length + (ui.favOnly ? 1 : 0) + (ui.minKm ? 1 : 0) + (ui.maxFahrtMin ? 1 : 0) + (ui.radiusKm ? 1 : 0);
   $("filter-state").textContent = n ? `· ${n} aktiv` : "";
   $("filter-box").classList.toggle("active", n > 0);
   $("filter-reset").hidden = n === 0;
@@ -290,13 +323,21 @@ const isVisible = (e: Entry) =>
   activeHoehen.has(e.hoehenTier) &&
   activeLand.has(e.resort.land) &&
   e.resort.pistenKm >= ui.minKm &&
-  (!search || matchesSearch(`${e.resort.name} ${e.resort.region}`));
+  (!ui.radiusKm || e.distKm <= ui.radiusKm) &&
+  fahrzeitOk(e) &&
+  (!search || matchesSearch(`${e.resort.name} ${e.resort.region}`, search));
+
+/** Fahrzeitfilter: solange Fahrzeiten laden oder fehlen, wird nichts ausgeblendet */
+function fahrzeitOk(e: Entry): boolean {
+  if (!ui.maxFahrtMin || drives.status !== "ok") return true;
+  return !!e.drive && e.drive.durationS / 60 <= ui.maxFahrtMin;
+}
 
 /** Treffer, wenn ein Wort mit dem Suchtext beginnt ("arl" findet Arlberg, nicht Vorarlberg) */
-function matchesSearch(text: string): boolean {
+function matchesSearch(text: string, q: string): boolean {
   const t = norm(text);
-  if (search.includes(" ")) return t.includes(search);
-  return t.split(/[^a-z0-9]+/).some((w) => w.startsWith(search));
+  if (q.includes(" ")) return t.includes(q);
+  return t.split(/[^a-z0-9]+/).some((w) => w.startsWith(q));
 }
 
 // --- Kennzahlen je Gebiet --------------------------------------------------
@@ -506,6 +547,104 @@ $<HTMLInputElement>("search").addEventListener("input", (ev) => {
   search = norm((ev.target as HTMLInputElement).value.trim());
   renderAll();
 });
+// Suchfeld auf der Karte mit Trefferliste (sucht in allen Gebieten, unabhängig von den Filtern)
+{
+  const input = $<HTMLInputElement>("map-search-input");
+  const box = $("map-search-results");
+  let hits: Entry[] = [];
+  const close = () => {
+    box.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+  };
+  const render = () => {
+    const q = norm(input.value.trim());
+    hits = q
+      ? entries
+          .filter((e) => matchesSearch(`${e.resort.name} ${e.resort.region}`, q))
+          .sort((a, b) => b.resort.pistenKm - a.resort.pistenKm)
+          .slice(0, 8)
+      : [];
+    if (!q) return close();
+    box.innerHTML = hits.length
+      ? hits
+          .map(
+            (e, k) =>
+              `<li role="option"><button type="button" data-k="${k}">${flagHtml(e.resort.land)}<strong>${esc(e.resort.name)}</strong> <span class="muted small">${esc(e.resort.region)} · ${fmtInt(e.resort.pistenKm)} km</span></button></li>`,
+          )
+          .join("")
+      : `<li class="muted small map-search-none">Kein Gebiet gefunden.</li>`;
+    box.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  };
+  const pick = (e: Entry) => {
+    input.value = "";
+    input.blur();
+    close();
+    select(e.resort.id);
+  };
+  input.addEventListener("input", render);
+  input.addEventListener("focus", render);
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && hits[0]) {
+      ev.preventDefault();
+      pick(hits[0]);
+    } else if (ev.key === "Escape") {
+      input.value = "";
+      close();
+      ev.stopPropagation();
+    }
+  });
+  box.addEventListener("click", (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-k]");
+    if (b) pick(hits[Number(b.dataset.k)]);
+  });
+  document.addEventListener("pointerdown", (ev) => {
+    if (!(ev.target as HTMLElement).closest("#map-search")) close();
+  });
+}
+// --- Hilfe: Fragezeichen mit Hinweispunkt beim ersten Besuch ----------------
+{
+  const KEY = "skikarte-hilfe-v1";
+  const btn = $("help-btn");
+  const badge = $("help-badge");
+  const dlg = $("help");
+  let seen = false;
+  try {
+    seen = localStorage.getItem(KEY) === "1";
+  } catch {
+    /* ignorieren */
+  }
+  badge.hidden = seen;
+  const open = () => {
+    dlg.hidden = false;
+    badge.hidden = true;
+    try {
+      localStorage.setItem(KEY, "1");
+    } catch {
+      /* ignorieren */
+    }
+    $("help-ok").focus();
+  };
+  const close = () => {
+    dlg.hidden = true;
+    btn.focus();
+  };
+  btn.addEventListener("click", open);
+  $("help-close").addEventListener("click", close);
+  $("help-ok").addEventListener("click", close);
+  dlg.addEventListener("click", (ev) => ev.target === dlg && close());
+  // Escape schließt zuerst die Hilfe, bevor andere Handler greifen
+  document.addEventListener(
+    "keydown",
+    (ev) => {
+      if (ev.key === "Escape" && !dlg.hidden) {
+        ev.stopImmediatePropagation();
+        close();
+      }
+    },
+    true,
+  );
+}
 const labelsToggle = $<HTMLInputElement>("labels-toggle");
 labelsToggle.checked = ui.labels;
 labelsToggle.addEventListener("change", () => {
@@ -519,7 +658,8 @@ const panel = $("panel");
 const sheet = createSheet(panel, {
   isActive: isMobile,
   onChange: (_state, visible) => map.setInsets({ bottom: visible }, true),
-  onClose: () => setTimeout(() => sheet.state === "closed" && finishClose(), 260),
+  // Nach unten wegwischen klappt das Gebiet ein (Auswahl bleibt, Pille unten holt es zurück)
+  onSwipeAway: () => setPanelCollapsed(true),
 });
 
 /** Verdeckte Kartenbereiche je nach Layout */
@@ -531,7 +671,8 @@ function setPanelInsets() {
 
 // Desktop: Infofenster rechts einklappen, solange ein Gebiet gewählt ist.
 // Ein neu gewähltes Gebiet klappt es immer wieder auf.
-const reopenBtn = $<HTMLButtonElement>("panel-reopen");
+const reopenBox = $("panel-reopen");
+const reopenBtn = $<HTMLButtonElement>("panel-reopen-main");
 let panelCollapsed = false;
 function setPanelCollapsed(c: boolean) {
   panelCollapsed = c && !!selectedId;
@@ -541,14 +682,27 @@ function setPanelCollapsed(c: boolean) {
   const name = selectedId ? byId(selectedId)?.resort.name ?? "" : "";
   reopenBtn.innerHTML = `<span class="reopen-arrow" aria-hidden="true">‹</span> ${esc(name)}`;
   reopenBtn.setAttribute("aria-label", `Info zu ${name} aufklappen`);
-  reopenBtn.hidden = !panelCollapsed;
+  reopenBox.hidden = !panelCollapsed;
   reopenBtn.setAttribute("aria-expanded", String(!panelCollapsed));
   setPanelInsets();
 }
-reopenBtn.addEventListener("click", () => {
+function reopenPanel() {
   if (sheet.active) sheet.open("peek");
   setPanelCollapsed(false);
-});
+}
+reopenBtn.addEventListener("click", reopenPanel);
+// ✕ neben dem Namen: Auswahl aufheben, auch im eingeklappten Zustand
+$("panel-reopen-x").addEventListener("click", () => finishClose());
+// Handy: Pille nach oben wischen holt das Gebiet zurück
+{
+  let y0: number | null = null;
+  reopenBox.addEventListener("pointerdown", (e) => (y0 = e.clientY));
+  reopenBox.addEventListener("pointerup", (e) => {
+    if (y0 != null && y0 - e.clientY > 24 && sheet.active) reopenPanel();
+    y0 = null;
+  });
+  reopenBox.addEventListener("pointercancel", () => (y0 = null));
+}
 let routeToken = 0;
 let routeState: { status: "idle" | "loading" | "ok" | "error"; text?: string; coords?: [number, number][] } = {
   status: "idle",
@@ -570,7 +724,8 @@ function select(id: string) {
 function closePanel() {
   if (sheet.active && sheet.state !== "closed") {
     sheet.close();
-    return; // onClose des Sheets räumt auf
+    setTimeout(() => sheet.state === "closed" && finishClose(), 260); // erst nach dem Wegfahren aufräumen
+    return;
   }
   finishClose();
 }
@@ -601,7 +756,7 @@ function loadRoute(e: Entry) {
         coords: r.coordinates,
       };
       map.setRoute(r.coordinates);
-      if (IS_MOBILE) map.fitTo([[start.lon, start.lat], ...r.coordinates]);
+      // Die Kamera bleibt beim Gebiet (wie am PC), die Route zeigt "Route ansehen"
     })
     .catch((err: Error) => {
       if (token !== routeToken) return;
@@ -743,6 +898,7 @@ function renderPanel(e: Entry) {
   panel.hidden = false;
   panel.scrollTop = 0;
   $("panel-close").addEventListener("click", closePanel);
+  // Handy: Einklappen nur per Wischen, der Knopf ist dort ausgeblendet
   $("panel-collapse").addEventListener("click", () => {
     if (sheet.active) sheet.hide();
     setPanelCollapsed(true);
@@ -852,6 +1008,7 @@ function applyStart(p: Place, { fly = true } = {}) {
   start = p;
   saveStart(p);
   map.setStart(p.lon, p.lat, p.name);
+  map.setRadius(p.lon, p.lat, ui.radiusKm || null);
   $("start-name").textContent = p.name;
   renderStartFavs();
   for (const e of entries) {
@@ -916,6 +1073,14 @@ function setStartFormOpen(open: boolean) {
   }
 }
 $("start-edit").addEventListener("click", () => setStartFormOpen(startForm.hidden !== false));
+/** Klick auf den Startort (Name in der Leiste oder Punkt auf der Karte) öffnet die Eingabe zum Ändern */
+function openStartEditor() {
+  setSidebar(true, false);
+  setStartFormOpen(true);
+  $("start-box")?.scrollIntoView({ block: "nearest" });
+}
+$("start-name-btn").addEventListener("click", () => setStartFormOpen(startForm.hidden !== false));
+map.onStartClick(openStartEditor);
 
 $("start-search").addEventListener("submit", async (ev) => {
   ev.preventDefault();
