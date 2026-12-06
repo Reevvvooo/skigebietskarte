@@ -13,6 +13,8 @@ export interface Sheet {
   readonly state: SheetState;
   open(state?: SheetState): void;
   close(): void;
+  /** Nach unten wegfahren, ohne die Auswahl zu schließen (Einklappen) */
+  hide(): void;
   /** Peek-Höhe neu messen (nach Inhaltsänderung) */
   refresh(): void;
 }
@@ -170,6 +172,10 @@ export function createSheet(
       if (!opts.isActive()) return;
       apply("closed");
       opts.onClose();
+    },
+    hide() {
+      if (!opts.isActive()) return;
+      apply("closed");
     },
     refresh() {
       if (!opts.isActive() || state === "closed") return;

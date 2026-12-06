@@ -528,13 +528,16 @@ function setPanelCollapsed(c: boolean) {
   document.body.classList.toggle("resort-open", !!selectedId);
   document.body.classList.toggle("panel-collapsed", panelCollapsed);
   const name = selectedId ? byId(selectedId)?.resort.name ?? "" : "";
-  reopenBtn.innerHTML = `<span aria-hidden="true">‹</span> ${esc(name)}`;
+  reopenBtn.innerHTML = `<span class="reopen-arrow" aria-hidden="true">‹</span> ${esc(name)}`;
   reopenBtn.setAttribute("aria-label", `Info zu ${name} aufklappen`);
   reopenBtn.hidden = !panelCollapsed;
   reopenBtn.setAttribute("aria-expanded", String(!panelCollapsed));
   setPanelInsets();
 }
-reopenBtn.addEventListener("click", () => setPanelCollapsed(false));
+reopenBtn.addEventListener("click", () => {
+  if (sheet.active) sheet.open("peek");
+  setPanelCollapsed(false);
+});
 let routeToken = 0;
 let routeState: { status: "idle" | "loading" | "ok" | "error"; text?: string; coords?: [number, number][] } = {
   status: "idle",
@@ -729,7 +732,10 @@ function renderPanel(e: Entry) {
   panel.hidden = false;
   panel.scrollTop = 0;
   $("panel-close").addEventListener("click", closePanel);
-  $("panel-collapse").addEventListener("click", () => setPanelCollapsed(true));
+  $("panel-collapse").addEventListener("click", () => {
+    if (sheet.active) sheet.hide();
+    setPanelCollapsed(true);
+  });
   renderPanelInfo();
   if (sheet.active) sheet.open(sheet.state === "full" ? "full" : "peek");
 }

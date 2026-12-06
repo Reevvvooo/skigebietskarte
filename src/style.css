@@ -452,5 +452,14 @@ input[type="search"] { flex: 1; }
   .resort-open .maplibregl-ctrl-top-right .maplibregl-ctrl-group button { width: 32px; height: 32px; }
   .resort-open .dim-seg { height: 32px; }
 }
-/* Auf dem Handy ist das Infofenster ein Sheet, das sich nach unten wegziehen lässt */
-@media (max-width: 760px) { .panel-collapse { display: none; } }
+/* Handy: Einklappen fährt das Sheet nach unten weg, die Pille unten holt es zurück */
+@media (max-width: 760px) {
+  .panel-collapse, .reopen-arrow { display: inline-block; transform: rotate(90deg); }
+  .panel-reopen {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 14;
+    display: block; max-width: calc(100vw - 32px); padding: 11px 18px; border: none; border-radius: 999px;
+    background: #fff; box-shadow: var(--shadow); font: inherit; font-weight: 600; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .panel-reopen[hidden] { display: none; }
+}
