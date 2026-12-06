@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft. Frankreich, Italien und weitere Schweizer Gebiete ergänzt am 05.12.2026 nach demselben Verfahren (108 Links geprüft). Weitere 22 bekannte Gebiete in AT, DE, CH, IT und FR ergänzt am 05.12.2026 nach demselben Verfahren.",
+  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft. Frankreich, Italien und weitere Schweizer Gebiete ergänzt am 05.12.2026 nach demselben Verfahren (108 Links geprüft). Weitere 22 bekannte Gebiete in AT, DE, CH, IT und FR ergänzt am 05.12.2026 nach demselben Verfahren. Links zu offiziellen Pistenplänen ergänzt am 06.12.2026 (geprüft).",
   "start": {
     "name": "Stiefenhofen",
     "lon": 10.0033,
@@ -25,7 +25,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.boedele.info/skigebietsinfos/pistenplan"
     },
     {
       "id": "ofterschwang",
@@ -46,7 +47,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.go-ofterschwang.de/skigebiet.html"
     },
     {
       "id": "balderschwang",
@@ -88,7 +90,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.almbahn.at/de/winter/skigebiet/pistenplan/"
     },
     {
       "id": "feldberg",
@@ -109,7 +112,8 @@
       ],
       "snowReport": "https://www.feldberg-erlebnis.de/aktuelles/schneebericht",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.feldberg-erlebnis.de/winter/skigebiete/pistenplan-feldberg"
     },
     {
       "id": "oberjoch",
@@ -130,7 +134,8 @@
       ],
       "snowReport": "https://www.bergbahnen-hindelang-oberjoch.de/schneebericht/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.bergbahnen-hindelang-oberjoch.de/winter/pistenangebot/"
     },
     {
       "id": "berwang",
@@ -151,7 +156,8 @@
       ],
       "snowReport": "https://www.berwang.tirol/schneehoehen",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.berwang.tirol/pistenplan"
     },
     {
       "id": "soellereck",
@@ -176,7 +182,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.ok-bergbahnen.com/info-service/panorama/pistenplan.html"
     },
     {
       "id": "laterns",
@@ -197,7 +204,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.laterns.net/winter/angebot/skigebiet"
     },
     {
       "id": "tannheimer-tal",
@@ -262,7 +270,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.ok-bergbahnen.com/info-service/panorama/pistenplan.html"
     },
     {
       "id": "damuels-mellau",
@@ -304,7 +313,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://winter.intermaps.com/brandnertal?lang=de"
     },
     {
       "id": "malbun",
@@ -325,7 +335,8 @@
       ],
       "snowReport": "https://www.bergbahnen.li/winter/pisten-und-bahnen/schneehoehen",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://winter.intermaps.com/malbun"
     },
     {
       "id": "lermoos",
@@ -346,7 +357,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.bergbahnen-langes.at/winter/pistenplaene/"
     },
     {
       "id": "fellhorn-kanzelwand",
@@ -371,7 +383,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.ok-bergbahnen.com/info-service/panorama/pistenplan.html"
     },
     {
       "id": "diedamskopf",
@@ -392,7 +405,8 @@
       ],
       "snowReport": "https://www.diedamskopf.at/de/wetter.html",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.diedamskopf.at/de/interaktiver-pistenplan.html"
     },
     {
       "id": "flumserberg",
@@ -413,7 +427,8 @@
       ],
       "snowReport": "https://www.flumserberg.ch/wetter",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.flumserberg.ch/de/Winter-erleben/Pistenplan"
     },
     {
       "id": "nebelhorn",
@@ -438,7 +453,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.ok-bergbahnen.com/info-service/panorama/pistenplan.html"
     },
     {
       "id": "pizol",
@@ -481,7 +497,8 @@
       "snowReport": "https://www.skiarlberg.at/de/live-infos/schnee-lawinenwarnbericht",
       "verified": true,
       "quelle": "Pisten: Lech Zürs in Zahlen 2026 (Ski Arlberg gesamt); Höhen: Saloberkopf 2.050 m laut Reiseportalen",
-      "verbund": "Ski Arlberg"
+      "verbund": "Ski Arlberg",
+      "pistenplan": "https://www.skiarlberg.at/en/live-info/map-navigation"
     },
     {
       "id": "silvretta-montafon",
@@ -502,7 +519,8 @@
       ],
       "snowReport": "https://www.silvretta-montafon.at/de/schneebericht",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.silvretta-montafon.at/de/aktivitaeten/ski-snowboard/interaktiver-pistenplan"
     },
     {
       "id": "lech-zuers",
@@ -525,7 +543,8 @@
       "verified": true,
       "quelle": "Pisten und Talhöhe: Lech Zürs in Zahlen 2026; höchster Punkt laut Reiseportalen",
       "verbund": "Ski Arlberg",
-      "hinweis": "Höchster Punkt unsicher: Quellen nennen 2.420 bis 2.450 m."
+      "hinweis": "Höchster Punkt unsicher: Quellen nennen 2.420 bis 2.450 m.",
+      "pistenplan": "https://www.lechzuers.com/de/live-infos/lifte-und-pisten"
     },
     {
       "id": "arosa-lenzerheide",
@@ -546,7 +565,8 @@
       ],
       "snowReport": "https://arosalenzerheide.swiss/de/Skigebiet/Aktuell/Wetter",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://arosalenzerheide.swiss/de/Skigebiet/Skifahren-Snowboarden/Pistenplan"
     },
     {
       "id": "st-anton",
@@ -568,7 +588,8 @@
       "snowReport": "https://www.skiarlberg.at/de/live-infos/schnee-lawinenwarnbericht",
       "verified": true,
       "quelle": "Pisten: Lech Zürs in Zahlen 2026 (Ski Arlberg gesamt); Höhen: skiresort.info (abgerufen 05.12.2026)",
-      "verbund": "Ski Arlberg"
+      "verbund": "Ski Arlberg",
+      "pistenplan": "https://www.skiarlberg.at/en/st-anton/live-info/map-navigation"
     },
     {
       "id": "davos-klosters",
@@ -590,7 +611,8 @@
       "snowReport": "https://www.davosklostersmountains.ch/de/mountains/winter/live-info/aktuelle-betriebsinfos",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
-      "teilgebiete": "Parsenn 95,5 km, Rinerhorn 51,5 km, Jakobshorn 41,2 km, Madrisa 26 km, Schatzalp und kleinere Lifte; Pischa ohne präparierte Pisten"
+      "teilgebiete": "Parsenn 95,5 km, Rinerhorn 51,5 km, Jakobshorn 41,2 km, Madrisa 26 km, Schatzalp und kleinere Lifte; Pischa ohne präparierte Pisten",
+      "pistenplan": "https://www.davosklostersmountains.ch/de/mountains/winter/live-info/aktuelle-betriebsinfos?active=maps"
     },
     {
       "id": "ischgl",
@@ -611,7 +633,8 @@
       ],
       "snowReport": "https://www.ischgl.com/de/winter/schneebericht",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.ischgl.com/de/winter/silvretta-arena/pistenplan"
     },
     {
       "id": "zugspitze",
@@ -641,7 +664,8 @@
         "name": "Talstation Seilbahn Zugspitze (Eibsee)",
         "lat": 47.4566,
         "lon": 10.9922
-      }
+      },
+      "pistenplan": "https://zugspitze.de/Downloads/%C3%9Cbersichtskarten/Pistenplan_Zugspitze_Legende.pdf"
     },
     {
       "id": "laax-flims",
@@ -662,7 +686,8 @@
       ],
       "snowReport": "https://www.laax.com/de/weather",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.laax.com/map?season=winter"
     },
     {
       "id": "kaunertal",
@@ -683,7 +708,8 @@
       ],
       "snowReport": "https://www.kaunertaler-gletscher.at/kaunertaler-gletscher/wetter.html",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.kaunertaler-gletscher.at/panoramakarte.html"
     },
     {
       "id": "pitztal",
@@ -704,7 +730,8 @@
       ],
       "snowReport": "https://www.pitztaler-gletscher.at/wetter",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.pitztaler-gletscher.at/pistenplan-und-liftstatus"
     },
     {
       "id": "3-vallees",
@@ -725,7 +752,8 @@
       ],
       "snowReport": "https://www.les3vallees.com/fr/live/ouverture-des-pistes-et-remontees",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.les3vallees.com/fr/guide/le-plus-grand-domaine-skiable-du-monde/plan-du-domaine-skiable"
     },
     {
       "id": "les-arcs",
@@ -747,7 +775,8 @@
       "snowReport": "https://www.lesarcs.com/fr/les-arcs-en-direct",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Über die Seilbahn Vanoise Express mit La Plagne verbunden (Paradiski, zusammen rund 425 km)."
+      "hinweis": "Über die Seilbahn Vanoise Express mit La Plagne verbunden (Paradiski, zusammen rund 425 km).",
+      "pistenplan": "https://lumiplay.link/interactive-map/Paradiski/fr"
     },
     {
       "id": "la-plagne",
@@ -769,7 +798,8 @@
       "snowReport": "https://www.la-plagne.com/meteo",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Über die Seilbahn Vanoise Express mit Les Arcs verbunden (Paradiski, zusammen rund 425 km)."
+      "hinweis": "Über die Seilbahn Vanoise Express mit Les Arcs verbunden (Paradiski, zusammen rund 425 km).",
+      "pistenplan": "https://lumiplay.link/interactive-map/Paradiski/fr"
     },
     {
       "id": "tignes-val-disere",
@@ -794,7 +824,8 @@
       ],
       "snowReport": "https://www.valdisere.com/live/enneigement/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.tignes.net/ski/domaine-skiable/plan-des-pistes"
     },
     {
       "id": "chamonix",
@@ -816,7 +847,8 @@
       "snowReport": "https://www.chamonix.com/infos-live",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
-      "teilgebiete": "Grands Montets, Brévent-Flégère, Balme, Les Houches (nicht direkt verbunden)"
+      "teilgebiete": "Grands Montets, Brévent-Flégère, Balme, Les Houches (nicht direkt verbunden)",
+      "pistenplan": "https://en.chamonix.com/chamonix-mont-blanc-valley/maps"
     },
     {
       "id": "portes-du-soleil",
@@ -838,7 +870,8 @@
       "snowReport": "https://www.portesdusoleil.com/meteo-enneigement-portes-du-soleil/",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Grenzüberschreitend zwischen Frankreich und der Schweiz."
+      "hinweis": "Grenzüberschreitend zwischen Frankreich und der Schweiz.",
+      "pistenplan": "https://www.portesdusoleil.com/en-hiver/plan-des-pistes/"
     },
     {
       "id": "grand-massif",
@@ -859,7 +892,8 @@
       ],
       "snowReport": "https://www.grand-massif.com/infos-ouverture-pistes/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.grand-massif.com/plan-des-pistes/"
     },
     {
       "id": "alpe-d-huez",
@@ -880,7 +914,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.alpedhuez.com/fr/download/plan-des-pistes-alpe-dhuez/"
     },
     {
       "id": "les-2-alpes",
@@ -901,7 +936,8 @@
       ],
       "snowReport": "https://www.les2alpes.com/hiver/live/etat-des-pistes-en-live/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.les2alpes.com/winter/discover/skiing-in-les-2-alpes/ski-area/sectors-and-runs/"
     },
     {
       "id": "megeve",
@@ -922,7 +958,8 @@
       ],
       "snowReport": "https://www.megeve-tourisme.fr/informations-pratiques/infos-live/enneigement/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://forfait.megeve.com/plan-des-pistes-temps-reel/"
     },
     {
       "id": "serre-chevalier",
@@ -943,7 +980,8 @@
       ],
       "snowReport": "https://www.serre-chevalier.com/fr/domaine-skiable/plan-pistes-interactif",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.serre-chevalier.com/fr/domaine-skiable/plan-pistes-interactif"
     },
     {
       "id": "les-sybelles",
@@ -964,7 +1002,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.sybelles.ski/skier-aux-sybelles/plan-des-pistes/"
     },
     {
       "id": "groeden",
@@ -991,7 +1030,8 @@
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
       "teilgebiete": "Gröden und Seiser Alm (verbunden)",
-      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski."
+      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski.",
+      "pistenplan": "https://www.dolomitisuperski.com/de/live-info/pistenplan/dolomiti-superski"
     },
     {
       "id": "alta-badia",
@@ -1013,7 +1053,8 @@
       "snowReport": "https://www.altabadia.org/de/pistenplan-alta-badia/skilifte-alta-badia",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski."
+      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski.",
+      "pistenplan": "https://www.altabadia.org/de/pistenplan-alta-badia/skilifte-alta-badia"
     },
     {
       "id": "kronplatz",
@@ -1035,7 +1076,8 @@
       "snowReport": "https://www.kronplatz.com/de/der-kronplatz/pisten-anlagen",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Teil des Skipassverbunds Dolomiti Superski."
+      "hinweis": "Teil des Skipassverbunds Dolomiti Superski.",
+      "pistenplan": "https://www.kronplatz.com/de/der-kronplatz/pisten-anlagen/skimap-pistenplan"
     },
     {
       "id": "cortina",
@@ -1057,7 +1099,8 @@
       "snowReport": null,
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Teil des Skipassverbunds Dolomiti Superski."
+      "hinweis": "Teil des Skipassverbunds Dolomiti Superski.",
+      "pistenplan": "https://cortina.dolomiti.org/en/winter/plan/lifts/"
     },
     {
       "id": "arabba",
@@ -1079,7 +1122,8 @@
       "snowReport": "https://www.arabba.it/de/information/lifte/45-0.html",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski."
+      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski.",
+      "pistenplan": "https://www.dolomitisuperski.com/de/live-info/pistenplan/dolomiti-superski"
     },
     {
       "id": "val-di-fassa",
@@ -1101,7 +1145,8 @@
       "snowReport": null,
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski."
+      "hinweis": "An der Sellaronda. Teil des Skipassverbunds Dolomiti Superski.",
+      "pistenplan": "https://www.fassa.com/de/webcams-und-wetter/ski-map"
     },
     {
       "id": "drei-zinnen",
@@ -1123,7 +1168,8 @@
       "snowReport": null,
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Teil des Skipassverbunds Dolomiti Superski."
+      "hinweis": "Teil des Skipassverbunds Dolomiti Superski.",
+      "pistenplan": "https://www.dreizinnen.com/de/die-bergbahnen/info-service/karte"
     },
     {
       "id": "livigno",
@@ -1144,7 +1190,8 @@
       ],
       "snowReport": "https://www.livigno.eu/dati-neve",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.livigno.eu/en/slopes"
     },
     {
       "id": "bormio",
@@ -1165,7 +1212,8 @@
       ],
       "snowReport": "https://www.bormioski.eu/bollettino-neve/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.bormioski.eu/en/ski-map/"
     },
     {
       "id": "madonna-di-campiglio",
@@ -1186,7 +1234,8 @@
       ],
       "snowReport": "https://www.ski.it/de/live-infos/schneebericht",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.ski.it/ski/documenti-file/live/A1264972_Cartina_FFM_2026-2027low.pdf"
     },
     {
       "id": "tonale",
@@ -1207,7 +1256,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.pontedilegnotonale.com/it/ponte-di-legno-tonale-sci/skimap/"
     },
     {
       "id": "schnalstal",
@@ -1228,7 +1278,8 @@
       ],
       "snowReport": "https://www.schnalstal.com/de/geoeffnete-skigebiete-suedtirol-italien/pisten-lifte-schnalstal",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.schnalstal.com/fileadmin/user_upload/Pistenplan_2025_26Winterflyer.pdf"
     },
     {
       "id": "sulden",
@@ -1249,7 +1300,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://seilbahnensulden.it/en/downloads/pistenplan/"
     },
     {
       "id": "cervinia",
@@ -1271,7 +1323,8 @@
       "snowReport": null,
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "verbund": "Matterhorn Ski Paradise"
+      "verbund": "Matterhorn Ski Paradise",
+      "pistenplan": "https://www.cervinia.it/en/skirama"
     },
     {
       "id": "courmayeur",
@@ -1292,7 +1345,8 @@
       ],
       "snowReport": "https://www.courmayeur-montblanc.com/piste-impianti/situazione-live/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.courmayeur-montblanc.com/en/slopes-lifts/skirama/"
     },
     {
       "id": "monterosa",
@@ -1335,7 +1389,8 @@
       "snowReport": null,
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Grenzüberschreitend mit Montgenèvre (Frankreich)."
+      "hinweis": "Grenzüberschreitend mit Montgenèvre (Frankreich).",
+      "pistenplan": "https://www.vialattea.it/en/slopes-and-facilities/"
     },
     {
       "id": "zermatt",
@@ -1366,7 +1421,8 @@
         "name": "Täsch (autofreies Zermatt, weiter mit dem Zug)",
         "lat": 46.0677,
         "lon": 7.777
-      }
+      },
+      "pistenplan": "https://www.matterhornparadise.ch/de/erleben/skifahren/pistenplan"
     },
     {
       "id": "verbier",
@@ -1387,7 +1443,8 @@
       ],
       "snowReport": "https://verbier4vallees.ch/de/nuetzliche-informationen/live-oeffnungszeiten-winter",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://verbier4vallees.ch/de/nuetzliche-informationen/interaktiver-pistenplan-winter"
     },
     {
       "id": "st-moritz",
@@ -1408,7 +1465,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.mountains.ch/de/anlagen"
     },
     {
       "id": "saas-fee",
@@ -1429,7 +1487,8 @@
       ],
       "snowReport": "https://www.saas-fee.ch/de/offene-anlagen/saas-fee",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.saas-fee.ch/de/winter-im-saastal/pistenplan"
     },
     {
       "id": "jungfrau",
@@ -1451,7 +1510,8 @@
       "snowReport": null,
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
-      "teilgebiete": "Kleine Scheidegg-Männlichen, First, Mürren-Schilthorn"
+      "teilgebiete": "Kleine Scheidegg-Männlichen, First, Mürren-Schilthorn",
+      "pistenplan": "https://maps.jungfrau.ch/winter/grindelwald-wengen/"
     },
     {
       "id": "engelberg",
@@ -1472,7 +1532,8 @@
       ],
       "snowReport": "https://www.titlis.ch/de/live",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://pas.titlis.ch/titlis/sismap/1/html/winter/de/index.html"
     },
     {
       "id": "andermatt",
@@ -1494,7 +1555,8 @@
       "snowReport": "https://live.andermatt-sedrun-disentis.ch/",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026), Summe der Teilgebiete",
-      "teilgebiete": "Andermatt-Oberalp-Sedrun, Gemsstock, Disentis"
+      "teilgebiete": "Andermatt-Oberalp-Sedrun, Gemsstock, Disentis",
+      "pistenplan": "https://www.andermatt-sedrun-disentis.ch/en/stories/downloads"
     },
     {
       "id": "crans-montana",
@@ -1515,7 +1577,8 @@
       ],
       "snowReport": null,
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://public-assets.spotliodata.com/CMTC_PlanPistes_2025.pdf"
     },
     {
       "id": "aletsch-arena",
@@ -1541,7 +1604,8 @@
         "name": "Talstation Mörel (autofreie Dörfer, weiter mit der Seilbahn)",
         "lat": 46.3494,
         "lon": 8.0493
-      }
+      },
+      "pistenplan": "https://www.aletscharena.ch/fileadmin/Mediendatenbank/Dokumente/Aletsch_Bahnen_AG/Panoramakarten/ALETSCH-Pistenplan-56-low.jpg"
     },
     {
       "id": "adelboden-lenk",
@@ -1562,7 +1626,8 @@
       ],
       "snowReport": "https://www.adelboden-lenk.ch/betriebszeiten",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.adelboden-lenk.ch/de/Service/Interaktive-Karte"
     },
     {
       "id": "hintertux",
@@ -1584,7 +1649,8 @@
       "snowReport": "https://www.hintertuxergletscher.at/de/informationen/aktuelles/geoeffnete-anlagen/",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Ganzjahres-Gletscherskigebiet."
+      "hinweis": "Ganzjahres-Gletscherskigebiet.",
+      "pistenplan": "https://www.hintertuxergletscher.at/de/skifahren/skigebietsinfo/pistenplaene/"
     },
     {
       "id": "soelden",
@@ -1605,7 +1671,8 @@
       ],
       "snowReport": "https://www.soelden.com/de/live-infos/schneebericht",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.soelden.com/de/aktivitaeten/winter/skifahren-snowboarden/skigebietsinformationen/skigebietsplan-lifte-pisten"
     },
     {
       "id": "obergurgl",
@@ -1626,7 +1693,8 @@
       ],
       "snowReport": "https://www.gurgl.com/de/live-infos/schneebericht",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.gurgl.com/de/aktivitaeten/winter/skifahren-snowboarden/skigebietsinformationen/skigebietsplan-lifte-pisten"
     },
     {
       "id": "stubaier-gletscher",
@@ -1647,7 +1715,8 @@
       ],
       "snowReport": "https://www.stubaier-gletscher.com/stubai-live/schneebericht/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.stubaier-gletscher.com/winter/pistenplan/"
     },
     {
       "id": "serfaus-fiss-ladis",
@@ -1668,7 +1737,8 @@
       ],
       "snowReport": "https://www.serfaus-fiss-ladis.at/de/live-info",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.serfaus-fiss-ladis.at/de/winterurlaub/skigebietsstatus-und-pistenplan/pistenplan-und-winterkarte"
     },
     {
       "id": "mayrhofen",
@@ -1689,7 +1759,8 @@
       ],
       "snowReport": "https://www.mayrhofen.at/de/mountopolis/winter/pistenplan-geoeffnete-anlagen",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.mayrhofen.at/de/mountopolis/winter/pistenplan-geoeffnete-anlagen"
     },
     {
       "id": "zillertal-arena",
@@ -1710,7 +1781,8 @@
       ],
       "snowReport": "https://www.zillertalarena.com/info-service/livecams-wetter/schneebericht/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.zillertalarena.com/info-service/livecams-wetter/interaktiver-pistenplan/"
     },
     {
       "id": "kitzbuehel",
@@ -1731,7 +1803,8 @@
       ],
       "snowReport": "https://www.kitzski.at/de/aktuelle-info/schneebericht-kitzski.html",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://map.kitzski.at/de/winter/"
     },
     {
       "id": "skiwelt",
@@ -1752,7 +1825,8 @@
       ],
       "snowReport": "https://www.skiwelt.at/de/pistenstatus.html",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://skimap.skiwelt.at/"
     },
     {
       "id": "saalbach",
@@ -1773,7 +1847,8 @@
       ],
       "snowReport": "https://www.saalbach.com/de/live-info/schneebericht",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.saalbach.com/de/winter/skigebiet/pistenplan"
     },
     {
       "id": "kitzsteinhorn",
@@ -1795,7 +1870,8 @@
       "snowReport": "https://www.kitzsteinhorn.at/de/winter/informationen/pistenplan-oeffnungszeiten",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Gletscherskigebiet, zusammen mit dem Maiskogel in Kaprun."
+      "hinweis": "Gletscherskigebiet, zusammen mit dem Maiskogel in Kaprun.",
+      "pistenplan": "https://www.kitzsteinhorn.at/de/winter/informationen/pistenplan-oeffnungszeiten"
     },
     {
       "id": "obertauern",
@@ -1816,7 +1892,8 @@
       ],
       "snowReport": "https://www.obertauern.com/winter/schneehoehen.html",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.obertauern.com/winter/skigebiet-oesterreich/pistenplan.html"
     },
     {
       "id": "garmisch-classic",
@@ -1838,7 +1915,8 @@
       "snowReport": "https://zugspitze.de/anlagen",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Kandahar-Abfahrt (Weltcup)."
+      "hinweis": "Kandahar-Abfahrt (Weltcup).",
+      "pistenplan": "https://zugspitze.de/Downloads/%C3%9Cbersichtskarten/Pistenplan_Garmisch-Classic_Legende.pdf"
     },
     {
       "id": "glacier-3000",
@@ -1881,7 +1959,8 @@
       "snowReport": "https://www.gstaad.ch/winter/erleben-geniessen/ski-snowboard/pistenbericht",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Größter Teil der Region Gstaad (Bergbahnen Gstaad). Kennzahlen nur für diesen Teil."
+      "hinweis": "Größter Teil der Region Gstaad (Bergbahnen Gstaad). Kennzahlen nur für diesen Teil.",
+      "pistenplan": "https://bergbahnen-gstaad.ch/winter/informationen/pistenplan"
     },
     {
       "id": "corvatsch",
@@ -1902,7 +1981,8 @@
       ],
       "snowReport": "https://www.corvatsch-diavolezza.ch/betriebszeiten-tarife/anlagen-und-pisten",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.corvatsch-diavolezza.ch/betriebszeiten-tarife/anlagen-und-pisten"
     },
     {
       "id": "latemar",
@@ -1923,7 +2003,8 @@
       ],
       "snowReport": "https://www.latemar.it/impianti-e-piste/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.dolomitisuperski.com/de/live-info/pistenplan/dolomiti-superski"
     },
     {
       "id": "san-martino",
@@ -1944,7 +2025,8 @@
       ],
       "snowReport": "https://www.sanmartino.com/it/piste-impianti-live-info/piste-aperte",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.dolomitisuperski.com/de/live-info/pistenplan/dolomiti-superski"
     },
     {
       "id": "val-cenis",
@@ -1965,7 +2047,8 @@
       ],
       "snowReport": "https://www.valcenis.com/info-neige-et-pistes-alpin/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.valcenis.com/info-neige-et-pistes-alpin/"
     },
     {
       "id": "la-rosiere",
@@ -1987,7 +2070,8 @@
       "snowReport": "https://www.larosiere.net/ouverture-station/",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Über den Kleinen St. Bernhard mit La Thuile (Italien) verbunden."
+      "hinweis": "Über den Kleinen St. Bernhard mit La Thuile (Italien) verbunden.",
+      "pistenplan": "https://www.larosiere.net/plan-des-pistes/"
     },
     {
       "id": "valloire",
@@ -2009,7 +2093,8 @@
       "snowReport": "https://www.valloire.net/en-live/",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "hinweis": "Mit Valmeinier verbunden."
+      "hinweis": "Mit Valmeinier verbunden.",
+      "pistenplan": "https://www.valloire.net/profiter-de-valloire/le-ski/sur-les-pistes/plan-des-pistes-valloire/"
     },
     {
       "id": "la-clusaz",
@@ -2030,7 +2115,8 @@
       ],
       "snowReport": "https://www.laclusaz.com/ski/ski-alpin/ouverture-domaine-skiable/",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 05.12.2026)"
+      "quelle": "skiresort.info (abgerufen 05.12.2026)",
+      "pistenplan": "https://www.laclusaz.com/ski/plan-des-pistes/"
     }
   ]
 }

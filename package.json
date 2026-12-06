@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "pisten": "node scripts/fetch-pisten.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^5.24.1"

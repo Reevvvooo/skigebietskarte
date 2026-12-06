@@ -1,7 +1,8 @@
 import "./style.css";
 import rawData from "./data/resorts.json";
 import type { Resort, ResortData } from "./types";
-import { createMap, IS_MOBILE } from "./map";
+import { createMap, IS_MOBILE, type PisteMode } from "./map";
+import { ViewControls } from "./viewControls";
 import { createSheet } from "./sheet";
 import { HOEHEN_TIERS, PISTEN_TIERS, distanceKm, fmtInt, tierFor } from "./categories";
 import { isStale, loadWeather, wmo, type WeatherResult } from "./weather";
@@ -33,6 +34,9 @@ interface Ui {
   hoehenAus: string[];
   landAus: string[];
   favOnly: boolean;
+  /** Kartenansicht: 3D-Gelände oder flach, und welche Pisten-Ebene */
+  view3d: boolean;
+  pisten: PisteMode;
 }
 const UI_KEY = "skikarte-ui-v1";
 const ui: Ui = {
@@ -45,6 +49,8 @@ const ui: Ui = {
   hoehenAus: [],
   landAus: [],
   favOnly: false,
+  view3d: true,
+  pisten: "aus",
   ...(() => {
     try {
       return JSON.parse(localStorage.getItem(UI_KEY) ?? "{}");
@@ -53,6 +59,10 @@ const ui: Ui = {
     }
   })(),
 };
+// alte oder kaputte gespeicherte Werte abfangen
+if (!["aus", "opensnowmap", "eigen"].includes(ui.pisten)) ui.pisten = "aus";
+ui.view3d = ui.view3d !== false;
+
 const saveUi = () => {
   try {
     localStorage.setItem(UI_KEY, JSON.stringify(ui));
@@ -95,7 +105,23 @@ const LAENDER: { id: Resort["land"]; label: string }[] = [
 ];
 const activeLand = new Set<string>(LAENDER.map((l) => l.id).filter((id) => !ui.landAus.includes(id)));
 
-const map = createMap($("map"), start);
+const map = createMap($("map"), start, { view3d: ui.view3d, pisten: ui.pisten });
+const viewControls = new ViewControls({
+  view3d: ui.view3d,
+  pisten: ui.pisten,
+  onView3d: (v) => {
+    ui.view3d = v;
+    saveUi();
+    map.setView3d(v);
+  },
+  onPisten: (m) => {
+    ui.pisten = m;
+    saveUi();
+    map.setPisteMode(m);
+  },
+});
+map.addControl(viewControls, "top-right");
+map.onPisteStatus((s) => viewControls.setStatus(s));
 const entries: Entry[] = [];
 const byId = (id: string) => entries.find((e) => e.resort.id === id);
 const routingPoint = (r: Resort) => r.anfahrt ?? { lat: r.lat, lon: r.lon };
@@ -572,6 +598,13 @@ function renderRouteBox() {
     ${routeState.status === "ok" ? `<div class="muted small">Fahrzeit ohne Verkehr und Wetter, Route: OSRM / OpenStreetMap</div>` : ""}`;
 }
 
+function pistenplanText(url?: string): string {
+  if (!url) return "";
+  if (/\.pdf(\?|$)/i.test(url)) return "Offizieller Pistenplan (PDF)";
+  if (url.includes("dolomitisuperski.com")) return "Pistenplan Dolomiti Superski";
+  return "Offizieller Pistenplan";
+}
+
 function renderPanel(e: Entry) {
   const r = e.resort;
   const pTier = tierFor(PISTEN_TIERS, r.pistenKm);
@@ -627,6 +660,7 @@ function renderPanel(e: Entry) {
       <ul class="links">
         <li>${link(r.website, "Offizielle Webseite", "Keine Webseite hinterlegt")}</li>
         <li>${link(r.snowReport, "Schnee- und Pistenbericht des Betreibers", "Kein eigener Schneebericht gefunden, siehe Webseite")}</li>
+        <li>${link(r.pistenplan ?? null, pistenplanText(r.pistenplan), "Kein aktueller Pistenplan gefunden, siehe Webseite")}</li>
         <li>${link(lawinen.url, lawinen.text, "")}</li>
       </ul>
     </section>

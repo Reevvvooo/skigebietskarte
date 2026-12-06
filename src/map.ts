@@ -6,20 +6,36 @@
 // Schattierung und mit flacherer Neigung gerendert.
 import maplibregl, { type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { loadAround, type PisteStatus } from "./pistes";
 
 const SATELLIT_URL =
   "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg";
 const TERRAIN_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const GLYPHS_URL = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
+const OPENSNOWMAP_URL = "https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png";
 
 const ATTR_SAT =
   '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless – s2maps.eu</a> von EOX IT Services GmbH (enthält modifizierte Copernicus-Sentinel-Daten 2020)';
 const ATTR_TERRAIN =
   'Höhendaten: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles (AWS)</a>';
 
+const ATTR_OPENSNOWMAP =
+  'Pisten: <a href="https://www.opensnowmap.org" target="_blank" rel="noopener">OpenSnowMap.org</a>, Daten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)';
+const ATTR_PISTEN_OSM =
+  'Pisten &amp; Lifte: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL), importiert über die <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a>';
+
+/** Ab dieser Zoomstufe werden Pisten gezeigt bzw. geladen */
+export const PISTEN_MINZOOM_TILES = 10;
+export const PISTEN_MINZOOM_EIGEN = 11;
+
+export type PisteMode = "aus" | "opensnowmap" | "eigen";
+export type { PisteStatus };
+
+const TERRAIN_SPEC = { source: "terrain", exaggeration: 1.3 };
+
 export const IS_MOBILE = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 
-function buildStyle(mobile: boolean): StyleSpecification {
+function buildStyle(mobile: boolean, view3d: boolean): StyleSpecification {
   return {
     version: 8,
     glyphs: GLYPHS_URL,
@@ -45,6 +61,13 @@ function buildStyle(mobile: boolean): StyleSpecification {
               encoding: "terrarium" as const,
             },
           }),
+      opensnowmap: {
+        type: "raster",
+        tiles: [OPENSNOWMAP_URL],
+        tileSize: 256,
+        maxzoom: 18,
+        attribution: ATTR_OPENSNOWMAP,
+      },
     },
     layers: [
       { id: "satellit", type: "raster", source: "satellit", paint: { "raster-fade-duration": 0 } },
@@ -58,8 +81,16 @@ function buildStyle(mobile: boolean): StyleSpecification {
               paint: { "hillshade-exaggeration": 0.25, "hillshade-shadow-color": "#1a2433" },
             },
           ]),
+      {
+        id: "opensnowmap",
+        type: "raster" as const,
+        source: "opensnowmap",
+        minzoom: PISTEN_MINZOOM_TILES,
+        layout: { visibility: "none" as const },
+        paint: { "raster-fade-duration": 0 },
+      },
     ],
-    terrain: { source: "terrain", exaggeration: 1.3 },
+    ...(view3d ? { terrain: TERRAIN_SPEC } : {}),
     sky: {
       "sky-color": "#6fa3d8",
       "horizon-color": "#dbe8f5",
@@ -104,6 +135,10 @@ export interface MapView {
   fitTo(coords: [number, number][]): void;
   /** Nächster Klick auf die Karte liefert die Koordinate; Rückgabe bricht ab */
   pickOnce(cb: (lon: number, lat: number) => void): () => void;
+  setPisteMode(mode: PisteMode): void;
+  onPisteStatus(cb: (s: PisteStatus) => void): void;
+  setView3d(v: boolean): void;
+  addControl(ctrl: maplibregl.IControl, pos?: "top-right" | "top-left" | "bottom-right" | "bottom-left"): void;
 }
 
 type FC = GeoJSON.FeatureCollection<GeoJSON.Geometry, Record<string, unknown>>;
@@ -112,24 +147,37 @@ const fc = (features: GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>>
   features,
 });
 
-export function createMap(container: HTMLElement, start: { lon: number; lat: number }): MapView {
+export function createMap(
+  container: HTMLElement,
+  start: { lon: number; lat: number },
+  opts: { view3d: boolean; pisten: PisteMode },
+): MapView {
   const mobile = IS_MOBILE;
+  let view3d = opts.view3d;
+  const MAX_PITCH = mobile ? 60 : 80;
+  /** Neigung im 3D-Modus, in 2D immer 0 */
+  const pitch = (p: number) => (view3d ? p : 0);
 
   // Kamera über dem Start, Blick nach Süden: Kartenmitte liegt südlich davon.
-  const homeFor = (s: { lon: number; lat: number }) => ({
-    center: [s.lon, s.lat - (mobile ? 0.28 : 0.33)] as [number, number],
-    zoom: mobile ? 8.6 : 9.2,
-    pitch: mobile ? 50 : 60,
-    bearing: 180,
-  });
+  // In 2D: genordet, Start in der Mitte.
+  const homeFor = (s: { lon: number; lat: number }) =>
+    view3d
+      ? {
+          center: [s.lon, s.lat - (mobile ? 0.28 : 0.33)] as [number, number],
+          zoom: mobile ? 8.6 : 9.2,
+          pitch: mobile ? 50 : 60,
+          bearing: 180,
+        }
+      : { center: [s.lon, s.lat - 0.25] as [number, number], zoom: mobile ? 7.9 : 8.6, pitch: 0, bearing: 0 };
+  let homeStart = start;
   let home = homeFor(start);
   let insets: Insets = { top: 0, bottom: 0, left: 0, right: 0 };
 
   const map = new maplibregl.Map({
     container,
-    style: buildStyle(mobile),
+    style: buildStyle(mobile, view3d),
     ...home,
-    maxPitch: mobile ? 60 : 80,
+    maxPitch: view3d ? MAX_PITCH : 0,
     pixelRatio: Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2),
     fadeDuration: mobile ? 0 : 300,
     renderWorldCopies: false,
@@ -155,6 +203,14 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
   let routeData: FC = fc([]);
   let labelsVisible = true;
   let loaded = false;
+  let pisteMode: PisteMode = opts.pisten;
+  let pisteData: FC = fc([]);
+  let pisteStatusCb: ((s: PisteStatus) => void) | null = null;
+  let lastPisteStatus: PisteStatus = "idle";
+  const setPisteStatus = (s: PisteStatus) => {
+    lastPisteStatus = s;
+    pisteStatusCb?.(s);
+  };
   const src = (id: string) => (loaded ? (map.getSource(id) as maplibregl.GeoJSONSource | undefined) : undefined);
 
   map.on("load", () => {
@@ -164,6 +220,7 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
     map.addSource("route", { type: "geojson", data: routeData });
     map.addSource("resorts", { type: "geojson", data: resortData });
     map.addSource("start", { type: "geojson", data: startData });
+    map.addSource("pisten-eigen", { type: "geojson", data: pisteData, attribution: ATTR_PISTEN_OSM });
 
     map.addLayer({
       id: "route-casing",
@@ -244,6 +301,11 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
       paint: { "text-color": "#ffffff", "text-halo-color": "#8c1424", "text-halo-width": 2 },
     });
 
+    // Pisten zwischen Satellitenbild und Route/Pins einsortieren
+    addPisteLayers();
+    applyPisteMode();
+    if (!view3d) setRotation(false);
+
     if (!mobile) {
       map.on("mouseenter", "resort-circles", () => !picking && (map.getCanvas().style.cursor = "pointer"));
       map.on("mouseleave", "resort-circles", () => !picking && (map.getCanvas().style.cursor = ""));
@@ -279,6 +341,175 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
     const id = best.properties?.id;
     if (typeof id === "string") resortClick(id);
   });
+
+  // --- Pisten: OpenSnowMap-Kacheln oder selbst gezeichnet ---------------------
+  const DIFF_COLOR: maplibregl.ExpressionSpecification = [
+    "match",
+    ["get", "diff"],
+    "novice", "#2ea44f",
+    "easy", "#1f6fe0",
+    "intermediate", "#e0302b",
+    "advanced", "#111111",
+    "expert", "#111111",
+    "extreme", "#111111",
+    "freeride", "#f08a24",
+    "#8a8f98",
+  ];
+  const vis = (on: boolean) => (on ? "visible" : "none");
+
+  function addPisteLayers() {
+    const before = "route-casing";
+    map.addLayer(
+      {
+        id: "pisten-flaeche",
+        type: "fill",
+        source: "pisten-eigen",
+        minzoom: PISTEN_MINZOOM_EIGEN,
+        filter: ["==", ["get", "kind"], "piste-area"],
+        layout: { visibility: "none" },
+        paint: { "fill-color": DIFF_COLOR, "fill-opacity": 0.22 },
+      },
+      before,
+    );
+    map.addLayer(
+      {
+        id: "pisten-rand",
+        type: "line",
+        source: "pisten-eigen",
+        minzoom: PISTEN_MINZOOM_EIGEN,
+        filter: ["==", ["get", "kind"], "piste"],
+        layout: { visibility: "none", "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": "rgba(255,255,255,0.85)",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2.5, 14, 5, 16, 8],
+        },
+      },
+      before,
+    );
+    map.addLayer(
+      {
+        id: "pisten-linie",
+        type: "line",
+        source: "pisten-eigen",
+        minzoom: PISTEN_MINZOOM_EIGEN,
+        filter: ["==", ["get", "kind"], "piste"],
+        layout: { visibility: "none", "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": DIFF_COLOR,
+          "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.5, 14, 3, 16, 5],
+        },
+      },
+      before,
+    );
+    map.addLayer(
+      {
+        id: "lifte-rand",
+        type: "line",
+        source: "pisten-eigen",
+        minzoom: PISTEN_MINZOOM_EIGEN,
+        filter: ["==", ["get", "kind"], "lift"],
+        layout: { visibility: "none", "line-cap": "round" },
+        paint: { "line-color": "rgba(255,255,255,0.9)", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2.5, 15, 4.5] },
+      },
+      before,
+    );
+    map.addLayer(
+      {
+        id: "lifte-linie",
+        type: "line",
+        source: "pisten-eigen",
+        minzoom: PISTEN_MINZOOM_EIGEN,
+        filter: ["==", ["get", "kind"], "lift"],
+        layout: { visibility: "none", "line-cap": "round" },
+        paint: { "line-color": "#262a33", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 15, 2] },
+      },
+      before,
+    );
+    // Namen unter den Gebietsnamen einsortieren (eigene Ebene, eigene Kollision)
+    map.addLayer(
+      {
+        id: "pisten-namen",
+        type: "symbol",
+        source: "pisten-eigen",
+        minzoom: 13,
+        filter: ["all", ["in", ["get", "kind"], ["literal", ["piste", "lift"]]], ["!=", ["get", "name"], ""]],
+        layout: {
+          visibility: "none",
+          "symbol-placement": "line",
+          "text-field": ["get", "name"],
+          "text-font": ["literal", ["Noto Sans Regular"]],
+          "text-size": mobile ? 11 : 12,
+          "text-max-angle": 30,
+          "symbol-spacing": 300,
+          "text-pitch-alignment": "viewport",
+          "text-rotation-alignment": "map",
+        },
+        paint: {
+          "text-color": ["case", ["==", ["get", "kind"], "lift"], "#1d2230", DIFF_COLOR],
+          "text-halo-color": "rgba(255,255,255,0.92)",
+          "text-halo-width": 1.6,
+        },
+      },
+      "resort-circles",
+    );
+  }
+
+  const EIGEN_LAYERS = ["pisten-flaeche", "pisten-rand", "pisten-linie", "lifte-rand", "lifte-linie", "pisten-namen"];
+  let cancelLoad: () => void = () => {};
+
+  function applyPisteMode() {
+    if (!loaded) return;
+    map.setLayoutProperty("opensnowmap", "visibility", vis(pisteMode === "opensnowmap"));
+    for (const id of EIGEN_LAYERS) map.setLayoutProperty(id, "visibility", vis(pisteMode === "eigen"));
+    refreshPistes();
+  }
+
+  /** Status setzen bzw. fehlende Kacheln für den aktuellen Ausschnitt laden */
+  function refreshPistes() {
+    if (!loaded) return;
+    if (pisteMode === "aus") {
+      cancelLoad();
+      setPisteStatus("idle");
+      return;
+    }
+    const z = map.getZoom();
+    if (pisteMode === "opensnowmap") {
+      setPisteStatus(z < PISTEN_MINZOOM_TILES ? "zoom" : "ok");
+      return;
+    }
+    if (z < PISTEN_MINZOOM_EIGEN) {
+      cancelLoad();
+      setPisteStatus("zoom");
+      return;
+    }
+    const c = map.getCenter();
+    cancelLoad();
+    cancelLoad = loadAround(
+      c.lng,
+      c.lat,
+      (features) => {
+        pisteData = fc(features as GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>>[]);
+        src("pisten-eigen")?.setData(pisteData);
+      },
+      setPisteStatus,
+    );
+  }
+  map.on("moveend", refreshPistes);
+
+  /** Drehen und Kippen erlauben (3D) oder sperren (2D) */
+  function setRotation(on: boolean) {
+    if (on) {
+      map.dragRotate.enable();
+      map.touchZoomRotate.enableRotation();
+      map.touchPitch.enable();
+      map.keyboard.enableRotation();
+    } else {
+      map.dragRotate.disable();
+      map.touchZoomRotate.disableRotation();
+      map.touchPitch.disable();
+      map.keyboard.disableRotation();
+    }
+  }
 
   const padded = (extra: number): maplibregl.PaddingOptions => ({
     top: insets.top + extra + (mobile ? 48 : 0), // Platz für den Menü-Button
@@ -376,8 +607,8 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
       camInsets = { ...insets };
       map.fitBounds(b, {
         padding: extraPadding(mobile ? 36 : 70),
-        pitch: mobile ? 10 : 20, // flach, damit Pins in Tälern nicht hinter Bergen verschwinden
-        bearing: map.getBearing(),
+        pitch: pitch(mobile ? 10 : 20), // flach, damit Pins in Tälern nicht hinter Bergen verschwinden
+        bearing: view3d ? map.getBearing() : 0,
         duration: mobile ? 1200 : 2000,
         maxZoom: 13,
       });
@@ -403,17 +634,48 @@ export function createMap(container: HTMLElement, start: { lon: number; lat: num
       map.flyTo({
         center: [lon, lat],
         zoom: mobile ? 11.6 : 12.3,
-        pitch: mobile ? 50 : 62,
-        bearing: map.getBearing(),
+        pitch: pitch(mobile ? 50 : 62),
+        bearing: view3d ? map.getBearing() : 0,
         padding: insets,
         duration: mobile ? 1400 : 2200,
         essential: true,
       });
     },
     resetView(s) {
-      if (s) home = homeFor(s);
+      home = homeFor(s ?? homeStart);
+      if (s) homeStart = s;
       camInsets = { ...insets };
       map.flyTo({ ...home, padding: insets, duration: mobile ? 1400 : 2000, essential: true });
+    },
+    setPisteMode(mode) {
+      pisteMode = mode;
+      applyPisteMode();
+    },
+    onPisteStatus(cb) {
+      pisteStatusCb = cb;
+      cb(lastPisteStatus);
+    },
+    setView3d(v) {
+      if (v === view3d) return;
+      view3d = v;
+      camInsets = { ...insets };
+      if (v) {
+        map.setMaxPitch(MAX_PITCH);
+        setRotation(true);
+        map.setTerrain(TERRAIN_SPEC);
+        map.easeTo({ pitch: mobile ? 45 : 55, padding: insets, duration: 900 });
+      } else {
+        setRotation(false);
+        map.setTerrain(null);
+        map.easeTo({ pitch: 0, bearing: 0, padding: insets, duration: 700 });
+        // erst nach der Fahrt festsetzen, sonst springt die Kamera
+        map.once("moveend", () => {
+          if (!view3d) map.setMaxPitch(0);
+        });
+      }
+    },
+    addControl(ctrl, pos = "top-right") {
+      map.addControl(ctrl, pos);
     },
   };
 }

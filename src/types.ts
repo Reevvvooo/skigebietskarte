@@ -16,6 +16,8 @@ export interface Resort {
   website: string | null;
   webcams: Webcam[];
   snowReport: string | null;
+  /** Offizieller Pistenplan (Seite, interaktive Karte oder PDF) */
+  pistenplan?: string;
   verified: boolean;
   /** Herkunft von Pistenkilometern und Höhen */
   quelle?: string;

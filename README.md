@@ -2,8 +2,9 @@
 
 Statische Webapp mit 93 Skigebieten in Deutschland, Österreich, Liechtenstein, der Schweiz, Frankreich und Italien auf einer 3D-Karte, mit Live-Schnee, Wetter, Fahrzeit und Ranking (Tagesausflug oder Urlaub) ab einem wählbaren Startort.
 
-- 3D-Gelände mit Satellitenbild (MapLibre GL JS)
-- Infopanel je Gebiet: Pisten, Höhen, Webseite, Webcams, Schneebericht, Lawinenlage
+- 3D-Gelände mit Satellitenbild (MapLibre GL JS), umschaltbar auf flache 2D-Ansicht
+- Zuschaltbare Pisten: Pistenkarte von OpenSnowMap oder selbst gezeichnete Pisten und Lifte aus OpenStreetMap
+- Infopanel je Gebiet: Pisten, Höhen, Webseite, offizieller Pistenplan, Webcams, Schneebericht, Lawinenlage, Navigation
 - Schnee und Wetter live (Modellwerte von Open-Meteo, Berg und Tal, 6 Tage)
 - Frei wählbarer Startort mit Fahrzeit und Autoroute (OSRM)
 - Live-Ranking nach Schnee (60 P.), Erreichbarkeit (25 P.) und Wetter (15 P.)
@@ -19,7 +20,16 @@ npm run dev      # http://localhost:5173
 npm run build    # Ausgabe in dist/
 ```
 
-Gebietsdaten stehen in `src/data/resorts.json`. Jeder Push auf `main` baut die Seite über GitHub Actions und veröffentlicht sie auf GitHub Pages.
+Gebietsdaten stehen in `src/data/resorts.json`.
+
+Die gezeichneten Pisten liegen je Gebiet in `public/pisten/<id>.json` und werden einmalig aus OpenStreetMap geladen (Overpass API, nacheinander mit Pausen):
+
+```bash
+npm run pisten               # fehlende Gebiete laden
+npm run pisten -- --alle     # alle neu laden
+npm run pisten -- zermatt    # einzelne Gebiete
+```
+ Jeder Push auf `main` baut die Seite über GitHub Actions und veröffentlicht sie auf GitHub Pages.
 
 ## Quellen und Attribution
 
@@ -27,6 +37,8 @@ Gebietsdaten stehen in `src/data/resorts.json`. Jeder Push auf `main` baut die S
 - Höhendaten: [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (AWS Open Data)
 - Wetter und Schnee: [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0
 - Routing: [OSRM](https://project-osrm.org/), Ortssuche: [Nominatim](https://nominatim.org/), Kartendaten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright)
+- Pistenkarte: [OpenSnowMap.org](https://www.opensnowmap.org), Daten © OpenStreetMap-Mitwirkende
+- Gezeichnete Pisten und Lifte: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL, importiert über die [Overpass API](https://overpass-api.de)
 - Pistenkilometer und Höhen: skiresort.info und Angaben der Betreiber, geprüft am 05.12.2026
 
 Wegen des Satellitenbilds (CC BY-NC-SA) und der Open-Meteo-Bedingungen ist die Seite nur für nicht kommerzielle Nutzung gedacht.
