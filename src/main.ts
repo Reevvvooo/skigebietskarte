@@ -12,6 +12,7 @@ import { MAXES, scoreResort, type RankDay, type RankMode, type Score } from "./r
 import { LAND_NAME, flagHtml } from "./flags";
 import { loadStart, locateMe, reverseName, saveStart, searchPlaces, type Place } from "./startpoint";
 import { esc } from "./util";
+import { anteileHtml } from "./pistenAnteile";
 import { favPlaces, favResorts, samePlace } from "./favorites";
 
 const data = rawData as unknown as ResortData;
@@ -34,6 +35,8 @@ interface Ui {
   hoehenAus: string[];
   landAus: string[];
   favOnly: boolean;
+  /** Mindestlänge der Pisten in km (0 = alle) */
+  minKm: number;
   /** Kartenansicht: 3D-Gelände oder flach, und welche Pisten-Ebene */
   view3d: boolean;
   pisten: PisteMode;
@@ -51,6 +54,7 @@ const ui: Ui = {
   hoehenAus: [],
   landAus: [],
   favOnly: false,
+  minKm: 0,
   view3d: true,
   pisten: "aus",
   basis: "satellit",
@@ -197,6 +201,15 @@ $("legende").innerHTML = PISTEN_TIERS.map((t) => {
   return `<li><span class="swatch" style="background:${t.color}"></span>${esc(t.label)} <span class="muted">(${n})</span></li>`;
 }).join("");
 
+// Pistenlänge: Schieberegler in groben Stufen (unten fein, oben grob)
+const KM_STUFEN = [0, 20, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500];
+if (!KM_STUFEN.includes(ui.minKm)) ui.minKm = 0;
+const kmSlider = $<HTMLInputElement>("km-filter");
+kmSlider.addEventListener("input", () => {
+  ui.minKm = KM_STUFEN[+kmSlider.value] ?? 0;
+  filterChanged();
+});
+
 const favOnlyBox = $<HTMLInputElement>("fav-only");
 favOnlyBox.addEventListener("change", () => {
   ui.favOnly = favOnlyBox.checked;
@@ -206,6 +219,7 @@ $("filter-reset").addEventListener("click", () => {
   HOEHEN_TIERS.forEach((t) => activeHoehen.add(t.id));
   LAENDER.forEach((l) => activeLand.add(l.id));
   ui.favOnly = false;
+  ui.minKm = 0;
   filterChanged();
 });
 
@@ -221,8 +235,11 @@ function syncFilterUi() {
   document.querySelectorAll<HTMLInputElement>("[data-hoehe]").forEach((i) => (i.checked = activeHoehen.has(i.dataset.hoehe!)));
   document.querySelectorAll<HTMLInputElement>("[data-land]").forEach((i) => (i.checked = activeLand.has(i.dataset.land!)));
   favOnlyBox.checked = ui.favOnly;
+  kmSlider.value = String(KM_STUFEN.indexOf(ui.minKm));
+  const nKm = entries.filter((e) => e.resort.pistenKm >= ui.minKm).length;
+  $("km-filter-val").textContent = ui.minKm ? `· ab ${ui.minKm} km (${nKm})` : "· alle";
   $("fav-count").textContent = `(${favResorts.size})`;
-  const n = ui.hoehenAus.length + ui.landAus.length + (ui.favOnly ? 1 : 0);
+  const n = ui.hoehenAus.length + ui.landAus.length + (ui.favOnly ? 1 : 0) + (ui.minKm ? 1 : 0);
   $("filter-state").textContent = n ? `· ${n} aktiv` : "";
   $("filter-box").classList.toggle("active", n > 0);
   $("filter-reset").hidden = n === 0;
@@ -261,6 +278,7 @@ const isVisible = (e: Entry) =>
   (!ui.favOnly || favResorts.has(e.resort.id)) &&
   activeHoehen.has(e.hoehenTier) &&
   activeLand.has(e.resort.land) &&
+  e.resort.pistenKm >= ui.minKm &&
   (!search || matchesSearch(`${e.resort.name} ${e.resort.region}`));
 
 /** Treffer, wenn ein Wort mit dem Suchtext beginnt ("arl" findet Arlberg, nicht Vorarlberg) */
@@ -659,6 +677,8 @@ function renderPanel(e: Entry) {
       <div><dt>Talstation</dt><dd>${r.talHoeheM ? `${fmtInt(r.talHoeheM)} m` : `<span class="muted">–</span>`}</dd></div>
       <div><dt>Höhenunterschied</dt><dd>${r.talHoeheM ? `${fmtInt(r.maxHoeheM - r.talHoeheM)} m` : `<span class="muted">–</span>`}</dd></div>
     </dl>
+
+    ${anteileHtml(r.id)}
 
     ${r.teilgebiete ? `<p class="sub-info">Eingerechnet: ${esc(r.teilgebiete)}</p>` : ""}
     ${r.verbund ? `<p class="sub-info">Die ${fmtInt(r.pistenKm)} km gelten für den ganzen Verbund ${esc(r.verbund)}.</p>` : ""}

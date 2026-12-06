@@ -1,0 +1,20 @@
+{
+ "_hinweis": "Offizielle Pistenaufteilung nach Farbe von den Gebietswebseiten (abgerufen 06.12.2026). einheit: km = Pistenkilometer, anzahl = Zahl der Pisten, null = Einheit auf der Seite nicht genannt. Gebiete ohne Eintrag nutzen die OSM-Schätzung aus pisten-anteile-osm.json.",
+ "balderschwang": { "gruen": 0, "blau": 15.9, "rot": 14.3, "schwarz": 5.0, "einheit": "km", "quelle": "https://www.skigebiet-balderschwang.de/" },
+ "berwang": { "gruen": 0, "blau": 17.2, "rot": 15.9, "schwarz": 1.4, "einheit": "km", "quelle": "https://www.berwang.tirol/pistenplan" },
+ "fellhorn-kanzelwand": { "gruen": 0, "blau": 14, "rot": 20, "schwarz": 2, "einheit": "km", "quelle": "https://www.ok-bergbahnen.com/berge/fellhorn/skigebiet-fellhorn-kanzelwand/" },
+ "st-moritz": { "gruen": 0, "blau": 42, "rot": 79, "schwarz": 34, "einheit": "km", "quelle": "https://www.mountains.ch/de/winter/ski-and-snowboard" },
+ "stubaier-gletscher": { "gruen": 0, "blau": 23, "rot": 14, "schwarz": 2, "einheit": "km", "quelle": "https://www.stubaier-gletscher.com/skigebiet/skigebiet-in-zahlen/" },
+ "alta-badia": { "gruen": 0, "blau": 74, "rot": 47, "schwarz": 9, "einheit": "km", "quelle": "https://www.altabadia.org/de/dolomiten-skigebiet-alta-badia" },
+ "davos-klosters": { "gruen": 0, "blau": 66, "rot": 105, "schwarz": 33, "einheit": "km", "quelle": "https://www.davosklostersmountains.ch/de/mountains/unternehmen/facts-and-figures" },
+ "ischgl": { "gruen": 0, "blau": 47, "rot": 140, "schwarz": 47, "einheit": "km", "quelle": "https://www.ischgl.com/de/winter/silvretta-arena" },
+ "latemar": { "gruen": 0, "blau": 9, "rot": 33, "schwarz": 7, "einheit": "km", "quelle": "https://www.latemar.it/lo-ski-center-latemar/" },
+ "corvatsch": { "gruen": 0, "blau": 3, "rot": 20, "schwarz": 3, "einheit": "anzahl", "quelle": "https://www.corvatsch-diavolezza.ch/betriebszeiten-tarife/anlagen-und-pisten" },
+ "valloire": { "gruen": 17, "blau": 33, "rot": 33, "schwarz": 8, "einheit": "anzahl", "quelle": "https://www.valloire.net/profiter-de-valloire/le-ski/se-preparer-a-skier/le-domaine-skiable-valloire-galibier-thabor/" },
+ "la-clusaz": { "gruen": 16, "blau": 31, "rot": 30, "schwarz": 8, "einheit": "anzahl", "quelle": "https://www.laclusaz.com/ski/ski-alpin/" },
+ "les-2-alpes": { "gruen": 16, "blau": 45, "rot": 20, "schwarz": 10, "einheit": "anzahl", "quelle": "https://www.les2alpes.com/hiver/skier-aux-2-alpes/domaine-skiable/" },
+ "serre-chevalier": { "gruen": 15, "blau": 26, "rot": 28, "schwarz": 13, "einheit": "anzahl", "quelle": "https://www.serre-chevalier.com/fr/domaine-skiable/domaine-skiable" },
+ "les-arcs": { "gruen": 14, "blau": 49, "rot": 35, "schwarz": 17, "einheit": "anzahl", "quelle": "https://www.lesarcs.com/fr/guide-pratique-les-arcs/domaines-et-remontees-mecaniques" },
+ "bormio": { "gruen": 0, "blau": 10, "rot": 13, "schwarz": 7, "einheit": "anzahl", "quelle": "https://www.bormioski.eu/info-impianti-e-piste/" },
+ "livigno": { "gruen": 0, "blau": 29, "rot": 37, "schwarz": 12, "einheit": null, "quelle": "https://www.livigno.eu/piste" }
+}

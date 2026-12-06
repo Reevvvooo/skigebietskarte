@@ -397,3 +397,11 @@ input[type="search"] { flex: 1; }
 }
 .layer-mini svg { display: block; width: 100%; height: 100%; }
 .layer-btn .layer-name { line-height: 1.15; text-align: center; }
+.km-slider { width: 100%; accent-color: var(--accent); margin: 2px 0 4px; }
+/* Pistenanteile nach Farbe im Infofenster */
+.anteile { margin: 14px 0 0; }
+.anteile-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); }
+.anteile-bar span { display: block; height: 100%; }
+.anteile-bar span + span { box-shadow: inset 1.5px 0 0 #fff; }
+.anteile-legend { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.85rem; font-weight: 600; }
+.anteile .sub-info { margin-top: 4px; }

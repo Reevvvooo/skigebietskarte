@@ -1,0 +1,653 @@
+{
+ "boedele": {
+  "gruen": 2,
+  "blau": 52,
+  "rot": 40,
+  "schwarz": 5,
+  "km": 34
+ },
+ "ofterschwang": {
+  "gruen": 0,
+  "blau": 34,
+  "rot": 49,
+  "schwarz": 17,
+  "km": 37
+ },
+ "balderschwang": {
+  "gruen": 0,
+  "blau": 48,
+  "rot": 42,
+  "schwarz": 11,
+  "km": 43
+ },
+ "ehrwalder-alm": {
+  "gruen": 0,
+  "blau": 66,
+  "rot": 20,
+  "schwarz": 14,
+  "km": 21
+ },
+ "feldberg": {
+  "gruen": 2,
+  "blau": 42,
+  "rot": 47,
+  "schwarz": 10,
+  "km": 79
+ },
+ "oberjoch": {
+  "gruen": 0,
+  "blau": 34,
+  "rot": 62,
+  "schwarz": 4,
+  "km": 63
+ },
+ "berwang": {
+  "gruen": 2,
+  "blau": 50,
+  "rot": 43,
+  "schwarz": 5,
+  "km": 29
+ },
+ "soellereck": {
+  "gruen": 3,
+  "blau": 61,
+  "rot": 30,
+  "schwarz": 7,
+  "km": 12
+ },
+ "laterns": {
+  "gruen": 2,
+  "blau": 39,
+  "rot": 24,
+  "schwarz": 35,
+  "km": 29
+ },
+ "tannheimer-tal": {
+  "gruen": 1,
+  "blau": 35,
+  "rot": 56,
+  "schwarz": 8,
+  "km": 37
+ },
+ "oberstaufen": {
+  "gruen": 1,
+  "blau": 53,
+  "rot": 38,
+  "schwarz": 8,
+  "km": 66
+ },
+ "walmendingerhorn": {
+  "gruen": 1,
+  "blau": 48,
+  "rot": 38,
+  "schwarz": 12,
+  "km": 66
+ },
+ "damuels-mellau": {
+  "gruen": 5,
+  "blau": 38,
+  "rot": 31,
+  "schwarz": 26,
+  "km": 107
+ },
+ "brandnertal": {
+  "gruen": 0,
+  "blau": 47,
+  "rot": 49,
+  "schwarz": 4,
+  "km": 50
+ },
+ "malbun": {
+  "gruen": 0,
+  "blau": 47,
+  "rot": 43,
+  "schwarz": 9,
+  "km": 19
+ },
+ "lermoos": {
+  "gruen": 0,
+  "blau": 52,
+  "rot": 30,
+  "schwarz": 18,
+  "km": 39
+ },
+ "fellhorn-kanzelwand": {
+  "gruen": 0,
+  "blau": 38,
+  "rot": 52,
+  "schwarz": 11,
+  "km": 19
+ },
+ "diedamskopf": {
+  "gruen": 1,
+  "blau": 41,
+  "rot": 42,
+  "schwarz": 16,
+  "km": 46
+ },
+ "flumserberg": {
+  "gruen": 0,
+  "blau": 25,
+  "rot": 64,
+  "schwarz": 11,
+  "km": 119
+ },
+ "nebelhorn": {
+  "gruen": 0,
+  "blau": 21,
+  "rot": 41,
+  "schwarz": 37,
+  "km": 12
+ },
+ "pizol": {
+  "gruen": 0,
+  "blau": 45,
+  "rot": 40,
+  "schwarz": 15,
+  "km": 40
+ },
+ "warth-schroecken": {
+  "gruen": 0,
+  "blau": 58,
+  "rot": 25,
+  "schwarz": 17,
+  "km": 50
+ },
+ "silvretta-montafon": {
+  "gruen": 0,
+  "blau": 53,
+  "rot": 34,
+  "schwarz": 13,
+  "km": 195
+ },
+ "lech-zuers": {
+  "gruen": 0,
+  "blau": 39,
+  "rot": 48,
+  "schwarz": 13,
+  "km": 138
+ },
+ "arosa-lenzerheide": {
+  "gruen": 1,
+  "blau": 54,
+  "rot": 37,
+  "schwarz": 8,
+  "km": 266
+ },
+ "st-anton": {
+  "gruen": 0,
+  "blau": 39,
+  "rot": 39,
+  "schwarz": 22,
+  "km": 126
+ },
+ "davos-klosters": {
+  "gruen": 1,
+  "blau": 37,
+  "rot": 50,
+  "schwarz": 12,
+  "km": 204
+ },
+ "ischgl": {
+  "gruen": 1,
+  "blau": 28,
+  "rot": 54,
+  "schwarz": 17,
+  "km": 225
+ },
+ "zugspitze": {
+  "gruen": 0,
+  "blau": 34,
+  "rot": 50,
+  "schwarz": 16,
+  "km": 30
+ },
+ "laax-flims": {
+  "gruen": 0,
+  "blau": 47,
+  "rot": 44,
+  "schwarz": 8,
+  "km": 296
+ },
+ "kaunertal": {
+  "gruen": 0,
+  "blau": 33,
+  "rot": 46,
+  "schwarz": 21,
+  "km": 42
+ },
+ "pitztal": {
+  "gruen": 0,
+  "blau": 47,
+  "rot": 43,
+  "schwarz": 10,
+  "km": 85
+ },
+ "3-vallees": {
+  "gruen": 16,
+  "blau": 48,
+  "rot": 28,
+  "schwarz": 9,
+  "km": 671
+ },
+ "les-arcs": {
+  "gruen": 3,
+  "blau": 55,
+  "rot": 27,
+  "schwarz": 16,
+  "km": 199
+ },
+ "la-plagne": {
+  "gruen": 2,
+  "blau": 61,
+  "rot": 23,
+  "schwarz": 14,
+  "km": 194
+ },
+ "tignes-val-disere": {
+  "gruen": 11,
+  "blau": 43,
+  "rot": 30,
+  "schwarz": 16,
+  "km": 217
+ },
+ "chamonix": {
+  "gruen": 7,
+  "blau": 36,
+  "rot": 37,
+  "schwarz": 21,
+  "km": 131
+ },
+ "portes-du-soleil": {
+  "gruen": 9,
+  "blau": 49,
+  "rot": 34,
+  "schwarz": 8,
+  "km": 544
+ },
+ "grand-massif": {
+  "gruen": 12,
+  "blau": 44,
+  "rot": 35,
+  "schwarz": 10,
+  "km": 201
+ },
+ "alpe-d-huez": {
+  "gruen": 19,
+  "blau": 34,
+  "rot": 29,
+  "schwarz": 19,
+  "km": 297
+ },
+ "les-2-alpes": {
+  "gruen": 16,
+  "blau": 55,
+  "rot": 18,
+  "schwarz": 10,
+  "km": 124
+ },
+ "megeve": {
+  "gruen": 14,
+  "blau": 43,
+  "rot": 34,
+  "schwarz": 10,
+  "km": 516
+ },
+ "serre-chevalier": {
+  "gruen": 22,
+  "blau": 37,
+  "rot": 31,
+  "schwarz": 9,
+  "km": 307
+ },
+ "les-sybelles": {
+  "gruen": 12,
+  "blau": 48,
+  "rot": 28,
+  "schwarz": 12,
+  "km": 225
+ },
+ "groeden": {
+  "gruen": 1,
+  "blau": 36,
+  "rot": 51,
+  "schwarz": 12,
+  "km": 190
+ },
+ "alta-badia": {
+  "gruen": 0,
+  "blau": 66,
+  "rot": 31,
+  "schwarz": 3,
+  "km": 107
+ },
+ "kronplatz": {
+  "gruen": 0,
+  "blau": 46,
+  "rot": 35,
+  "schwarz": 20,
+  "km": 88
+ },
+ "cortina": {
+  "gruen": 1,
+  "blau": 47,
+  "rot": 42,
+  "schwarz": 9,
+  "km": 131
+ },
+ "arabba": {
+  "gruen": 0,
+  "blau": 33,
+  "rot": 51,
+  "schwarz": 16,
+  "km": 55
+ },
+ "val-di-fassa": {
+  "gruen": 0,
+  "blau": 24,
+  "rot": 62,
+  "schwarz": 13,
+  "km": 97
+ },
+ "drei-zinnen": {
+  "gruen": 1,
+  "blau": 46,
+  "rot": 43,
+  "schwarz": 10,
+  "km": 121
+ },
+ "livigno": {
+  "gruen": 0,
+  "blau": 30,
+  "rot": 59,
+  "schwarz": 11,
+  "km": 82
+ },
+ "bormio": {
+  "gruen": 0,
+  "blau": 32,
+  "rot": 58,
+  "schwarz": 9,
+  "km": 91
+ },
+ "madonna-di-campiglio": {
+  "gruen": 1,
+  "blau": 46,
+  "rot": 39,
+  "schwarz": 14,
+  "km": 133
+ },
+ "tonale": {
+  "gruen": 0,
+  "blau": 25,
+  "rot": 57,
+  "schwarz": 18,
+  "km": 71
+ },
+ "schnalstal": {
+  "gruen": 0,
+  "blau": 29,
+  "rot": 49,
+  "schwarz": 22,
+  "km": 33
+ },
+ "sulden": {
+  "gruen": 2,
+  "blau": 40,
+  "rot": 31,
+  "schwarz": 27,
+  "km": 43
+ },
+ "cervinia": {
+  "gruen": 1,
+  "blau": 30,
+  "rot": 61,
+  "schwarz": 8,
+  "km": 154
+ },
+ "courmayeur": {
+  "gruen": 0,
+  "blau": 38,
+  "rot": 50,
+  "schwarz": 12,
+  "km": 42
+ },
+ "monterosa": {
+  "gruen": 4,
+  "blau": 24,
+  "rot": 57,
+  "schwarz": 15,
+  "km": 107
+ },
+ "via-lattea": {
+  "gruen": 2,
+  "blau": 29,
+  "rot": 58,
+  "schwarz": 11,
+  "km": 279
+ },
+ "zermatt": {
+  "gruen": 0,
+  "blau": 17,
+  "rot": 73,
+  "schwarz": 10,
+  "km": 127
+ },
+ "verbier": {
+  "gruen": 0,
+  "blau": 36,
+  "rot": 48,
+  "schwarz": 15,
+  "km": 255
+ },
+ "st-moritz": {
+  "gruen": 0,
+  "blau": 35,
+  "rot": 48,
+  "schwarz": 17,
+  "km": 104
+ },
+ "saas-fee": {
+  "gruen": 0,
+  "blau": 33,
+  "rot": 62,
+  "schwarz": 5,
+  "km": 108
+ },
+ "jungfrau": {
+  "gruen": 0,
+  "blau": 42,
+  "rot": 41,
+  "schwarz": 16,
+  "km": 206
+ },
+ "engelberg": {
+  "gruen": 2,
+  "blau": 49,
+  "rot": 37,
+  "schwarz": 12,
+  "km": 94
+ },
+ "andermatt": {
+  "gruen": 1,
+  "blau": 36,
+  "rot": 43,
+  "schwarz": 20,
+  "km": 101
+ },
+ "crans-montana": {
+  "gruen": 0,
+  "blau": 33,
+  "rot": 51,
+  "schwarz": 16,
+  "km": 239
+ },
+ "aletsch-arena": {
+  "gruen": 0,
+  "blau": 49,
+  "rot": 36,
+  "schwarz": 15,
+  "km": 159
+ },
+ "adelboden-lenk": {
+  "gruen": 0,
+  "blau": 47,
+  "rot": 39,
+  "schwarz": 13,
+  "km": 187
+ },
+ "hintertux": {
+  "gruen": 0,
+  "blau": 41,
+  "rot": 55,
+  "schwarz": 4,
+  "km": 139
+ },
+ "soelden": {
+  "gruen": 1,
+  "blau": 45,
+  "rot": 36,
+  "schwarz": 17,
+  "km": 81
+ },
+ "obergurgl": {
+  "gruen": 0,
+  "blau": 58,
+  "rot": 30,
+  "schwarz": 11,
+  "km": 75
+ },
+ "stubaier-gletscher": {
+  "gruen": 2,
+  "blau": 40,
+  "rot": 51,
+  "schwarz": 8,
+  "km": 58
+ },
+ "serfaus-fiss-ladis": {
+  "gruen": 0,
+  "blau": 26,
+  "rot": 58,
+  "schwarz": 16,
+  "km": 240
+ },
+ "mayrhofen": {
+  "gruen": 0,
+  "blau": 36,
+  "rot": 47,
+  "schwarz": 16,
+  "km": 197
+ },
+ "zillertal-arena": {
+  "gruen": 1,
+  "blau": 35,
+  "rot": 57,
+  "schwarz": 7,
+  "km": 137
+ },
+ "kitzbuehel": {
+  "gruen": 1,
+  "blau": 45,
+  "rot": 37,
+  "schwarz": 17,
+  "km": 277
+ },
+ "skiwelt": {
+  "gruen": 0,
+  "blau": 53,
+  "rot": 41,
+  "schwarz": 7,
+  "km": 260
+ },
+ "saalbach": {
+  "gruen": 1,
+  "blau": 60,
+  "rot": 34,
+  "schwarz": 4,
+  "km": 238
+ },
+ "kitzsteinhorn": {
+  "gruen": 3,
+  "blau": 44,
+  "rot": 32,
+  "schwarz": 20,
+  "km": 101
+ },
+ "obertauern": {
+  "gruen": 0,
+  "blau": 56,
+  "rot": 38,
+  "schwarz": 6,
+  "km": 208
+ },
+ "garmisch-classic": {
+  "gruen": 0,
+  "blau": 33,
+  "rot": 42,
+  "schwarz": 25,
+  "km": 40
+ },
+ "glacier-3000": {
+  "gruen": 1,
+  "blau": 50,
+  "rot": 31,
+  "schwarz": 18,
+  "km": 92
+ },
+ "gstaad": {
+  "gruen": 0,
+  "blau": 57,
+  "rot": 32,
+  "schwarz": 11,
+  "km": 169
+ },
+ "corvatsch": {
+  "gruen": 1,
+  "blau": 16,
+  "rot": 70,
+  "schwarz": 13,
+  "km": 66
+ },
+ "latemar": {
+  "gruen": 3,
+  "blau": 42,
+  "rot": 47,
+  "schwarz": 8,
+  "km": 81
+ },
+ "san-martino": {
+  "gruen": 0,
+  "blau": 45,
+  "rot": 46,
+  "schwarz": 9,
+  "km": 89
+ },
+ "val-cenis": {
+  "gruen": 22,
+  "blau": 42,
+  "rot": 28,
+  "schwarz": 8,
+  "km": 134
+ },
+ "la-rosiere": {
+  "gruen": 3,
+  "blau": 41,
+  "rot": 45,
+  "schwarz": 11,
+  "km": 186
+ },
+ "valloire": {
+  "gruen": 19,
+  "blau": 43,
+  "rot": 30,
+  "schwarz": 8,
+  "km": 200
+ },
+ "la-clusaz": {
+  "gruen": 18,
+  "blau": 44,
+  "rot": 30,
+  "schwarz": 8,
+  "km": 166
+ }
+}

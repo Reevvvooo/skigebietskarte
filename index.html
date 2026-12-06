@@ -51,6 +51,8 @@
       <details id="filter-box" class="filter-box">
         <summary>Filter <span id="filter-state" class="muted"></span></summary>
         <label class="toggle fav-only"><input id="fav-only" type="checkbox" /> <span class="star-on">★</span> Nur Favoriten <span id="fav-count" class="muted"></span></label>
+        <h2>Pistenlänge <span id="km-filter-val" class="muted"></span></h2>
+        <input id="km-filter" class="km-slider" type="range" min="0" max="14" step="1" value="0" aria-label="Mindestlänge der Pisten" />
         <h2>Höchster Punkt</h2>
         <div id="hoehen-filter" class="filter"></div>
         <h2>Land</h2>
@@ -60,7 +62,7 @@
 
       <div class="tabs" role="tablist">
         <button role="tab" id="tab-btn-list" aria-selected="true" aria-controls="tab-list">Gebiete</button>
-        <button role="tab" id="tab-btn-ranking" aria-selected="false" aria-controls="tab-ranking">🏆 Ranking</button>
+        <button role="tab" id="tab-btn-ranking" aria-selected="false" aria-controls="tab-ranking">Ranking</button>
       </div>
 
       <!-- Gebiete -->
@@ -89,15 +91,15 @@
             <button data-day="1" aria-pressed="false">Morgen</button>
           </div>
           <div class="seg" role="group" aria-label="Art der Reise">
-            <button data-mode="tag" aria-pressed="true" title="Fahrzeit zählt viel">🚗 Tagesausflug</button>
-            <button data-mode="urlaub" aria-pressed="false" title="Fahrzeit zählt kaum">🧳 Urlaub</button>
+            <button data-mode="tag" aria-pressed="true" title="Fahrzeit zählt viel">Tagesausflug</button>
+            <button data-mode="urlaub" aria-pressed="false" title="Fahrzeit zählt kaum">Urlaub</button>
           </div>
         </div>
         <span id="rank-stand" class="muted small"></span>
         <ol id="rank-list" class="rank-list"></ol>
         <details class="rank-info">
           <summary>So wird gerechnet</summary>
-          <p>Bis zu 100 Punkte, live aus Open-Meteo, automatisch alle 30 Minuten neu. Punkte für 🚗 Tagesausflug / 🧳 Urlaub:</p>
+          <p>Bis zu 100 Punkte, live aus Open-Meteo, automatisch alle 30 Minuten neu. Punkte für Tagesausflug / Urlaub:</p>
           <ul>
             <li><strong>Schnee, bis 60 / 75 P.:</strong> zu zwei Dritteln die Schneehöhe am Berg (voll ab 150 cm), je ein Sechstel Schneehöhe im Tal (voll ab 50 cm) und Neuschnee der letzten 72 h (voll ab 30 cm).</li>
             <li><strong>Erreichbarkeit, bis 25 / 5 P.:</strong> Fahrzeit ab Startort. Tagesausflug: volle Punkte bis 30 min, null ab 4 h. Urlaub: voll bis 2 h, null ab 10 h. Ohne Routing ersatzweise die Luftlinie.</li>
