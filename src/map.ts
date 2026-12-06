@@ -51,12 +51,14 @@ function buildStyle(mobile: boolean, view3d: boolean, base: BaseMode): StyleSpec
     sources: {
       satellit: { type: "raster", tiles: [SATELLIT_URL], tileSize: 256, maxzoom: 15, attribution: ATTR_SAT },
       topo: { type: "raster", tiles: TOPO_URLS, tileSize: 256, maxzoom: 17, attribution: ATTR_TOPO },
-      // Mobil: 512er-Kacheln bis Zoom 12 -> etwa ein Viertel der Höhenkacheln
+      // Mobil: 512er-Kacheln bis Zoom 12 -> etwa ein Viertel der Höhenkacheln.
+      // Höhere Stufen als 13 lassen das 3D-Gelände beim Hineinzoomen (ab etwa Zoom 15)
+      // ausfallen: die Karte bleibt dann weiß. Darüber wird das Höhenmodell gestreckt.
       terrain: {
         type: "raster-dem",
         tiles: [TERRAIN_URL],
         tileSize: mobile ? 512 : 256,
-        maxzoom: mobile ? 12 : 15,
+        maxzoom: mobile ? 12 : 13,
         encoding: "terrarium",
         attribution: ATTR_TERRAIN,
       },
