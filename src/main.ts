@@ -602,6 +602,49 @@ $<HTMLInputElement>("search").addEventListener("input", (ev) => {
     if (!(ev.target as HTMLElement).closest("#map-search")) close();
   });
 }
+// --- Hilfe: Fragezeichen mit Hinweispunkt beim ersten Besuch ----------------
+{
+  const KEY = "skikarte-hilfe-v1";
+  const btn = $("help-btn");
+  const badge = $("help-badge");
+  const dlg = $("help");
+  let seen = false;
+  try {
+    seen = localStorage.getItem(KEY) === "1";
+  } catch {
+    /* ignorieren */
+  }
+  badge.hidden = seen;
+  const open = () => {
+    dlg.hidden = false;
+    badge.hidden = true;
+    try {
+      localStorage.setItem(KEY, "1");
+    } catch {
+      /* ignorieren */
+    }
+    $("help-ok").focus();
+  };
+  const close = () => {
+    dlg.hidden = true;
+    btn.focus();
+  };
+  btn.addEventListener("click", open);
+  $("help-close").addEventListener("click", close);
+  $("help-ok").addEventListener("click", close);
+  dlg.addEventListener("click", (ev) => ev.target === dlg && close());
+  // Escape schließt zuerst die Hilfe, bevor andere Handler greifen
+  document.addEventListener(
+    "keydown",
+    (ev) => {
+      if (ev.key === "Escape" && !dlg.hidden) {
+        ev.stopImmediatePropagation();
+        close();
+      }
+    },
+    true,
+  );
+}
 const labelsToggle = $<HTMLInputElement>("labels-toggle");
 labelsToggle.checked = ui.labels;
 labelsToggle.addEventListener("change", () => {

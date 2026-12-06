@@ -477,10 +477,11 @@ input[type="search"] { flex: 1; }
 }
 
 /* ---------- Suche auf der Karte ---------- */
-.map-search { position: fixed; top: 12px; left: 374px; z-index: 11; width: 320px; transition: left 0.25s ease; }
+.map-search { position: fixed; top: 12px; left: 374px; z-index: 11; width: 366px; transition: left 0.25s ease; }
 body.sidebar-closed .map-search { left: 188px; }
+.map-search-row { display: flex; gap: 8px; align-items: center; }
 .map-search input {
-  width: 100%; box-sizing: border-box; padding: 9px 14px; border: none; border-radius: 999px; background: var(--bg);
+  flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 9px 14px; border: none; border-radius: 999px; background: var(--bg);
   box-shadow: var(--shadow); font: inherit; font-size: 0.92rem; outline: none;
 }
 .map-search input:focus { box-shadow: var(--shadow), 0 0 0 2px var(--accent); }
@@ -501,3 +502,35 @@ body.sidebar-closed .map-search { left: 188px; }
   /* bei offener Seitenleiste liegt die Suche darunter */
   .sidebar.open ~ .map-search, body:not(.sidebar-closed) .map-search { z-index: 8; }
 }
+
+/* ---------- Hilfe ---------- */
+.help-btn {
+  position: relative; flex: none; width: 38px; height: 38px; border: none; border-radius: 50%; background: var(--bg);
+  box-shadow: var(--shadow); font: inherit; font-size: 1.2rem; font-weight: 700; color: var(--accent); cursor: pointer;
+}
+.help-btn:hover { background: #fff; }
+.help-badge {
+  position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 999px; background: #d7263d; color: #fff; font-size: 0.68rem; font-weight: 700; line-height: 16px;
+  text-align: center; box-shadow: 0 0 0 2px #fff; animation: help-pulse 1.8s ease-out infinite;
+}
+.help-badge[hidden] { display: none; }
+@keyframes help-pulse {
+  0% { box-shadow: 0 0 0 2px #fff, 0 0 0 0 rgba(215, 38, 61, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 9px rgba(215, 38, 61, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .help-badge { animation: none; } }
+.help {
+  position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(10, 20, 35, 0.45);
+}
+.help[hidden] { display: none; }
+.help-card {
+  position: relative; width: min(420px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box;
+  background: #fff; border-radius: 16px; padding: 18px 20px 20px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.help-card h2 { margin: 0 32px 10px 0; font-size: 1.15rem; }
+.help-card ul { margin: 0 0 14px; padding-left: 18px; font-size: 0.92rem; line-height: 1.45; }
+.help-card li + li { margin-top: 6px; }
+.help-x { position: absolute; top: 10px; right: 10px; }
+.help-card .btn { width: 100%; }

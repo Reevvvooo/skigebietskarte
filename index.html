@@ -16,8 +16,27 @@
     </div>
 
     <div id="map-search" class="map-search" role="search">
-      <input id="map-search-input" type="search" placeholder="Skigebiet suchen …" autocomplete="off" enterkeyhint="search" aria-label="Skigebiet suchen" aria-controls="map-search-results" aria-expanded="false" />
+      <div class="map-search-row">
+        <input id="map-search-input" type="search" placeholder="Skigebiet suchen …" autocomplete="off" enterkeyhint="search" aria-label="Skigebiet suchen" aria-controls="map-search-results" aria-expanded="false" />
+        <button id="help-btn" class="help-btn" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Hilfe: Kurzanleitung" title="Kurzanleitung">?<span id="help-badge" class="help-badge" aria-hidden="true" hidden>1</span></button>
+      </div>
       <ul id="map-search-results" class="map-search-results" role="listbox" hidden></ul>
+    </div>
+
+    <div id="help" class="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+      <div class="help-card">
+        <button id="help-close" class="icon-btn help-x" type="button" aria-label="Schließen">✕</button>
+        <h2 id="help-title">Kurzanleitung</h2>
+        <ul>
+          <li><strong>Gebiet finden:</strong> Suchfeld oben nutzen oder einen Punkt auf der Karte antippen.</li>
+          <li><strong>Startort:</strong> Roten Punkt oder „Start“ in der Leiste antippen. Fahrzeit und Ranking gelten ab dort.</li>
+          <li><strong>Filter:</strong> In der Leiste nach Höhe, Land, Pistenlänge, Fahrzeit und Radius.</li>
+          <li><strong>Ranking:</strong> Der Tab sortiert nach Schnee, Anfahrt und Wetter.</li>
+          <li><strong>Infofenster:</strong> Am Handy nach unten wischen zum Einklappen, am PC mit ». Das ✕ hebt die Auswahl auf.</li>
+          <li><strong>Pisten und Karte:</strong> Ebenen-Knopf oben rechts. Pisten erscheinen beim Heranzoomen.</li>
+        </ul>
+        <button id="help-ok" class="btn" type="button">Verstanden</button>
+      </div>
     </div>
 
     <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
