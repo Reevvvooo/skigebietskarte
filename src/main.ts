@@ -42,6 +42,8 @@ interface Ui {
   pisten: PisteMode;
   /** Hintergrund: Satellitenbild, Straßenkarte oder Topokarte */
   basis: BaseMode;
+  /** Version der Karten-Standardwerte; bei Änderung einmalig zurücksetzen */
+  kartenStd?: number;
 }
 const UI_KEY = "skikarte-ui-v1";
 const ui: Ui = {
@@ -56,8 +58,8 @@ const ui: Ui = {
   favOnly: false,
   minKm: 0,
   view3d: true,
-  pisten: "aus",
-  basis: "satellit",
+  pisten: "eigen",
+  basis: "karte",
   ...(() => {
     try {
       return JSON.parse(localStorage.getItem(UI_KEY) ?? "{}");
@@ -66,9 +68,18 @@ const ui: Ui = {
     }
   })(),
 };
+// Neuer Standard (Karte + gezeichnete Pisten + 3D): ältere gespeicherte
+// Kartenansichten einmalig darauf zurücksetzen, danach gilt wieder die eigene Wahl
+const KARTEN_STD = 2;
+if (ui.kartenStd !== KARTEN_STD) {
+  ui.basis = "karte";
+  ui.pisten = "eigen";
+  ui.view3d = true;
+  ui.kartenStd = KARTEN_STD;
+}
 // alte oder kaputte gespeicherte Werte abfangen
-if (!["aus", "opensnowmap", "eigen"].includes(ui.pisten)) ui.pisten = "aus";
-if (!["satellit", "karte", "topo"].includes(ui.basis)) ui.basis = "satellit";
+if (!["aus", "opensnowmap", "eigen"].includes(ui.pisten)) ui.pisten = "eigen";
+if (!["satellit", "karte", "topo"].includes(ui.basis)) ui.basis = "karte";
 ui.view3d = ui.view3d !== false;
 
 const saveUi = () => {
