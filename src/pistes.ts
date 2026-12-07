@@ -1,7 +1,8 @@
 // Selbst gezeichnete Pisten und Lifte aus OpenStreetMap.
-// Die Daten werden vorab mit scripts/fetch-pisten.mjs je Skigebiet geladen und
-// als public/pisten/<id>.json mit der Seite ausgeliefert. So hängt die Karte
-// nicht von den oft überlasteten öffentlichen Overpass-Servern ab.
+// Die Daten werden vorab mit scripts/fetch-pisten.mjs je Skigebiet geladen
+// (Pisten-Auszug von OpenSnowMap, ersatzweise Overpass API) und als
+// public/pisten/<id>.json mit der Seite ausgeliefert. So hängt die Karte
+// zur Laufzeit von keinem dieser Server ab.
 import rawData from "./data/resorts.json";
 import type { ResortData } from "./types";
 

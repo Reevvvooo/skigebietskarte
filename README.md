@@ -24,12 +24,13 @@ npm run build    # Ausgabe in dist/
 
 Gebietsdaten stehen in `src/data/resorts.json`.
 
-Die gezeichneten Pisten liegen je Gebiet in `public/pisten/<id>.json` und werden einmalig aus OpenStreetMap geladen (Overpass API, nacheinander mit Pausen):
+Die gezeichneten Pisten liegen je Gebiet in `public/pisten/<id>.json` und werden einmalig aus OpenStreetMap geladen. Standardquelle ist der tägliche Pisten-Auszug von [OpenSnowMap](https://www.opensnowmap.org/download/) (ca. 200 MB, wird unter `.cache/` zwischengespeichert und nur bei neuerem Stand neu geladen). Ausweichweg ist die Overpass API:
 
 ```bash
 npm run pisten               # fehlende Gebiete laden
 npm run pisten -- --alle     # alle neu laden
 npm run pisten -- zermatt    # einzelne Gebiete
+npm run pisten -- --overpass # über die Overpass API statt OpenSnowMap
 ```
  Jeder Push auf `main` baut die Seite über GitHub Actions und veröffentlicht sie auf GitHub Pages.
 
@@ -42,7 +43,7 @@ npm run pisten -- zermatt    # einzelne Gebiete
 - Straßenkarte: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://www.openmaptiles.org/), Daten von OpenStreetMap
 - Topokarte: Kartendaten © OpenStreetMap-Mitwirkende, SRTM | Kartendarstellung © [OpenTopoMap](https://opentopomap.org) (CC-BY-SA)
 - Pistenkarte: [OpenSnowMap.org](https://www.opensnowmap.org), Daten © OpenStreetMap-Mitwirkende
-- Gezeichnete Pisten und Lifte: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL, importiert über die [Overpass API](https://overpass-api.de)
+- Gezeichnete Pisten und Lifte: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL, importiert über den Pisten-Auszug von [OpenSnowMap.org](https://www.opensnowmap.org/download/) bzw. die [Overpass API](https://overpass-api.de)
 - Pistenkilometer und Höhen: skiresort.info und Angaben der Betreiber, geprüft am 05.12.2026
 
 Wegen des Satellitenbilds (CC BY-NC-SA) und der Open-Meteo-Bedingungen ist die Seite nur für nicht kommerzielle Nutzung gedacht.

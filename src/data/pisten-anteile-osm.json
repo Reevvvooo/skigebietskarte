@@ -650,11 +650,109 @@
   "schwarz": 8,
   "km": 166
  },
+ "sudelfeld": {
+  "gruen": 0,
+  "blau": 41,
+  "rot": 44,
+  "schwarz": 15,
+  "km": 36
+ },
+ "brauneck": {
+  "gruen": 0,
+  "blau": 17,
+  "rot": 61,
+  "schwarz": 22,
+  "km": 24
+ },
  "winterberg": {
   "gruen": 1,
   "blau": 51,
   "rot": 40,
   "schwarz": 8,
   "km": 43
+ },
+ "hoernerbahn": {
+  "gruen": 0,
+  "blau": 50,
+  "rot": 37,
+  "schwarz": 13,
+  "km": 14
+ },
+ "willingen": {
+  "gruen": 3,
+  "blau": 54,
+  "rot": 43,
+  "schwarz": 0,
+  "km": 17
+ },
+ "fichtelberg": {
+  "gruen": 0,
+  "blau": 62,
+  "rot": 31,
+  "schwarz": 6,
+  "km": 49
+ },
+ "kranzberg": {
+  "gruen": 2,
+  "blau": 26,
+  "rot": 67,
+  "schwarz": 6,
+  "km": 6
+ },
+ "spitzingsee": {
+  "gruen": 0,
+  "blau": 29,
+  "rot": 44,
+  "schwarz": 26,
+  "km": 20
+ },
+ "kreuzberg-rhoen": {
+  "gruen": 3,
+  "blau": 51,
+  "rot": 42,
+  "schwarz": 5,
+  "km": 23
+ },
+ "todtnauberg": {
+  "gruen": 1,
+  "blau": 34,
+  "rot": 62,
+  "schwarz": 3,
+  "km": 33
+ },
+ "wurmberg": {
+  "gruen": 5,
+  "blau": 64,
+  "rot": 15,
+  "schwarz": 16,
+  "km": 21
+ },
+ "arber": {
+  "gruen": 1,
+  "blau": 54,
+  "rot": 30,
+  "schwarz": 14,
+  "km": 30
+ },
+ "wendelstein": {
+  "gruen": 0,
+  "blau": 0,
+  "rot": 61,
+  "schwarz": 39,
+  "km": 9
+ },
+ "grasgehren": {
+  "gruen": 0,
+  "blau": 23,
+  "rot": 63,
+  "schwarz": 13,
+  "km": 10
+ },
+ "muenstertal-wieden": {
+  "gruen": 1,
+  "blau": 52,
+  "rot": 37,
+  "schwarz": 10,
+  "km": 26
  }
 }

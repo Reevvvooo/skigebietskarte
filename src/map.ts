@@ -29,7 +29,7 @@ const ATTR_TOPO =
 const ATTR_OPENSNOWMAP =
   'Pisten: <a href="https://www.opensnowmap.org" target="_blank" rel="noopener">OpenSnowMap.org</a>, Daten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL)';
 const ATTR_PISTEN_OSM =
-  'Pisten &amp; Lifte: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL), importiert über die <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a>';
+  'Pisten &amp; Lifte: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL), importiert über den Pisten-Auszug von <a href="https://www.opensnowmap.org" target="_blank" rel="noopener">OpenSnowMap.org</a> bzw. die <a href="https://overpass-api.de" target="_blank" rel="noopener">Overpass API</a>';
 
 /** Ab dieser Zoomstufe werden Pisten gezeigt bzw. geladen */
 export const PISTEN_MINZOOM_TILES = 10;
