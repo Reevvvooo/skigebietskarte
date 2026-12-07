@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f7be8"/>
+      <stop offset="1" stop-color="#0c3a7d"/>
+    </linearGradient>
+  </defs>
+  <!-- Hintergrund bis zum Rand, das Motiv bleibt in der Mitte (Sicherheitszone für runde und eckige Masken) -->
+  <rect width="512" height="512" fill="url(#himmel)"/>
+  <rect y="352" width="512" height="160" fill="#0a2f66"/>
+  <g transform="translate(256 256) scale(0.88) translate(-245 -283)">
+    <path d="M96 392 L236 176 L300 268 L336 222 L430 392 Z" fill="#a9c7f2"/>
+    <path d="M60 392 L214 150 L368 392 Z" fill="#ffffff"/>
+    <path d="M60 392 L112 310 L148 346 L184 288 L214 330 L246 276 L282 336 L316 296 L368 392 Z" fill="#cfe1f7"/>
+    <path d="M214 176 C 190 220, 262 246, 232 292 C 210 326, 196 340, 206 392" fill="none" stroke="#d7263d" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="256" cy="392" r="26" fill="#d7263d" stroke="#ffffff" stroke-width="10"/>
+  </g>
+</svg>
