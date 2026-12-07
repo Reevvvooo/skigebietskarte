@@ -1,6 +1,6 @@
 # Skigebietsanalyse – 3D-Karte der Alpen
 
-Statische Webapp mit 108 Skigebieten in Deutschland, Österreich, Liechtenstein, der Schweiz, Frankreich und Italien auf einer 3D-Karte, mit Live-Schnee, Wetter, Fahrzeit und Ranking (Tagesausflug oder Urlaub) ab einem wählbaren Startort.
+Statische Webapp mit 108 Skigebieten in Deutschland, Österreich, Liechtenstein, der Schweiz, Frankreich und Italien auf einer 3D-Karte, mit Live-Schnee, Wetter, Fahrzeit und Ranking ab einem wählbaren Startort.
 
 - 3D-Gelände mit wählbarem Hintergrund: Satellitenbild, Straßenkarte (OpenFreeMap) oder Topokarte (OpenTopoMap), umschaltbar auf flache 2D-Ansicht
 - Anteile grüner, blauer, roter und schwarzer Pisten je Gebiet: offizielle Angaben der Gebiete (`src/data/pisten-anteile.json`), sonst Schätzung aus OpenStreetMap (`npm run pisten:anteile`)
@@ -9,7 +9,7 @@ Statische Webapp mit 108 Skigebieten in Deutschland, Österreich, Liechtenstein,
 - Infopanel je Gebiet: Pisten, Höhen, Webseite, offizieller Pistenplan, Webcams, Schneebericht, Lawinenlage, Navigation
 - Schnee und Wetter live (Modellwerte von Open-Meteo, Berg und Tal, 6 Tage)
 - Frei wählbarer Startort mit Fahrzeit und Autoroute (OSRM)
-- Live-Ranking nach Schnee (60 P.), Erreichbarkeit (25 P.) und Wetter (15 P.)
+- Live-Ranking nach Schnee (80 P.) und Wetter (20 P.), Anfahrt über die Filter Fahrzeit und Radius
 - Sortier- und durchsuchbare Liste, Filter nach Höhe und Land, mobil bedienbar
 
 Kein API-Key nötig: alle Dienste sind frei nutzbar.

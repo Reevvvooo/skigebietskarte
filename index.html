@@ -77,9 +77,9 @@
         <h2 id="help-title">Kurzanleitung</h2>
         <ul>
           <li><strong>Gebiet finden:</strong> Suchfeld oben nutzen oder einen Punkt auf der Karte antippen.</li>
-          <li><strong>Startort:</strong> Roten Punkt oder „Start“ in der Leiste antippen. Fahrzeit und Ranking gelten ab dort.</li>
+          <li><strong>Startort:</strong> Roten Punkt oder „Start“ in der Leiste antippen. Fahrzeit und Entfernung gelten ab dort.</li>
           <li><strong>Filter:</strong> In der Leiste nach Höhe, Land, Pistenlänge, Fahrzeit und Radius.</li>
-          <li><strong>Ranking:</strong> Der Tab sortiert nach Schnee, Anfahrt und Wetter.</li>
+          <li><strong>Ranking:</strong> Der Tab sortiert nach Schnee und Wetter. Die Anfahrt steuerst du über die Filter Fahrzeit und Radius.</li>
           <li><strong>Infofenster:</strong> Am Handy nach unten wischen zum Einklappen, am PC mit ». Das ✕ hebt die Auswahl auf.</li>
           <li><strong>Pisten und Karte:</strong> Ebenen-Knopf oben rechts. Pisten erscheinen beim Heranzoomen.</li>
         </ul>
@@ -167,22 +167,17 @@
             <button data-day="0" aria-pressed="true">Heute</button>
             <button data-day="1" aria-pressed="false">Morgen</button>
           </div>
-          <div class="seg" role="group" aria-label="Art der Reise">
-            <button data-mode="tag" aria-pressed="true" title="Fahrzeit zählt viel">Tagesausflug</button>
-            <button data-mode="urlaub" aria-pressed="false" title="Fahrzeit zählt kaum">Urlaub</button>
-          </div>
         </div>
         <span id="rank-stand" class="muted small"></span>
         <ol id="rank-list" class="rank-list"></ol>
         <details class="rank-info">
           <summary>So wird gerechnet</summary>
-          <p>Bis zu 100 Punkte, live aus Open-Meteo, automatisch alle 30 Minuten neu. Punkte für Tagesausflug / Urlaub:</p>
+          <p>Bis zu 100 Punkte, live aus Open-Meteo, automatisch alle 30 Minuten neu:</p>
           <ul>
-            <li><strong>Schnee, bis 60 / 75 P.:</strong> zu zwei Dritteln die Schneehöhe am Berg (voll ab 150 cm), je ein Sechstel Schneehöhe im Tal (voll ab 50 cm) und Neuschnee der letzten 72 h (voll ab 30 cm).</li>
-            <li><strong>Erreichbarkeit, bis 25 / 5 P.:</strong> Fahrzeit ab Startort. Tagesausflug: volle Punkte bis 30 min, null ab 4 h. Urlaub: voll bis 2 h, null ab 10 h. Ohne Routing ersatzweise die Luftlinie.</li>
-            <li><strong>Wetter, bis 15 / 20 P.:</strong> Wetterlage, Wind und Temperatur am Berg für den gewählten Tag.</li>
+            <li><strong>Schnee, bis 80 P.:</strong> zu zwei Dritteln die Schneehöhe am Berg (voll ab 150 cm), je ein Sechstel Schneehöhe im Tal (voll ab 50 cm) und Neuschnee der letzten 72 h (voll ab 30 cm).</li>
+            <li><strong>Wetter, bis 20 P.:</strong> Wetterlage, Wind und Temperatur am Berg für den gewählten Tag.</li>
           </ul>
-          <p>Schneehöhen sind Modellwerte, keine Messung der Bergbahnen. Suche und Filter gelten auch hier. Die Platzierung im Infofenster zählt immer alle Gebiete.</p>
+          <p>Schneehöhen sind Modellwerte, keine Messung der Bergbahnen. Die Anfahrt zählt nicht mit: Fahrzeit und Entfernung grenzt du über die Filter ein. Suche und Filter gelten auch hier. Die Platzierung im Infofenster zählt immer alle Gebiete.</p>
         </details>
       </section>
 

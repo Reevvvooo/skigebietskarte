@@ -229,6 +229,7 @@ export function createMap(
   let loaded = false;
   let pisteMode: PisteMode = opts.pisten;
   let pisteData: FC = fc([]);
+  let pisteKey = "";
   let pisteStatusCb: ((s: PisteStatus) => void) | null = null;
   let lastPisteStatus: PisteStatus = "idle";
   const setPisteStatus = (s: PisteStatus) => {
@@ -542,7 +543,10 @@ export function createMap(
     cancelLoad = loadAround(
       c.lng,
       c.lat,
-      (features) => {
+      (features, key) => {
+        // Gleiche Gebiete wie zuletzt: mehrere MB nicht erneut an MapLibre geben
+        if (key === pisteKey) return;
+        pisteKey = key;
         pisteData = fc(features as GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>>[]);
         src("pisten-eigen")?.setData(pisteData);
       },
