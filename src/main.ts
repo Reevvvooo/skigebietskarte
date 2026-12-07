@@ -14,6 +14,7 @@ import { loadStart, locateMe, reverseName, saveStart, searchPlaces, type Place }
 import { esc } from "./util";
 import { anteileHtml } from "./pistenAnteile";
 import { favPlaces, favResorts, samePlace } from "./favorites";
+import { initUpdates } from "./update";
 
 const data = rawData as unknown as ResortData;
 const DEFAULT_START: Place = { name: data.start.name, lat: data.start.lat, lon: data.start.lon };
@@ -1217,6 +1218,8 @@ refreshWeather();
   map.onReady(hide);
   setTimeout(hide, 10000);
 }
+
+initUpdates();
 
 // Service Worker: macht die Seite als App installierbar (nur im fertigen Build)
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
