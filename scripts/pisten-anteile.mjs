@@ -21,9 +21,11 @@ const len = (pts) => pts.slice(1).reduce((s, p, i) => s + dist(pts[i], p), 0);
 
 // alle Pisten einmal sammeln (Dateien überlappen sich)
 const pisten = new Map();
+const mitDatei = new Set();
 for (const r of resorts) {
   const f = `public/pisten/${r.id}.json`;
   if (!existsSync(f)) continue;
+  mitDatei.add(r.id);
   for (const [id, art, diff, , pts] of JSON.parse(readFileSync(f, "utf8")).f) {
     if (art === "p" && FARBE[diff]) pisten.set(id, { farbe: FARBE[diff], pts });
   }
@@ -45,6 +47,9 @@ for (const { farbe, pts } of pisten.values()) {
 
 const out = {};
 for (const r of resorts) {
+  // Ohne eigene Datei sind nur Pisten aus Nachbardateien bekannt: keine Schätzung.
+  // Zugeordnet wird trotzdem, damit Nachbargebiete diese Pisten nicht mitzählen.
+  if (!mitDatei.has(r.id)) continue;
   const s = summe[r.id];
   const total = s.gruen + s.blau + s.rot + s.schwarz;
   if (total < 3) continue; // zu wenig Daten für eine sinnvolle Aussage
