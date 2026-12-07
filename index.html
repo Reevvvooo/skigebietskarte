@@ -15,16 +15,21 @@
     <style>
       /* Startbildschirm: steht sofort, noch bevor Skripte und Stile geladen sind */
       .boot {
-        position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 18px; background: #0c3a7d; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        transition: opacity 0.5s ease, visibility 0.5s;
+        position: fixed; inset: 0; z-index: 100; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(120% 70% at 50% 38%, #15539f 0%, #0c3a7d 55%, #082b5e 100%); color: #fff;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity 0.5s ease, visibility 0.5s;
       }
       .boot.done { opacity: 0; visibility: hidden; pointer-events: none; }
-      .boot-logo { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); animation: boot-pulse 2s ease-in-out infinite; }
-      .boot-title { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.02em; }
-      .boot-bar { width: 120px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
-      .boot-bar span { display: block; width: 40%; height: 100%; border-radius: 2px; background: #fff; animation: boot-bar 1.2s ease-in-out infinite; }
-      @keyframes boot-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+      .boot-hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34%; }
+      .boot-center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 0 24px; }
+      .boot-logo { width: 112px; height: 112px; border-radius: 28px; margin-bottom: 8px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4); animation: boot-in 0.7s ease-out both, boot-float 3s ease-in-out 0.7s infinite; }
+      .boot-title { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.01em; }
+      .boot-sub { font-size: 0.92rem; opacity: 0.75; }
+      .boot-bar { width: 140px; height: 3px; margin-top: 14px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+      .boot-bar span { display: block; width: 40%; height: 100%; border-radius: 2px; background: #fff; animation: boot-bar 1.3s ease-in-out infinite; }
+      .boot-version { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 0.75rem; opacity: 0.6; }
+      @keyframes boot-in { from { opacity: 0; transform: translateY(14px) scale(0.92); } to { opacity: 1; transform: none; } }
+      @keyframes boot-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
       @keyframes boot-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
       @media (prefers-reduced-motion: reduce) { .boot-logo, .boot-bar span { animation: none; } }
     </style>
@@ -32,9 +37,17 @@
   </head>
   <body class="labels-on">
     <div id="boot" class="boot" role="status" aria-live="polite">
-      <img class="boot-logo" src="/icons/icon-192.png" alt="" width="96" height="96" />
-      <div class="boot-title">Skigebietsanalyse</div>
-      <div class="boot-bar" aria-hidden="true"><span></span></div>
+      <svg class="boot-hills" viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path d="M0 160 L0 110 L70 50 L110 90 L170 20 L250 110 L300 70 L400 130 L400 160 Z" fill="#fff" fill-opacity="0.06"/>
+        <path d="M0 160 L0 135 L90 85 L150 125 L230 60 L320 135 L400 100 L400 160 Z" fill="#fff" fill-opacity="0.09"/>
+      </svg>
+      <div class="boot-center">
+        <img class="boot-logo" src="/icons/icon-192.png" alt="" width="112" height="112" />
+        <div class="boot-title">Skigebietsanalyse</div>
+        <div class="boot-sub">Schnee, Wetter und Anfahrt im Blick</div>
+        <div class="boot-bar" aria-hidden="true"><span></span></div>
+      </div>
+      <div class="boot-version">%APP_VERSION%</div>
     </div>
     <div id="map" aria-label="3D-Karte"></div>
 
@@ -198,6 +211,8 @@
             Gezeichnete Pisten und Lifte: © OpenStreetMap-Mitwirkende (ODbL), importiert über die Overpass API ·
             Gebietsdaten: skiresort.info und Betreiberangaben, geprüft am 05.12.2026, Pistenplan-Links am 06.12.2026.
           </p>
+          <h2>App</h2>
+          <p class="sources" id="app-version">%APP_VERSION%</p>
         </details>
         <label class="toggle"><input id="labels-toggle" type="checkbox" checked /> Namen auf der Karte</label>
         <div class="row">
