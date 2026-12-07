@@ -1203,3 +1203,12 @@ setSidebar(isMobile() ? false : ui.sidebar, false);
 setTab(ui.tab);
 applyStart(start, { fly: false });
 refreshWeather();
+
+// Service Worker: macht die Seite als App installierbar (nur im fertigen Build)
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
+      /* ohne Service Worker läuft die Seite normal weiter */
+    });
+  });
+}
