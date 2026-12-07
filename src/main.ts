@@ -1204,6 +1204,20 @@ setTab(ui.tab);
 applyStart(start, { fly: false });
 refreshWeather();
 
+// Startbildschirm ausblenden, sobald die Karte steht (spätestens nach 10 s)
+{
+  const boot = document.getElementById("boot");
+  let weg = false;
+  const hide = () => {
+    if (weg || !boot) return;
+    weg = true;
+    boot.classList.add("done");
+    setTimeout(() => boot.remove(), 600);
+  };
+  map.onReady(hide);
+  setTimeout(hide, 10000);
+}
+
 // Service Worker: macht die Seite als App installierbar (nur im fertigen Build)
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {

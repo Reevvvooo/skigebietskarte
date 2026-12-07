@@ -144,6 +144,8 @@ export interface MapView {
   setRadius(lon: number, lat: number, km: number | null): void;
   /** Klick auf den Startpunkt */
   onStartClick(cb: () => void): void;
+  /** Wird einmal aufgerufen, sobald Karte und Ebenen bereit sind */
+  onReady(cb: () => void): void;
   setLabelsVisible(v: boolean): void;
   onResortClick(cb: (id: string) => void): void;
   /** Bereiche, die von Seitenleiste/Panel verdeckt sind */
@@ -346,12 +348,15 @@ export function createMap(
       map.on("mouseenter", "resort-circles", () => !picking && (map.getCanvas().style.cursor = "pointer"));
       map.on("mouseleave", "resort-circles", () => !picking && (map.getCanvas().style.cursor = ""));
     }
+    // Erst nach dem ersten fertig gezeichneten Bild (Kacheln geladen) melden
+    map.once("idle", () => readyCbs.splice(0).forEach((f) => f()));
   });
 
   // --- Klick auf Gebiete: großzügige Trefferfläche für Finger ---
   let picking = false;
   let resortClick: ((id: string) => void) | null = null;
   let startClick: (() => void) | null = null;
+  const readyCbs: (() => void)[] = [];
   map.on("click", (e) => {
     if (picking || !loaded) return;
     const r = mobile ? 22 : 12;
@@ -682,6 +687,10 @@ export function createMap(
     },
     onStartClick(cb) {
       startClick = cb;
+    },
+    onReady(cb) {
+      if (loaded && readyCbs.length === 0 && map.loaded()) cb();
+      else readyCbs.push(cb);
     },
     setLabelsVisible(v) {
       labelsVisible = v;
