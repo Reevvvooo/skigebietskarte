@@ -44,9 +44,10 @@ Jeden Link (`website`, `webcams`, `snowReport`, `pistenplan`) aufrufen und prüf
 npm run pisten -- <id>
 ```
 
-- Lädt Pisten und Lifte im Umkreis `min(22, max(8, 5 + √pistenKm))` km über die Overpass API und schreibt `public/pisten/<id>.json`. Dabei wird vereinfacht: Douglas-Peucker mit 4 m Toleranz, 5 Nachkommastellen.
-- Overpass ist oft überlastet (502, 30–40 s pro Abfrage). Das Skript wiederholt Abfragen von selbst. Bei Fehlschlag später noch einmal laufen lassen.
-- Anderer Overpass-Server über die Umgebungsvariable `OVERPASS_URL`, z. B. `https://z.overpass-api.de/api/interpreter`, falls der Hauptserver nicht antwortet.
+- Lädt Pisten und Lifte im Umkreis `min(22, max(8, 5 + √pistenKm))` km und schreibt `public/pisten/<id>.json`. Dabei wird vereinfacht: Douglas-Peucker mit 4 m Toleranz, 5 Nachkommastellen.
+- Standardquelle ist der tägliche Pisten-Auszug von OpenSnowMap (`planet_pistes.osm.gz`, ca. 200 MB, alle Pisten und Lifte weltweit aus OpenStreetMap). Er wird unter `.cache/` abgelegt (nicht im Git) und nur neu geladen, wenn OpenSnowMap einen neueren Stand anbietet. Das Durchsuchen dauert für beliebig viele Gebiete zusammen etwa 30 s.
+- Ausweichweg, falls OpenSnowMap nicht erreichbar ist oder ein ganz frischer OSM-Stand gebraucht wird: `npm run pisten -- --overpass <id>`. Overpass ist oft überlastet (502/503), das Skript wiederholt Abfragen von selbst. Anderer Overpass-Server über die Umgebungsvariable `OVERPASS_URL`, z. B. `https://z.overpass-api.de/api/interpreter`.
+- Beide Wege liefern dieselben Daten (geprüft am 07.12.2026 an sechs Gebieten: Objekte, Namen und Geometrie identisch).
 - Das Skript schreibt auch `src/data/pisten-stand.json` (Datum im Ebenen-Menü). Das ist beim Import eines einzelnen Gebiets in Ordnung.
 - Danach die Datei kurz prüfen: Größe plausibel (kleine Gebiete einige 10 KB, sehr große bis ca. 1 MB), Pisten auf der Karte sichtbar (Ebene „Pisten & Lifte (gezeichnet)“, an das Gebiet heranzoomen).
 
@@ -103,5 +104,5 @@ Nur, wenn der Nutzer es ausdrücklich sagt („Ja, veröffentlichen“). Dann:
 ## Mehrere Gebiete auf einmal
 
 - Recherche je Gebiet parallel erledigen (z. B. mehrere Web-Abrufe gleichzeitig), aber jede Zahl einzeln belegen.
-- Pisten nacheinander importieren: `npm run pisten` lädt alle fehlenden Dateien (`-- --alle` lädt alles neu, das dauert lange). Zwischen den Gebieten wartet das Skript 3 s, um Overpass zu schonen.
+- Pisten importieren: `npm run pisten` lädt alle fehlenden Dateien in einem Durchgang (`-- --alle` lädt alles neu). Nur über `--overpass` wird je Gebiet einzeln abgefragt, mit 3 s Pause, um den Server zu schonen.
 - Danach einmal `npm run pisten:anteile`.
