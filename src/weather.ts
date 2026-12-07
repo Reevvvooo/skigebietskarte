@@ -4,7 +4,7 @@
 import type { Resort } from "./types";
 
 const API = "https://api.open-meteo.com/v1/forecast";
-const CACHE_KEY = "skikarte-wetter-v5";
+const CACHE_KEY = "skikarte-wetter-v6";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const TIMEOUT_MS = 15000;
 
@@ -187,18 +187,22 @@ export function loadWeather(resorts: Resort[], { force = false } = {}): Promise<
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
     try {
-      // Tal: talHoeheM falls bekannt, sonst Geländehöhe am Koordinatenpunkt
-      const talElev = resorts.every((r) => r.talHoeheM != null)
-        ? resorts.map((r) => r.talHoeheM as number)
-        : null;
-      const [tal, berg] = await Promise.all([
-        fetchBatch(resorts, talElev, ctrl.signal),
+      // Tal: talHoeheM falls bekannt, sonst Geländehöhe am Koordinatenpunkt.
+      // Der elevation-Parameter gilt nur für alle Orte einer Abfrage, daher zwei Gruppen.
+      const mitTal = resorts.filter((r) => r.talHoeheM != null);
+      const ohneTal = resorts.filter((r) => r.talHoeheM == null);
+      const [talMit, talOhne, berg] = await Promise.all([
+        mitTal.length ? fetchBatch(mitTal, mitTal.map((r) => r.talHoeheM as number), ctrl.signal) : [],
+        ohneTal.length ? fetchBatch(ohneTal, null, ctrl.signal) : [],
         fetchBatch(resorts, resorts.map((r) => r.maxHoeheM), ctrl.signal),
       ]);
+      const talById = new Map<string, RawLocation>();
+      mitTal.forEach((r, k) => talById.set(r.id, talMit[k]));
+      ohneTal.forEach((r, k) => talById.set(r.id, talOhne[k]));
       const now = Date.now();
       const byId: Record<string, ResortWeather> = {};
       resorts.forEach((r, k) => {
-        byId[r.id] = { tal: toPoint(tal[k], now), berg: toPoint(berg[k], now) };
+        byId[r.id] = { tal: toPoint(talById.get(r.id)!, now), berg: toPoint(berg[k], now) };
       });
       const result: WeatherResult = { abgerufenMs: now, byId };
       try {

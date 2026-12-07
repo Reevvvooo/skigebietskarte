@@ -6,7 +6,6 @@
   --accent: #1d5fa8;
   --start: #d7263d;
   --c-schnee: #2b7bd6;
-  --c-reach: #2f9e6b;
   --c-wx: #e0a526;
   --star: #e0a526;
   --radius: 12px;
@@ -201,10 +200,11 @@ input[type="search"] { flex: 1; }
 .rank-list li:nth-child(3) .rank-no { background: #e3b27a; }
 .rank-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rank-name { font-weight: 600; font-size: 0.9rem; }
-.rank-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Zwei Teile (Schnee | Anfahrt und Wetter), die bei Platzmangel untereinander rutschen */
+.rank-sub { font-size: 0.74rem; color: var(--muted); display: flex; flex-wrap: wrap; column-gap: 8px; }
+.rank-sub > span { min-width: 0; }
 .rank-bar { display: flex; height: 6px; border-radius: 3px; background: #eef2f6; overflow: hidden; }
 .b-schnee { background: var(--c-schnee); }
-.b-reach { background: var(--c-reach); }
 .b-wx { background: var(--c-wx); }
 .rank-score { font-weight: 700; font-size: 1.05rem; min-width: 28px; text-align: right; }
 .rank-info { font-size: 0.8rem; color: var(--muted); }
@@ -329,6 +329,12 @@ input[type="search"] { flex: 1; }
   background: var(--accent, #2563eb); border-color: transparent; color: #fff;
 }
 .nav-btn:hover { background: var(--accent, #2563eb); filter: brightness(1.1); }
+.route-notes { margin: 6px 0 0; }
+/* Schmale Handys: kurzer Knopftext, damit der Zweit-Link daneben passt */
+@media (max-width: 400px) {
+  .nav-links { flex-wrap: nowrap; }
+  .nav-long { display: none; }
+}
 
 /* --- Karten-Schaltflächen: 3D/2D und Ebenen ------------------------------ */
 .view-ctrl { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; position: relative; }
@@ -427,6 +433,10 @@ input[type="search"] { flex: 1; }
     transition: transform 0.25s ease, opacity 0.25s ease;
   }
   .panel.collapsed { transform: translateX(calc(100% + 20px)); opacity: 0; pointer-events: none; }
+  /* Maßstab und Quellenangaben zwischen Seitenleiste und Infofenster halten,
+     sonst läuft die ausgeklappte Quellenzeile darunter */
+  body:not(.sidebar-closed) .maplibregl-ctrl-bottom-right { left: calc(var(--sidebar-w) + 12px); }
+  body.resort-open:not(.panel-collapsed) .maplibregl-ctrl-bottom-right { right: 424px; }
   .panel-reopen {
     position: fixed; top: 60px; right: 12px; z-index: 9; max-width: 300px;
     display: flex; align-items: center; border-radius: 999px; background: var(--bg);
@@ -447,6 +457,14 @@ input[type="search"] { flex: 1; }
   /* Menü klappt nach unten über das Infofenster auf, der Hinweis steht links neben der Reihe */
   .resort-open .layer-menu { top: calc(100% + 8px); right: 0; }
   .resort-open .piste-hint { position: absolute; right: calc(100% + 8px); top: 0; width: 190px; }
+}
+@media (min-width: 761px) and (max-width: 1105px) {
+  /* Zu wenig Platz neben dem Infofenster: Quellenangaben unter dem Fenster,
+     das Fenster endet dafür über ihnen (Höhe setzt main.ts in --ctrl-unten) */
+  body.resort-open:not(.panel-collapsed):not(.sidebar-closed) .maplibregl-ctrl-bottom-right { right: 0; }
+  body.resort-open:not(.panel-collapsed):not(.sidebar-closed) .panel {
+    max-height: calc(100% - 60px - max(56px, var(--ctrl-unten, 0px) + 8px));
+  }
 }
 @media (min-width: 761px) {
   .resort-open .maplibregl-ctrl-top-right .maplibregl-ctrl-group button { width: 32px; height: 32px; }

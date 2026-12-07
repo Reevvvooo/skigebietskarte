@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft. Frankreich, Italien und weitere Schweizer Gebiete ergänzt am 05.12.2026 nach demselben Verfahren (108 Links geprüft). Weitere 22 bekannte Gebiete in AT, DE, CH, IT und FR ergänzt am 05.12.2026 nach demselben Verfahren. Links zu offiziellen Pistenplänen ergänzt am 06.12.2026 (geprüft). 15 weitere deutsche Gebiete ab 10 Pistenkilometern ergänzt am 06.12.2026 (Quelle für km und Höhen: skiresort.info, Links geprüft).",
+  "_hinweis": "Geprüft am 05.12.2026. Pistenkilometer und Höhen laut Quelle je Gebiet, Koordinaten per OpenStreetMap/Höhenmodell geprüft (Talstation, Ort oder Skigebiet). Alle Links mit HTTP 200 und passendem Inhalt geprüft. Frankreich, Italien und weitere Schweizer Gebiete ergänzt am 05.12.2026 nach demselben Verfahren (108 Links geprüft). Weitere 22 bekannte Gebiete in AT, DE, CH, IT und FR ergänzt am 05.12.2026 nach demselben Verfahren. Links zu offiziellen Pistenplänen ergänzt am 06.12.2026 (geprüft). 15 weitere deutsche Gebiete ab 10 Pistenkilometern ergänzt am 06.12.2026 (Quelle für km und Höhen: skiresort.info, Links geprüft). Anfahrtsziele für Pitztaler Gletscher, Ehrwalder Alm und Wendelstein ergänzt am 07.12.2026 (Talstationen laut OpenStreetMap, Wendelstein laut wendelsteinbahn.de/anreise).",
   "start": {
     "name": "Stiefenhofen",
     "lon": 10.0033,
@@ -91,7 +91,12 @@
       "snowReport": null,
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "pistenplan": "https://www.almbahn.at/de/winter/skigebiet/pistenplan/"
+      "pistenplan": "https://www.almbahn.at/de/winter/skigebiet/pistenplan/",
+      "anfahrt": {
+        "name": "Talstation Ehrwalder Almbahn",
+        "lat": 47.3873,
+        "lon": 10.9383
+      }
     },
     {
       "id": "feldberg",
@@ -731,7 +736,12 @@
       "snowReport": "https://www.pitztaler-gletscher.at/wetter",
       "verified": true,
       "quelle": "skiresort.info (abgerufen 05.12.2026)",
-      "pistenplan": "https://www.pitztaler-gletscher.at/pistenplan-und-liftstatus"
+      "pistenplan": "https://www.pitztaler-gletscher.at/pistenplan-und-liftstatus",
+      "anfahrt": {
+        "name": "Talstation Gletscherexpress (Mittelberg)",
+        "lat": 46.9583,
+        "lon": 10.8715
+      }
     },
     {
       "id": "3-vallees",
@@ -2402,7 +2412,12 @@
       ],
       "snowReport": "https://www.wendelsteinbahn.de/wetter",
       "verified": true,
-      "quelle": "skiresort.info (abgerufen 06.12.2026)"
+      "quelle": "skiresort.info (abgerufen 06.12.2026)",
+      "anfahrt": {
+        "name": "Talbahnhof Zahnradbahn Brannenburg (Seilbahn ab Bayrischzell-Osterhofen)",
+        "lat": 47.7253,
+        "lon": 12.0927
+      }
     },
     {
       "id": "grasgehren",

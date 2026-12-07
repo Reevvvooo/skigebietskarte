@@ -67,13 +67,14 @@ export type PisteStatus = "idle" | "zoom" | "loading" | "ok" | "none" | "error";
 
 /**
  * Lädt die Pisten der Gebiete rund um die Kartenmitte. `onData` bekommt alle
- * Linien (doppelte OSM-Wege aus überlappenden Gebieten nur einmal).
+ * Linien (doppelte OSM-Wege aus überlappenden Gebieten nur einmal) und einen
+ * Schlüssel der geladenen Gebiete, damit unveränderte Daten nicht neu gesetzt werden.
  * Rückgabe: Abbruch-Funktion.
  */
 export function loadAround(
   lon: number,
   lat: number,
-  onData: (features: Feature[]) => void,
+  onData: (features: Feature[], key: string) => void,
   onStatus: (s: PisteStatus) => void,
 ): () => void {
   let cancelled = false;
@@ -87,19 +88,21 @@ export function loadAround(
     if (cancelled) return;
     const seen = new Set<string | number>();
     const all: Feature[] = [];
+    const geladen: string[] = [];
     let failed = false;
-    for (const r of results) {
+    results.forEach((r, k) => {
       if (r.status === "rejected") {
         failed = true;
-        continue;
+        return;
       }
+      geladen.push(ids[k]);
       for (const f of r.value) {
         if (seen.has(f.id!)) continue;
         seen.add(f.id!);
         all.push(f);
       }
-    }
-    onData(all);
+    });
+    onData(all, geladen.sort().join(","));
     onStatus(failed && !all.length ? "error" : all.length ? "ok" : "none");
   });
   return () => {

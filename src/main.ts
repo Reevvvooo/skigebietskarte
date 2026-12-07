@@ -8,7 +8,7 @@ import { HOEHEN_TIERS, PISTEN_TIERS, distanceKm, fmtInt, tierFor } from "./categ
 import { isStale, loadWeather, wmo, type WeatherResult } from "./weather";
 import { errorHtml, loadingHtml, weatherHtml, type ForecastLevel } from "./weatherView";
 import { driveRoute, driveTable, fmtDuration, type Drive } from "./routing";
-import { MAXES, scoreResort, type RankDay, type RankMode, type Score } from "./ranking";
+import { MAX, scoreResort, type RankDay, type Score } from "./ranking";
 import { LAND_NAME, flagHtml } from "./flags";
 import { loadStart, locateMe, reverseName, saveStart, searchPlaces, type Place } from "./startpoint";
 import { esc } from "./util";
@@ -30,7 +30,6 @@ interface Ui {
   labels: boolean;
   sidebar: boolean; // nur Desktop
   day: RankDay;
-  mode: RankMode;
   tab: "list" | "ranking";
   /** ausgeblendete Filterstufen und "nur Favoriten" */
   hoehenAus: string[];
@@ -55,7 +54,6 @@ const ui: Ui = {
   labels: true,
   sidebar: true,
   day: 0,
-  mode: "tag",
   tab: "list",
   hoehenAus: [],
   landAus: [],
@@ -87,6 +85,8 @@ if (ui.kartenStd !== KARTEN_STD) {
 if (!["aus", "opensnowmap", "eigen"].includes(ui.pisten)) ui.pisten = "eigen";
 if (!["satellit", "karte", "topo"].includes(ui.basis)) ui.basis = "karte";
 ui.view3d = ui.view3d !== false;
+if (ui.day !== 0 && ui.day !== 1) ui.day = 0;
+delete (ui as { mode?: unknown }).mode; // früherer Modus Tagesausflug/Urlaub
 
 const saveUi = () => {
   try {
@@ -152,6 +152,12 @@ const viewControls = new ViewControls({
   },
 });
 map.addControl(viewControls, "top-right");
+// Höhe von Maßstab und Quellenangaben unten rechts, damit das Infofenster darüber enden kann
+{
+  const ctrl = $("map").querySelector<HTMLElement>(".maplibregl-ctrl-bottom-right");
+  if (ctrl && "ResizeObserver" in window)
+    new ResizeObserver(() => document.body.style.setProperty("--ctrl-unten", `${ctrl.offsetHeight}px`)).observe(ctrl);
+}
 map.onPisteStatus((s) => viewControls.setStatus(s));
 const entries: Entry[] = [];
 const byId = (id: string) => entries.find((e) => e.resort.id === id);
@@ -348,7 +354,7 @@ const weatherOf = (e: Entry) => (wx.status === "ok" ? wx.data.byId[e.resort.id] 
 function scoreOf(e: Entry, day: RankDay = ui.day): Score | null {
   const w = weatherOf(e);
   if (!w) return null;
-  return scoreResort(w, { fahrMin: e.drive ? e.drive.durationS / 60 : null, luftKm: e.distKm }, day, ui.mode);
+  return scoreResort(w, day);
 }
 
 /** Rangliste aller sichtbaren Gebiete (beste zuerst) */
@@ -466,16 +472,16 @@ function renderRanking() {
   box.innerHTML = rows
     .map(({ e, s }, k) => {
       const t = weatherOf(e)!.berg.tage[ui.day];
-      const sym = t ? wmo(t.code).icon : "";
+      const wx = t ? wmo(t.code) : null;
       const pct = (v: number) => `${v.toFixed(1)}%`;
       return `<li class="resort-row">
         <button class="rank-item${e.resort.id === selectedId ? " selected" : ""}" data-id="${e.resort.id}">
           <span class="rank-no">${k + 1}</span>
           <span class="rank-main">
             <span class="rank-name">${flagHtml(e.resort.land)}${esc(e.resort.name)}</span>
-            <span class="rank-sub">❄ ${s.schneeBergCm ?? "–"} cm Berg · ${s.schneeTalCm ?? "–"} cm Tal${s.neuschneeCm >= 1 ? ` · +${Math.round(s.neuschneeCm)} cm neu` : ""} · ${reachText(e)} · ${sym}</span>
-            <span class="rank-bar" title="Schnee ${Math.round(s.schnee)} / Anfahrt ${Math.round(s.erreichbarkeit)} / Wetter ${Math.round(s.wetter)}">
-              <span class="b-schnee" style="width:${pct(s.schnee)}"></span><span class="b-reach" style="width:${pct(s.erreichbarkeit)}"></span><span class="b-wx" style="width:${pct(s.wetter)}"></span>
+            <span class="rank-sub"><span>❄&nbsp;${s.schneeBergCm ?? "–"}&nbsp;cm&nbsp;Berg · ${s.schneeTalCm ?? "–"}&nbsp;cm&nbsp;Tal${s.neuschneeCm >= 1 ? ` · +${Math.round(s.neuschneeCm)}&nbsp;cm&nbsp;neu` : ""}</span><span>${reachText(e).replace(/ /g, "&nbsp;")}${wx ? `&nbsp;· <span title="${wx.text}" aria-label="${wx.text}">${wx.icon}</span>` : ""}</span></span>
+            <span class="rank-bar" title="Schnee ${Math.round(s.schnee)} / Wetter ${Math.round(s.wetter)}">
+              <span class="b-schnee" style="width:${pct(s.schnee)}"></span><span class="b-wx" style="width:${pct(s.wetter)}"></span>
             </span>
           </span>
           <span class="rank-score">${Math.round(s.total)}</span>
@@ -502,21 +508,11 @@ document.querySelectorAll<HTMLButtonElement>("[data-day]").forEach((b) =>
     renderAll();
   }),
 );
-document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((b) =>
-  b.addEventListener("click", () => {
-    ui.mode = b.dataset.mode === "urlaub" ? "urlaub" : "tag";
-    saveUi();
-    renderAll();
-  }),
-);
 
 // --- Alles neu zeichnen ----------------------------------------------------
 function renderAll() {
   document.querySelectorAll<HTMLButtonElement>("[data-day]").forEach((b) =>
     b.setAttribute("aria-pressed", String(Number(b.dataset.day) === ui.day)),
-  );
-  document.querySelectorAll<HTMLButtonElement>("[data-mode]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.mode === ui.mode)),
   );
   renderList();
   renderRanking();
@@ -790,10 +786,9 @@ function navLinksHtml(r: Resort): string {
   if (!IS_APPLE) links.reverse();
   const [main, alt] = links;
   return `<div class="nav-links">
-      <a class="btn nav-btn" href="${main.url}" target="_blank" rel="noopener">🧭 Navigation in ${main.name}</a>
+      <a class="btn nav-btn" href="${main.url}" target="_blank" rel="noopener">🧭 <span class="nav-long">Navigation in </span>${main.name}</a>
       <a class="small" href="${alt.url}" target="_blank" rel="noopener">oder ${alt.name}</a>
-    </div>
-    <div class="muted small">${IS_MOBILE ? "Startet am aktuellen Standort." : "Startet am gewählten Startort."}</div>`;
+    </div>`;
 }
 
 function renderRouteBox() {
@@ -810,8 +805,13 @@ function renderRouteBox() {
   box.innerHTML = `
     <div>${auto}</div>
     <div class="muted small">${luft}${e.resort.anfahrt ? ` · Ziel: ${esc(e.resort.anfahrt.name)}` : ""}</div>
-    ${navLinksHtml(e.resort)}
-    ${routeState.status === "ok" ? `<div class="muted small">Fahrzeit ohne Verkehr und Wetter, Route: OSRM / OpenStreetMap</div>` : ""}`;
+    ${navLinksHtml(e.resort)}`;
+  // Hinweise stehen unter der Ranking-Karte, damit beide im eingeklappten Handy-Fenster Platz haben
+  const notes = document.getElementById("route-notes");
+  if (notes)
+    notes.textContent =
+      (IS_MOBILE ? "Navigation startet am aktuellen Standort." : "Navigation startet am gewählten Startort.") +
+      (routeState.status === "ok" ? " Fahrzeit ohne Verkehr und Wetter, Route: OSRM / OpenStreetMap." : "");
 }
 
 function pistenplanText(url?: string): string {
@@ -859,6 +859,7 @@ function renderPanel(e: Entry) {
 
     <div id="rank-box"></div>
     <div class="peek-end" aria-hidden="true"></div>
+    <p id="route-notes" class="muted small route-notes"></p>
 
     <dl class="facts">
       <div><dt>Pisten</dt><dd><span class="swatch" style="background:${pTier.color}"></span>${fmtInt(r.pistenKm)} km</dd></div>
@@ -922,12 +923,11 @@ function renderPanelInfo() {
     return;
   }
   const s = all[k].s;
-  const MAX = MAXES[ui.mode];
   box.innerHTML = `
     <div class="rank-card">
       <span class="rank-card-no">${k + 1}.</span>
-      <span>Platz im Ranking ${ui.day === 0 ? "heute" : "morgen"} von ${all.length} <span class="muted small">(${ui.mode === "tag" ? "Tagesausflug" : "Urlaub"})</span><br>
-      <span class="muted small">${Math.round(s.total)} Punkte: Schnee ${Math.round(s.schnee)}/${MAX.schnee}, Anfahrt ${Math.round(s.erreichbarkeit)}/${MAX.erreichbarkeit}, Wetter ${Math.round(s.wetter)}/${MAX.wetter}</span></span>
+      <span>Platz im Ranking ${ui.day === 0 ? "heute" : "morgen"} von ${all.length}<br>
+      <span class="muted small">${Math.round(s.total)} Punkte: Schnee ${Math.round(s.schnee)}/${MAX.schnee}, Wetter ${Math.round(s.wetter)}/${MAX.wetter}</span></span>
     </div>`;
   sheet.refresh();
 }

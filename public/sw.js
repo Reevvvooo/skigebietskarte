@@ -1,7 +1,7 @@
 // Minimaler Service Worker: macht die Seite als App installierbar und hält die
 // Oberfläche bei schlechtem Netz verfügbar. Karten, Wetter, Routing und
 // Ortssuche (andere Server) werden nie abgefangen und bleiben immer live.
-const CACHE = "skikarte-v2";
+const CACHE = "skikarte-v3";
 
 self.addEventListener("install", () => self.skipWaiting());
 
@@ -42,6 +42,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Update-Prüfung: immer direkt fragen, nicht zwischenspeichern (jede Abfrage hat eine eigene URL)
+  if (url.pathname.endsWith("/version.json")) return;
   // Gebündelte Dateien haben einen Hash im Namen und ändern sich nie
   if (url.pathname.includes("/assets/")) event.respondWith(cacheFirst(req));
   else event.respondWith(networkFirst(req));

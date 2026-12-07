@@ -31,7 +31,7 @@ export function errorHtml(message: string): string {
   return `
     <div class="wx-error" role="alert">
       <strong>Schnee- und Wetterdaten sind gerade nicht verfügbar.</strong>
-      <p>${escapeHtml(message)}. Die übrigen Angaben zum Gebiet sind davon nicht betroffen.</p>
+      <p>${escapeHtml(message.replace(/[.\s]+$/, ""))}. Die übrigen Angaben zum Gebiet sind davon nicht betroffen.</p>
       <button class="btn btn-small" data-wx-retry>Erneut versuchen</button>
     </div>`;
 }
