@@ -42,7 +42,7 @@
         <path d="M0 160 L0 135 L90 85 L150 125 L230 60 L320 135 L400 100 L400 160 Z" fill="#fff" fill-opacity="0.09"/>
       </svg>
       <div class="boot-center">
-        <img class="boot-logo" src="/icons/icon-192.png" alt="" width="112" height="112" />
+        <img class="boot-logo" src="/icons/tile-192.png" alt="" width="112" height="112" />
         <div class="boot-title">Skigebietsanalyse</div>
         <div class="boot-sub">Schnee, Wetter und Anfahrt im Blick</div>
         <div class="boot-bar" aria-hidden="true"><span></span></div>
@@ -63,6 +63,12 @@
         <button id="help-btn" class="help-btn" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Hilfe: Kurzanleitung" title="Kurzanleitung">?<span id="help-badge" class="help-badge" aria-hidden="true" hidden>1</span></button>
       </div>
       <ul id="map-search-results" class="map-search-results" role="listbox" hidden></ul>
+    </div>
+
+    <div id="update-banner" class="update-banner" role="status" hidden>
+      <span>Neue Version verfügbar</span>
+      <button id="update-reload" class="btn btn-small update-go" type="button">Aktualisieren</button>
+      <button id="update-later" class="icon-btn" type="button" aria-label="Später" title="Später">✕</button>
     </div>
 
     <div id="help" class="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
@@ -213,6 +219,7 @@
           </p>
           <h2>App</h2>
           <p class="sources" id="app-version">%APP_VERSION%</p>
+          <p class="sources"><button id="update-check" class="linkish small" type="button">Nach Update suchen</button> <span id="update-msg" class="muted" aria-live="polite"></span></p>
         </details>
         <label class="toggle"><input id="labels-toggle" type="checkbox" checked /> Namen auf der Karte</label>
         <div class="row">

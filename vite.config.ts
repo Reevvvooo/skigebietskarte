@@ -21,11 +21,15 @@ const VERSION = ["Version " + pkg.version, datum, commit()].filter(Boolean).join
 export default defineConfig({
   base: "./",
   server: { port: 5173, strictPort: true },
+  define: { __APP_VERSION__: JSON.stringify(VERSION) },
   plugins: [
     {
-      // %APP_VERSION% in index.html durch die Versionsangabe ersetzen
+      // %APP_VERSION% in index.html ersetzen und version.json für die Update-Prüfung ausgeben
       name: "app-version",
       transformIndexHtml: (html) => html.replaceAll("%APP_VERSION%", VERSION),
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ version: VERSION }) });
+      },
     },
   ],
 });
