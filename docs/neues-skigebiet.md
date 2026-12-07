@@ -46,6 +46,7 @@ npm run pisten -- <id>
 
 - Lädt Pisten und Lifte im Umkreis `min(22, max(8, 5 + √pistenKm))` km über die Overpass API und schreibt `public/pisten/<id>.json`. Dabei wird vereinfacht: Douglas-Peucker mit 4 m Toleranz, 5 Nachkommastellen.
 - Overpass ist oft überlastet (502, 30–40 s pro Abfrage). Das Skript wiederholt Abfragen von selbst. Bei Fehlschlag später noch einmal laufen lassen.
+- Anderer Overpass-Server über die Umgebungsvariable `OVERPASS_URL`, z. B. `https://z.overpass-api.de/api/interpreter`, falls der Hauptserver nicht antwortet.
 - Das Skript schreibt auch `src/data/pisten-stand.json` (Datum im Ebenen-Menü). Das ist beim Import eines einzelnen Gebiets in Ordnung.
 - Danach die Datei kurz prüfen: Größe plausibel (kleine Gebiete einige 10 KB, sehr große bis ca. 1 MB), Pisten auf der Karte sichtbar (Ebene „Pisten & Lifte (gezeichnet)“, an das Gebiet heranzoomen).
 
@@ -57,6 +58,7 @@ npm run pisten -- <id>
      "<id>": { "gruen": 0, "blau": 47, "rot": 140, "schwarz": 47, "einheit": "km", "quelle": "https://…" }
      ```
    - `einheit`: `"km"` (bevorzugt), `"anzahl"` (Zahl der Pisten) oder `null`, wenn die Seite keine Einheit nennt. Eine Farbe, die im Schema nicht vorkommt, bekommt `0`.
+   - Deutsche Gebiete nennen meist Schwierigkeiten statt Farben: leicht = blau, mittel = rot, schwer = schwarz. Eine vollständige Pistenliste des Betreibers mit Schwierigkeit je Piste darf nach Anzahl gezählt werden (jede Pistennummer einmal, Rodelbahnen, Skiwege und Skirouten nicht).
    - **Nicht** eintragen, wenn Farben zusammengefasst sind (z. B. „45 % grün/blau“, „rot und schwarz zusammen“) oder die Zahlen für ein anderes Gebiet gelten (z. B. ganzer Verbund statt Ort). Dann greift die OSM-Schätzung.
    - Skirouten, „Varianten“ und gelbe Abfahrten zählen nicht mit.
 2. **OSM-Schätzung neu berechnen** (immer, auch mit offizieller Angabe, weil die Zuordnung der Pisten zum nächstgelegenen Gebiet sich mit jedem neuen Gebiet ändert):
@@ -64,6 +66,7 @@ npm run pisten -- <id>
    npm run pisten:anteile
    ```
    Das aktualisiert `src/data/pisten-anteile-osm.json`. In der Ausgabe prüfen, ob die geschätzten km grob zu `pistenKm` passen.
+   Gebiete ohne eigene Pistendatei bekommen keine Schätzung, ziehen aber ihre Pisten aus den Nachbardateien an sich, damit sie dort nicht mitgezählt werden.
 
 ## 5. Zählungen und Texte anpassen
 

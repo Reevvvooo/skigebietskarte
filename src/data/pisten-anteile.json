@@ -1,5 +1,5 @@
 {
- "_hinweis": "Offizielle Pistenaufteilung nach Farbe von den Gebietswebseiten (abgerufen 06.12.2026). einheit: km = Pistenkilometer, anzahl = Zahl der Pisten, null = Einheit auf der Seite nicht genannt. Gebiete ohne Eintrag nutzen die OSM-Schätzung aus pisten-anteile-osm.json.",
+ "_hinweis": "Offizielle Pistenaufteilung nach Farbe von den Gebietswebseiten (abgerufen 06.12.2026, deutsche Gebiete ergänzt 07.12.2026: leicht = blau, mittel = rot, schwer = schwarz; bei Pistenlisten der Betreiber nach Anzahl gezählt). einheit: km = Pistenkilometer, anzahl = Zahl der Pisten, null = Einheit auf der Seite nicht genannt. Gebiete ohne Eintrag nutzen die OSM-Schätzung aus pisten-anteile-osm.json.",
  "balderschwang": { "gruen": 0, "blau": 15.9, "rot": 14.3, "schwarz": 5.0, "einheit": "km", "quelle": "https://www.skigebiet-balderschwang.de/" },
  "berwang": { "gruen": 0, "blau": 17.2, "rot": 15.9, "schwarz": 1.4, "einheit": "km", "quelle": "https://www.berwang.tirol/pistenplan" },
  "fellhorn-kanzelwand": { "gruen": 0, "blau": 14, "rot": 20, "schwarz": 2, "einheit": "km", "quelle": "https://www.ok-bergbahnen.com/berge/fellhorn/skigebiet-fellhorn-kanzelwand/" },
@@ -16,5 +16,11 @@
  "serre-chevalier": { "gruen": 15, "blau": 26, "rot": 28, "schwarz": 13, "einheit": "anzahl", "quelle": "https://www.serre-chevalier.com/fr/domaine-skiable/domaine-skiable" },
  "les-arcs": { "gruen": 14, "blau": 49, "rot": 35, "schwarz": 17, "einheit": "anzahl", "quelle": "https://www.lesarcs.com/fr/guide-pratique-les-arcs/domaines-et-remontees-mecaniques" },
  "bormio": { "gruen": 0, "blau": 10, "rot": 13, "schwarz": 7, "einheit": "anzahl", "quelle": "https://www.bormioski.eu/info-impianti-e-piste/" },
- "livigno": { "gruen": 0, "blau": 29, "rot": 37, "schwarz": 12, "einheit": null, "quelle": "https://www.livigno.eu/piste" }
+ "livigno": { "gruen": 0, "blau": 29, "rot": 37, "schwarz": 12, "einheit": null, "quelle": "https://www.livigno.eu/piste" },
+ "sudelfeld": { "gruen": 0, "blau": 7.7, "rot": 18.6, "schwarz": 4.8, "einheit": "km", "quelle": "https://www.sudelfeld.de/skigebiet-sudelfeld/" },
+ "brauneck": { "gruen": 0, "blau": 3, "rot": 12, "schwarz": 3, "einheit": "anzahl", "quelle": "https://www.brauneck-bergbahn.de/de/pistenstatus.html" },
+ "fichtelberg": { "gruen": 0, "blau": 6.8, "rot": 6.1, "schwarz": 1.2, "einheit": "km", "quelle": "https://www.fichtelberg-ski.de/winter/skigebiet" },
+ "spitzingsee": { "gruen": 0, "blau": 3, "rot": 5, "schwarz": 2, "einheit": "anzahl", "quelle": "https://www.alpenbahnen-spitzingsee.de/de/pistenstatus.html" },
+ "kreuzberg-rhoen": { "gruen": 0, "blau": 7, "rot": 3, "schwarz": 0, "einheit": "anzahl", "quelle": "https://skilifte-kreuzberg.de/" },
+ "muenstertal-wieden": { "gruen": 0, "blau": 30, "rot": 50, "schwarz": 20, "einheit": null, "quelle": "https://www.skilifte-muenstertal-wieden.de/" }
 }

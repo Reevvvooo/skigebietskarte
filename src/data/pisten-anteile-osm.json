@@ -8,17 +8,17 @@
  },
  "ofterschwang": {
   "gruen": 0,
-  "blau": 34,
-  "rot": 49,
-  "schwarz": 17,
-  "km": 37
+  "blau": 24,
+  "rot": 56,
+  "schwarz": 20,
+  "km": 23
  },
  "balderschwang": {
   "gruen": 0,
-  "blau": 48,
-  "rot": 42,
+  "blau": 54,
+  "rot": 35,
   "schwarz": 11,
-  "km": 43
+  "km": 34
  },
  "ehrwalder-alm": {
   "gruen": 0,
@@ -29,10 +29,10 @@
  },
  "feldberg": {
   "gruen": 2,
-  "blau": 42,
-  "rot": 47,
-  "schwarz": 10,
-  "km": 79
+  "blau": 49,
+  "rot": 36,
+  "schwarz": 13,
+  "km": 50
  },
  "oberjoch": {
   "gruen": 0,
@@ -50,9 +50,9 @@
  },
  "soellereck": {
   "gruen": 3,
-  "blau": 61,
+  "blau": 62,
   "rot": 30,
-  "schwarz": 7,
+  "schwarz": 5,
   "km": 12
  },
  "laterns": {
@@ -557,7 +557,7 @@
   "blau": 53,
   "rot": 41,
   "schwarz": 7,
-  "km": 260
+  "km": 250
  },
  "saalbach": {
   "gruen": 1,
@@ -582,10 +582,10 @@
  },
  "garmisch-classic": {
   "gruen": 0,
-  "blau": 33,
-  "rot": 42,
+  "blau": 34,
+  "rot": 41,
   "schwarz": 25,
-  "km": 40
+  "km": 39
  },
  "glacier-3000": {
   "gruen": 1,
@@ -649,5 +649,12 @@
   "rot": 30,
   "schwarz": 8,
   "km": 166
+ },
+ "winterberg": {
+  "gruen": 1,
+  "blau": 51,
+  "rot": 40,
+  "schwarz": 8,
+  "km": 43
  }
 }

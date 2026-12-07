@@ -4,6 +4,7 @@
 //   node scripts/fetch-pisten.mjs            fehlende Gebiete laden
 //   node scripts/fetch-pisten.mjs --alle     alle neu laden
 //   node scripts/fetch-pisten.mjs zermatt    nur bestimmte Gebiete
+//   OVERPASS_URL=… node scripts/fetch-pisten.mjs   anderer Overpass-Server
 //
 // Daten © OpenStreetMap-Mitwirkende, ODbL. Abfragen laufen nacheinander mit
 // Pause, damit der öffentliche Server nicht belastet wird.
@@ -12,7 +13,9 @@ import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "public", "pisten");
-const ENDPOINT = "https://overpass-api.de/api/interpreter";
+// Anderer Overpass-Server per Umgebungsvariable, falls der Hauptserver nicht erreichbar ist,
+// z. B. OVERPASS_URL=https://overpass.kumi.systems/api/interpreter
+const ENDPOINT = process.env.OVERPASS_URL || "https://overpass-api.de/api/interpreter";
 const UA = "skigebietskarte-datenimport/1.0 (+https://github.com/Reevvvooo/skigebietskarte)";
 
 const { resorts } = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "resorts.json"), "utf8"));
