@@ -167,6 +167,8 @@ export interface MapView {
   setSnowOverlay(o: { canvas: HTMLCanvasElement; corners: [number, number][] } | null): void;
   /** Nach dem Neumalen des Schnee-Canvas aufrufen */
   refreshSnowOverlay(): void;
+  /** Handy: Kompass zum Einnorden (Desktop hat ihn in der Zoom-Leiste) */
+  addMobileCompass(): void;
   addControl(ctrl: maplibregl.IControl, pos?: "top-right" | "top-left" | "bottom-right" | "bottom-left"): void;
 }
 
@@ -859,6 +861,11 @@ export function createMap(
       // Textur einmal neu hochladen, danach nicht weiter jedes Bild kopieren
       s.play();
       map.once("render", () => s.pause());
+    },
+    addMobileCompass() {
+      if (!mobile) return;
+      // Antippen richtet die Karte nach Norden aus und stellt sie gerade
+      map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: true }), "top-right");
     },
     addControl(ctrl, pos = "top-right") {
       map.addControl(ctrl, pos);

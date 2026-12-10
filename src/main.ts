@@ -186,6 +186,7 @@ const snowMode = createSnowMode({
   },
 });
 map.addControl(snowMode.control, "top-right");
+map.addMobileCompass();
 
 // --- Gebiete anlegen -------------------------------------------------------
 const list = $("resort-list");

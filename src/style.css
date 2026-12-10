@@ -663,3 +663,8 @@ body.snow-on .maplibregl-ctrl-bottom-right { bottom: var(--snow-h, 0px); }
 }
 /* Update-Hinweis über der Schneeleiste */
 body.snow-on .update-banner { bottom: calc(var(--snow-h, 0px) + 12px); }
+/* Handy: Kompass unter dem Schneeprognose-Knopf, groß genug für den Finger */
+@media (max-width: 760px) {
+  .maplibregl-ctrl-top-right .maplibregl-ctrl-group { margin-right: 12px; border-radius: 50%; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); }
+  .maplibregl-ctrl-top-right .maplibregl-ctrl-group button.maplibregl-ctrl-compass { width: 40px; height: 40px; border-radius: 50%; }
+}
