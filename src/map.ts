@@ -864,8 +864,21 @@ export function createMap(
     },
     addMobileCompass() {
       if (!mobile) return;
-      // Antippen richtet die Karte nach Norden aus und stellt sie gerade
-      map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: true }), "top-right");
+      // Antippen richtet die Karte nach Norden aus und stellt sie gerade.
+      // Eigene Klasse, damit der runde Handy-Stil nur diesen Knopf trifft und nicht
+      // die Zoom-Leiste des Desktops, wenn ein breites Fenster schmal gezogen wird.
+      const nav = new maplibregl.NavigationControl({ showZoom: false, visualizePitch: true });
+      map.addControl(
+        {
+          onAdd: (m) => {
+            const el = nav.onAdd(m);
+            el.classList.add("mobile-compass");
+            return el;
+          },
+          onRemove: () => nav.onRemove(),
+        },
+        "top-right",
+      );
     },
     addControl(ctrl, pos = "top-right") {
       map.addControl(ctrl, pos);
