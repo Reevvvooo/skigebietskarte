@@ -3,3 +3,4 @@ dist
 .env
 .env.*
 .cache
+public/schnee/prognose.dat

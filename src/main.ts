@@ -15,6 +15,7 @@ import { esc } from "./util";
 import { anteileHtml } from "./pistenAnteile";
 import { favPlaces, favResorts, samePlace } from "./favorites";
 import { initUpdates } from "./update";
+import { createSnowMode } from "./snowMode";
 
 const data = rawData as unknown as ResortData;
 const DEFAULT_START: Place = { name: data.start.name, lat: data.start.lat, lon: data.start.lon };
@@ -164,6 +165,27 @@ const byId = (id: string) => entries.find((e) => e.resort.id === id);
 const routingPoint = (r: Resort) => r.anfahrt ?? { lat: r.lat, lon: r.lon };
 
 map.onResortClick((id) => select(id));
+
+// --- Schneeprognose-Modus ------------------------------------------------------
+/** Neuschnee am Berg je Gebiet, solange der Modus an ist */
+let snowBadges: Map<string, number> | null = null;
+/** Höhe der Schneeleiste unten (verdeckt Karte) */
+let snowBarH = 0;
+const snowMode = createSnowMode({
+  map,
+  resorts: data.resorts,
+  getStart: () => start,
+  onBadges: (cm) => {
+    snowBadges = cm;
+    renderMapData();
+  },
+  onHeight: (px) => {
+    snowBarH = px;
+    document.body.style.setProperty("--snow-h", `${px}px`);
+    if (!(isMobile() && !panel.hidden)) map.setInsets({ bottom: px }, true);
+  },
+});
+map.addControl(snowMode.control, "top-right");
 
 // --- Gebiete anlegen -------------------------------------------------------
 const list = $("resort-list");
@@ -438,10 +460,16 @@ function renderMapData() {
         top3: rank != null && rank <= 3,
         // Ausgewählt zuerst, dann nach Ranking bzw. Pistenlänge
         sortKey: sel ? -1 : rank ?? (fav ? 0 : 100 - Math.min(99, e.resort.pistenKm / 4)),
+        ...(snowBadges ? { badge: badgeText(snowBadges.get(e.resort.id) ?? 0) } : {}),
       };
     }),
   );
   map.setLabelsVisible(ui.labels);
+}
+
+/** Neuschnee als Zusatzzeile über dem Namen */
+function badgeText(cm: number) {
+  return cm < 0.5 ? "0 cm" : cm < 1 ? "<1 cm" : `${Math.round(cm)} cm`;
 }
 
 // --- Ranking ---------------------------------------------------------------
@@ -654,7 +682,7 @@ labelsToggle.addEventListener("change", () => {
 const panel = $("panel");
 const sheet = createSheet(panel, {
   isActive: isMobile,
-  onChange: (_state, visible) => map.setInsets({ bottom: visible }, true),
+  onChange: (_state, visible) => map.setInsets({ bottom: Math.max(visible, snowBarH) }, true),
   // Nach unten wegwischen klappt das Gebiet ein (Auswahl bleibt, Pille unten holt es zurück)
   onSwipeAway: () => setPanelCollapsed(true),
 });
@@ -662,8 +690,8 @@ const sheet = createSheet(panel, {
 /** Verdeckte Kartenbereiche je nach Layout */
 function setPanelInsets() {
   if (isMobile()) {
-    if (panel.hidden) map.setInsets({ bottom: 0, right: 0 });
-  } else map.setInsets({ right: panel.hidden || panelCollapsed ? 0 : 424, bottom: 0 });
+    if (panel.hidden) map.setInsets({ bottom: snowBarH, right: 0 });
+  } else map.setInsets({ right: panel.hidden || panelCollapsed ? 0 : 424, bottom: snowBarH });
 }
 
 // Desktop: Infofenster rechts einklappen, solange ein Gebiet gewählt ist.
@@ -1018,6 +1046,7 @@ function applyStart(p: Place, { fly = true } = {}) {
   }
   loadDrives();
   renderAll();
+  snowMode.refresh();
   if (selectedId) {
     renderPanel(byId(selectedId)!);
     loadRoute(byId(selectedId)!);

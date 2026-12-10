@@ -33,7 +33,7 @@
       @keyframes boot-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
       @media (prefers-reduced-motion: reduce) { .boot-logo, .boot-bar span { animation: none; } }
     </style>
-    <meta name="description" content="108 Skigebiete in Deutschland, Österreich, der Schweiz, Liechtenstein, Frankreich und Italien auf einer 3D-Karte mit Schnee, Wetter, Fahrzeit und Live-Ranking." />
+    <meta name="description" content="108 Skigebiete in Deutschland, Österreich, der Schweiz, Liechtenstein, Frankreich und Italien auf einer 3D-Karte mit Schnee, 16-Tage-Schneeprognose, Wetter, Fahrzeit und Live-Ranking." />
   </head>
   <body class="labels-on">
     <div id="boot" class="boot" role="status" aria-live="polite">
@@ -82,6 +82,7 @@
           <li><strong>Ranking:</strong> Der Tab sortiert nach Schnee und Wetter. Die Anfahrt steuerst du über die Filter Fahrzeit und Radius.</li>
           <li><strong>Infofenster:</strong> Am Handy nach unten wischen zum Einklappen, am PC mit ». Das ✕ hebt die Auswahl auf.</li>
           <li><strong>Pisten und Karte:</strong> Ebenen-Knopf oben rechts. Pisten erscheinen beim Heranzoomen.</li>
+          <li><strong>Schneeprognose:</strong> Knopf ❄ oben rechts. Tag antippen, mit + und − Tage addieren, mit dem Regler durch die Zeit fahren oder abspielen.</li>
         </ul>
         <button id="help-ok" class="btn" type="button">Verstanden</button>
       </div>
@@ -207,6 +208,7 @@
           <p class="sources">
             Satellitenbild: Sentinel-2 cloudless (EOX, CC BY-NC-SA 4.0) · Karte: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles · Topo: <a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> (CC-BY-SA), SRTM · Höhendaten: Mapzen Terrain Tiles (AWS) ·
             Wetter und Schnee: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0, Modellwerte) ·
+            Schneeprognose: Niederschlag und Schneefallgrenze von <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), Raster etwa 27 km, mehrmals täglich abgerufen; Neuschnee daraus je Höhe berechnet (1 mm = 0,7 cm), Höhen aus Mapzen Terrain Tiles (AWS), Zoom 7 ·
             Routing: OSRM, Ortssuche: Nominatim, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> ·
             Pistenkarte: <a href="https://www.opensnowmap.org" target="_blank" rel="noopener">OpenSnowMap.org</a> ·
             Gezeichnete Pisten und Lifte: © OpenStreetMap-Mitwirkende (ODbL), importiert über den Pisten-Auszug von OpenSnowMap.org bzw. die Overpass API ·
@@ -223,6 +225,8 @@
         </div>
       </footer>
     </aside>
+
+    <section id="snow-bar" class="snow-bar" hidden aria-label="Schneeprognose"></section>
 
     <article id="panel" class="panel" hidden aria-live="polite"></article>
     <div id="panel-reopen" class="panel-reopen" hidden>

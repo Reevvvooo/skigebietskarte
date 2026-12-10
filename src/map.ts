@@ -128,6 +128,8 @@ export interface ResortFeature {
   top3: boolean;
   /** kleiner = wichtiger (bekommt bei Platzmangel zuerst einen Namen) */
   sortKey: number;
+  /** Zusatzzeile über dem Namen, z. B. Neuschnee im Schneeprognose-Modus */
+  badge?: string;
 }
 
 export interface Insets {
@@ -161,6 +163,10 @@ export interface MapView {
   onPisteStatus(cb: (s: PisteStatus) => void): void;
   setView3d(v: boolean): void;
   setBase(b: BaseMode): void;
+  /** Schneeprognose als Bild über das Gelände legen (null entfernt sie) */
+  setSnowOverlay(o: { canvas: HTMLCanvasElement; corners: [number, number][] } | null): void;
+  /** Nach dem Neumalen des Schnee-Canvas aufrufen */
+  refreshSnowOverlay(): void;
   addControl(ctrl: maplibregl.IControl, pos?: "top-right" | "top-left" | "bottom-right" | "bottom-left"): void;
 }
 
@@ -294,7 +300,12 @@ export function createMap(
       source: "resorts",
       layout: {
         visibility: labelsVisible ? "visible" : "none",
-        "text-field": ["get", "label"],
+        "text-field": [
+          "case",
+          ["has", "badge"],
+          ["format", ["get", "badge"], { "font-scale": 1.15, "text-font": ["literal", ["Noto Sans Bold"]] }, "\n", {}, ["get", "label"], {}],
+          ["get", "label"],
+        ],
         "text-font": ["case", ["get", "selected"], ["literal", ["Noto Sans Bold"]], ["literal", ["Noto Sans Regular"]]],
         "text-size": ["case", ["get", "selected"], mobile ? 13 : 14, mobile ? 11 : 12],
         "text-variable-anchor": ["top", "bottom", "left", "right", "top-left", "top-right"],
@@ -571,7 +582,7 @@ export function createMap(
         map.addSource("openmaptiles", { ...omt, attribution: ATTR_KARTE } as maplibregl.SourceSpecification);
       if (typeof style.sprite === "string") map.setSprite(style.sprite);
       // Flächen/Linien unter die Schattierung, Beschriftungen darüber
-      const below = map.getLayer("hillshade") ? "hillshade" : "opensnowmap";
+      const below = map.getLayer("schnee") ? "schnee" : map.getLayer("hillshade") ? "hillshade" : "opensnowmap";
       for (const l of style.layers) {
         if (!("source" in l) || l.source !== "openmaptiles" || l.type === "fill-extrusion") continue;
         const id = `karte-${l.id}`;
@@ -596,6 +607,35 @@ export function createMap(
     for (const id of karteLayers) map.setLayoutProperty(id, "visibility", vis(base === "karte"));
     if (base === "karte") loadKarte();
   }
+
+  // --- Schneeprognose: Canvas-Bild über dem Hintergrund, unter Namen und Pins ---
+  let snowOverlay: { canvas: HTMLCanvasElement; corners: [number, number][] } | null = null;
+  function applySnowOverlay() {
+    if (!loaded) return;
+    if (map.getLayer("schnee")) map.removeLayer("schnee");
+    if (map.getSource("schnee")) map.removeSource("schnee");
+    if (!snowOverlay) return;
+    map.addSource("schnee", {
+      type: "canvas",
+      canvas: snowOverlay.canvas,
+      coordinates: snowOverlay.corners as [[number, number], [number, number], [number, number], [number, number]],
+      animate: false,
+    });
+    // unter die Geländeschattierung (Relief bleibt sichtbar) und die Beschriftungen der Straßenkarte
+    const firstLabel = map.getLayer("hillshade")
+      ? "hillshade"
+      : map.getStyle().layers.find((l) => l.type === "symbol" && l.id.startsWith("karte-"))?.id;
+    map.addLayer(
+      {
+        id: "schnee",
+        type: "raster",
+        source: "schnee",
+        paint: { "raster-fade-duration": 0, "raster-resampling": "linear" },
+      },
+      firstLabel ?? "opensnowmap",
+    );
+  }
+  map.on("load", applySnowOverlay);
 
   /** Drehen und Kippen erlauben (3D) oder sperren (2D) */
   function setRotation(on: boolean) {
@@ -666,7 +706,15 @@ export function createMap(
         list.map((r) => ({
           type: "Feature",
           geometry: { type: "Point", coordinates: [r.lon, r.lat] },
-          properties: { id: r.id, label: r.label, color: r.color, selected: r.selected, top3: r.top3, sortKey: r.sortKey },
+          properties: {
+            id: r.id,
+            label: r.label,
+            color: r.color,
+            selected: r.selected,
+            top3: r.top3,
+            sortKey: r.sortKey,
+            ...(r.badge ? { badge: r.badge } : {}),
+          },
         })),
       );
       src("resorts")?.setData(resortData);
@@ -799,6 +847,18 @@ export function createMap(
     setBase(b) {
       base = b;
       applyBase();
+    },
+    setSnowOverlay(o) {
+      snowOverlay = o;
+      applySnowOverlay();
+    },
+    refreshSnowOverlay() {
+      if (!loaded) return;
+      const s = map.getSource("schnee") as maplibregl.CanvasSource | undefined;
+      if (!s) return;
+      // Textur einmal neu hochladen, danach nicht weiter jedes Bild kopieren
+      s.play();
+      map.once("render", () => s.pause());
     },
     addControl(ctrl, pos = "top-right") {
       map.addControl(ctrl, pos);

@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Schneeprognose alle 6 Stunden neu von Open-Meteo holen und die Seite neu veröffentlichen
+  schedule:
+    - cron: "20 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +27,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Bei Fehlern wird die zuletzt veröffentlichte Prognose übernommen
+      - run: npm run schnee -- --fallback
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

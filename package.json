@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "pisten": "node scripts/fetch-pisten.mjs",
-    "pisten:anteile": "node scripts/pisten-anteile.mjs"
+    "pisten:anteile": "node scripts/pisten-anteile.mjs",
+    "schnee": "node scripts/schnee-prognose.mjs",
+    "schnee:hoehen": "node scripts/schnee-hoehen.mjs"
   },
   "dependencies": {
     "maplibre-gl": "^5.24.1"
