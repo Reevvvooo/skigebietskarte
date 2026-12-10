@@ -185,9 +185,9 @@ export class ViewControls implements IControl {
   private renderHint() {
     const h = this.el.querySelector<HTMLElement>(".piste-hint")!;
     let text = "";
-    if (this.pisten !== "aus") {
-      if (this.status === "zoom") text = "Für Pisten näher an ein Skigebiet heranzoomen";
-      else if (this.status === "loading") text = "Pisten werden geladen …";
+    // Weit herausgezoomt ("zoom") bleibt der Hinweis bewusst leer
+    if (this.pisten !== "aus" && this.status !== "zoom") {
+      if (this.status === "loading") text = "Pisten werden geladen …";
       else if (this.status === "error") text = "Pisten konnten nicht geladen werden, später erneut versuchen";
       else if (this.status === "none") text = "Hier sind keine gezeichneten Pisten hinterlegt";
       else if (this.pisten === "opensnowmap" && this.view3d) text = "Tipp: In 2D ist die Pistenkarte besser lesbar";
