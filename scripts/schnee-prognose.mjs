@@ -49,7 +49,19 @@ async function fetchBatch(pts) {
     timezone: "GMT",
   });
   for (let versuch = 1; ; versuch++) {
-    const res = await fetch(`${API}?${p}`, { headers: { "User-Agent": UA } });
+    let res;
+    try {
+      res = await fetch(`${API}?${p}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(120000) });
+    } catch (e) {
+      // Netzwerkfehler (Verbindung abgebrochen, Zeitüberschreitung): genaue Ursache zeigen und erneut versuchen
+      const grund = e.cause ? `${e.message} (${e.cause.code ?? e.cause.name ?? ""} ${e.cause.message ?? ""})` : e.message;
+      if (versuch < 4) {
+        console.warn(`  ${grund}, neuer Versuch in ${30 * versuch} s …`);
+        await sleep(30000 * versuch);
+        continue;
+      }
+      throw new Error(grund);
+    }
     if (res.ok) {
       const j = await res.json();
       const arr = Array.isArray(j) ? j : [j];
