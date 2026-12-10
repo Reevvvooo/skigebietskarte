@@ -29,12 +29,13 @@ Gebietsdaten stehen in `src/data/resorts.json`.
 
 Die Karte liest zwei Dateien aus `public/schnee/`:
 
-- `prognose.dat`: Niederschlag und Schneefallgrenze für 16 Tage, stündlich, auf einem Raster von etwa 27 km (34 × 35 Punkte von 5,0° bis 16,55° Ost und 43,5° bis 52,0° Nord). Wird nicht eingecheckt, sondern beim Veröffentlichen von GitHub Actions alle 6 Stunden neu geholt. Klappt der Abruf nicht, wird die zuletzt veröffentlichte Datei übernommen.
+- `prognose.dat`: Niederschlag und Schneefallgrenze für 16 Tage, stündlich, auf einem Raster von etwa 27 km (34 × 35 Punkte von 5,0° bis 16,55° Ost und 43,5° bis 52,0° Nord). Wird nicht eingecheckt. Der geplante GitHub-Actions-Lauf alle 6 Stunden (oder ein Start von Hand im Reiter „Actions“) holt sie neu von Open-Meteo, das dauert mehrere Minuten. Ein Push auf `main` übernimmt dagegen nur die veröffentlichte Datei und ist damit schnell; neu abgerufen wird dabei nur, wenn sie fehlt oder älter als 12 Stunden ist. Klappt ein Abruf nicht, wird die zuletzt veröffentlichte Datei übernommen.
 - `hoehen.dat`: Höhenbild für dasselbe Gebiet aus den Mapzen Terrain Tiles (Zoom 7, etwa 830 m pro Pixel). Eingecheckt, ändert sich nicht.
 
 ```bash
-npm run schnee          # Prognose lokal holen (dauert gut 3 Minuten, mit Pausen)
-npm run schnee:hoehen   # Höhenbild neu erzeugen (nur bei geändertem Gebiet nötig)
+npm run schnee                 # Prognose lokal holen (dauert gut 3 Minuten, mit Pausen)
+npm run schnee -- --kopieren   # stattdessen die veröffentlichte Prognose übernehmen (Sekunden)
+npm run schnee:hoehen          # Höhenbild neu erzeugen (nur bei geändertem Gebiet nötig)
 ```
 
 Rechenweg im Browser (`src/snowForecast.ts`): Niederschlag oberhalb der Schneefallgrenze fällt als Schnee, darunter als Regen, mit 200 m weichem Übergang. 1 mm Niederschlag ergibt 0,7 cm Schnee (wie bei Open-Meteo: 7 cm Schnee = 10 mm Wasser). Die Schneefallgrenze kommt von Open-Meteo, solange das Modell sie liefert (derzeit etwa 5,5 Tage). Danach gilt die Nullgradgrenze abzüglich des Abstands, der sich aus den ersten Tagen ergibt (Median, wird bei jedem Abruf neu bestimmt). Das Höhenbild bestimmt, welche Höhe an einem Ort gilt. Alles sind Modellwerte, keine Messungen.

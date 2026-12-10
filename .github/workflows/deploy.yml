@@ -27,8 +27,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Bei Fehlern wird die zuletzt veröffentlichte Prognose übernommen
-      - run: npm run schnee -- --fallback
+      # Schneeprognose: Der geplante Lauf (und ein Start von Hand) holt neue Daten
+      # von Open-Meteo, das dauert mehrere Minuten. Ein Push übernimmt nur die
+      # veröffentlichte Datei und ruft bloß ab, wenn sie fehlt oder älter als 12 h ist.
+      # Bei Fehlern wird jeweils die zuletzt veröffentlichte Prognose übernommen.
+      - run: npm run schnee -- --fallback ${{ github.event_name == 'push' && '--kopieren' || '' }}
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

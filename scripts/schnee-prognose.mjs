@@ -7,6 +7,8 @@
 //
 //   npm run schnee                 # neu abrufen
 //   npm run schnee -- --fallback   # bei Fehlern die zuletzt veröffentlichte Datei übernehmen
+//   npm run schnee -- --kopieren   # veröffentlichte Datei übernehmen, nur abrufen, wenn
+//                                  # es keine gibt oder sie älter als 12 Stunden ist
 //
 // Dateiformat (gzip): uint32 LE Länge des Kopfs, Kopf als JSON, danach
 // Niederschlag [Stunde][Punkt] in 0,1 mm (uint8) und
@@ -30,6 +32,9 @@ const OFFSET_ERSATZ_M = 250;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fallback = process.argv.includes("--fallback");
+const kopieren = process.argv.includes("--kopieren");
+/** Ab diesem Alter wird mit --kopieren doch neu abgerufen */
+const MAX_ALTER_H = 12;
 
 function gridPoints() {
   const pts = [];
@@ -150,17 +155,45 @@ async function abrufen() {
   );
 }
 
+/** Zuletzt veröffentlichte Prognose von der Seite holen und prüfen; liefert ihr Alter in Stunden */
+async function holeVeroeffentlichte() {
+  const res = await fetch(LIVE_URL, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const gz = Buffer.from(await res.arrayBuffer());
+  const roh = zlib.gunzipSync(gz);
+  const kopf = JSON.parse(roh.subarray(4, 4 + roh.readUInt32LE(0)).toString());
+  if (!kopf.abgerufen || !kopf.hours) throw new Error("Datei ohne gültigen Kopf");
+  return { gz, alterH: (Date.now() / 1000 - kopf.abgerufen) / 3600 };
+}
+
+function speichere(gz) {
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  fs.writeFileSync(OUT, gz);
+}
+
+if (kopieren) {
+  try {
+    const { gz, alterH } = await holeVeroeffentlichte();
+    if (alterH <= MAX_ALTER_H) {
+      speichere(gz);
+      console.log(`Veröffentlichte Prognose übernommen (${alterH.toFixed(1)} h alt), kein neuer Abruf.`);
+      process.exit(0);
+    }
+    console.log(`Veröffentlichte Prognose ist ${alterH.toFixed(1)} h alt, rufe neu ab.`);
+  } catch (e) {
+    console.log(`Keine veröffentlichte Prognose verfügbar (${e.message}), rufe neu ab.`);
+  }
+}
+
 try {
   await abrufen();
 } catch (e) {
   console.error(`Abruf fehlgeschlagen: ${e.message}`);
   if (!fallback) process.exit(1);
   try {
-    const res = await fetch(LIVE_URL, { headers: { "User-Agent": UA } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    fs.mkdirSync(path.dirname(OUT), { recursive: true });
-    fs.writeFileSync(OUT, Buffer.from(await res.arrayBuffer()));
-    console.warn("Zuletzt veröffentlichte Prognose übernommen.");
+    const { gz, alterH } = await holeVeroeffentlichte();
+    speichere(gz);
+    console.warn(`Zuletzt veröffentlichte Prognose übernommen (${alterH.toFixed(1)} h alt).`);
   } catch (e2) {
     // Seite trotzdem bauen: die Karte meldet dann, dass keine Prognose vorliegt
     console.warn(`Auch keine veröffentlichte Prognose verfügbar (${e2.message}).`);
