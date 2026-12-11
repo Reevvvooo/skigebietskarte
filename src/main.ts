@@ -1,4 +1,5 @@
 import "./style.css";
+import "./design.css";
 import rawData from "./data/resorts.json";
 import type { Resort, ResortData } from "./types";
 import { createMap, IS_MOBILE, type BaseMode, type PisteMode } from "./map";
@@ -22,6 +23,7 @@ const DEFAULT_START: Place = { name: data.start.name, lat: data.start.lat, lon: 
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const isMobile = () => window.matchMedia("(max-width: 760px)").matches;
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 // --- Einstellungen (bleiben im Browser gespeichert) -----------------------
@@ -556,6 +558,7 @@ function setTab(tab: Ui["tab"]) {
   $("tab-btn-ranking").setAttribute("aria-selected", String(tab === "ranking"));
   $("tab-list").hidden = tab !== "list";
   $("tab-ranking").hidden = tab !== "ranking";
+  document.body.dataset.tab = tab;
   renderMapData();
 }
 $("tab-btn-list").addEventListener("click", () => setTab("list"));
@@ -737,6 +740,8 @@ let routeState: { status: "idle" | "loading" | "ok" | "error"; text?: string; co
 function select(id: string) {
   const e = byId(id);
   if (!e) return;
+  clearTimeout(leaveTimer); // Schließen abbrechen, wenn gleich ein anderes Gebiet gewählt wird
+  panel.classList.remove("leaving");
   selectedId = id;
   for (const x of entries) x.listEl.classList.toggle("selected", x.resort.id === id);
   renderPanel(e);
@@ -747,16 +752,26 @@ function select(id: string) {
   loadRoute(e);
 }
 
+/** PC: Infofenster blendet beim Schließen kurz aus, statt sofort zu verschwinden */
+let leaveTimer = 0;
 function closePanel() {
   if (sheet.active && sheet.state !== "closed") {
     sheet.close();
     setTimeout(() => sheet.state === "closed" && finishClose(), 260); // erst nach dem Wegfahren aufräumen
     return;
   }
+  if (!sheet.active && !panel.hidden && !panelCollapsed && !REDUCED_MOTION.matches) {
+    panel.classList.add("leaving");
+    clearTimeout(leaveTimer);
+    leaveTimer = window.setTimeout(finishClose, 180);
+    return;
+  }
   finishClose();
 }
 
 function finishClose() {
+  clearTimeout(leaveTimer);
+  panel.classList.remove("leaving");
   panel.hidden = true;
   selectedId = null;
   routeToken++;
@@ -1203,6 +1218,35 @@ sidebar.querySelectorAll("details").forEach((d) =>
     if (d.open) requestAnimationFrame(() => d.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   }),
 );
+
+// --- Hauptnavigation unten (Handy): Karte, Gebiete, Ranking, Schneeprognose ---
+const navBtns = document.querySelectorAll<HTMLButtonElement>("[data-nav]");
+function syncNav() {
+  const snow = document.body.classList.contains("snow-on");
+  const listOpen = isMobile() && sidebar.classList.contains("open");
+  const cur = listOpen ? ui.tab : snow ? "snow" : "map";
+  navBtns.forEach((b) => b.setAttribute("aria-current", String(b.dataset.nav === cur)));
+  document.body.dataset.tab = ui.tab;
+}
+navBtns.forEach((b) =>
+  b.addEventListener("click", () => {
+    const nav = b.dataset.nav;
+    const snowOn = document.body.classList.contains("snow-on");
+    if (nav === "list" || nav === "ranking") {
+      setTab(nav);
+      setSidebar(true, false);
+    } else {
+      setSidebar(false, false);
+      if ((nav === "snow") !== snowOn && (nav === "snow" || snowOn))
+        document.querySelector<HTMLButtonElement>(".snow-toggle")?.click();
+    }
+    syncNav();
+  }),
+);
+// PC: Kopfleiste oben verdeckt einen Streifen der Karte
+if (!isMobile()) map.setInsets({ top: 64 });
+new MutationObserver(syncNav).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+new MutationObserver(syncNav).observe(sidebar, { attributes: true, attributeFilter: ["class"] });
 
 function closeSidebarOnMobile() {
   if (isMobile()) setSidebar(false, false);
