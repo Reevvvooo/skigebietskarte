@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Skigebietsanalyse – 3D-Karte der Alpen</title>
     <meta name="theme-color" content="#0c3a7d" />
+    <!-- Designvariante B: App-Navigation -->
     <link rel="icon" type="image/svg+xml" href="/icons/logo.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -51,19 +52,25 @@
     </div>
     <div id="map" aria-label="3D-Karte"></div>
 
-    <button id="menu-toggle" class="menu-toggle" aria-controls="sidebar" aria-expanded="true" hidden>☰ Gebiete & Ranking</button>
+    <button id="menu-toggle" class="menu-toggle" aria-controls="sidebar" aria-expanded="true" hidden>☰ Liste &amp; Ranking</button>
 
     <div id="pick-hint" class="pick-hint" hidden>
       <span id="pick-verb">Klicke</span> auf die Karte, um den Startort zu setzen. <button id="pick-cancel" class="linkish">Abbrechen</button>
     </div>
 
-    <div id="map-search" class="map-search" role="search">
-      <div class="map-search-row">
-        <input id="map-search-input" type="search" placeholder="Skigebiet suchen …" autocomplete="off" enterkeyhint="search" aria-label="Skigebiet suchen" aria-controls="map-search-results" aria-expanded="false" />
-        <button id="help-btn" class="help-btn" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Hilfe: Kurzanleitung" title="Kurzanleitung">?<span id="help-badge" class="help-badge" aria-hidden="true" hidden>1</span></button>
+    <header id="appbar" class="appbar">
+      <div class="appbar-brand">
+        <img src="/icons/logo.svg" alt="" width="32" height="32" />
+        <span><strong>Skigebietsanalyse</strong><span class="appbar-sub">Schnee, Wetter und Anfahrt</span></span>
       </div>
-      <ul id="map-search-results" class="map-search-results" role="listbox" hidden></ul>
-    </div>
+      <div id="map-search" class="map-search" role="search">
+        <div class="map-search-row">
+          <input id="map-search-input" type="search" placeholder="Skigebiet suchen …" autocomplete="off" enterkeyhint="search" aria-label="Skigebiet suchen" aria-controls="map-search-results" aria-expanded="false" />
+          <button id="help-btn" class="help-btn" type="button" aria-haspopup="dialog" aria-controls="help" aria-label="Hilfe: Kurzanleitung" title="Kurzanleitung">?<span id="help-badge" class="help-badge" aria-hidden="true" hidden>1</span></button>
+        </div>
+        <ul id="map-search-results" class="map-search-results" role="listbox" hidden></ul>
+      </div>
+    </header>
 
     <div id="update-banner" class="update-banner" role="status" hidden>
       <span>Neue Version verfügbar</span>
@@ -77,12 +84,13 @@
         <h2 id="help-title">Kurzanleitung</h2>
         <ul>
           <li><strong>Gebiet finden:</strong> Suchfeld oben nutzen oder einen Punkt auf der Karte antippen.</li>
-          <li><strong>Startort:</strong> Roten Punkt oder „Start“ in der Leiste antippen. Fahrzeit und Entfernung gelten ab dort.</li>
-          <li><strong>Filter:</strong> In der Leiste nach Höhe, Land, Pistenlänge, Fahrzeit und Radius.</li>
-          <li><strong>Ranking:</strong> Der Tab sortiert nach Schnee und Wetter. Die Anfahrt steuerst du über die Filter Fahrzeit und Radius.</li>
+          <li><strong>Startort:</strong> Roten Punkt oder „Start“ in der Gebietsliste antippen (am Handy unten „Gebiete“). Fahrzeit und Entfernung gelten ab dort.</li>
+          <li><strong>Filter:</strong> In der Gebietsliste nach Höhe, Land, Pistenlänge, Fahrzeit und Radius.</li>
+          <li><strong>Ranking:</strong> Am Handy unten, am PC als Tab in der Liste. Sortiert nach Schnee und Wetter. Die Anfahrt steuerst du über die Filter Fahrzeit und Radius.</li>
           <li><strong>Infofenster:</strong> Am Handy nach unten wischen zum Einklappen, am PC mit ». Das ✕ hebt die Auswahl auf.</li>
           <li><strong>Pisten und Karte:</strong> Ebenen-Knopf oben rechts. Pisten erscheinen beim Heranzoomen.</li>
-          <li><strong>Schneeprognose:</strong> Knopf ❄ oben rechts. Tag antippen, mit + und − Tage addieren, mit dem Regler durch die Zeit fahren oder abspielen.</li>
+          <li><strong>3D und 2D:</strong> Knopf oben rechts. 3D zeigt das Gelände geneigt, 2D die flache Karte von oben.</li>
+          <li><strong>Schneeprognose:</strong> Am Handy unten, am PC der Knopf ❄ oben rechts. Tag antippen, mit + und − Tage addieren, mit dem Regler durch die Zeit fahren oder abspielen.</li>
         </ul>
         <button id="help-ok" class="btn" type="button">Verstanden</button>
       </div>
@@ -91,7 +99,7 @@
     <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
     <aside id="sidebar" class="sidebar open" aria-label="Startort, Gebietsliste und Ranking">
       <header class="sidebar-head">
-        <h1>Skigebietsanalyse</h1>
+        <h1><span class="sb-title-list">Gebiete</span><span class="sb-title-rank">Ranking</span></h1>
         <button id="sidebar-close" class="icon-btn" aria-label="Seitenleiste einklappen" title="Einklappen">«</button>
       </header>
 
@@ -225,6 +233,26 @@
         </div>
       </footer>
     </aside>
+
+
+    <nav id="tabbar" class="tabbar" aria-label="Hauptnavigation">
+      <button type="button" data-nav="map" aria-current="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Zm0 0v13.5m6-11v13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span>Karte</span>
+      </button>
+      <button type="button" data-nav="list" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor"/></svg>
+        <span>Gebiete</span>
+      </button>
+      <button type="button" data-nav="ranking" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v2a3 3 0 0 0 3 3m10-5h3v2a3 3 0 0 1-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <span>Ranking</span>
+      </button>
+      <button type="button" data-nav="snow" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10.3l3-.3-1.3-2.8M20 13.7l-3 .3 1.3 2.8M4 13.7l3 .3-1.3 2.8M20 10.3l-3-.3 1.3-2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Schnee&shy;prognose</span>
+      </button>
+    </nav>
 
     <section id="snow-bar" class="snow-bar" hidden aria-label="Schneeprognose"></section>
 

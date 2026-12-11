@@ -1,0 +1,232 @@
+/* Designvariante B „App-Navigation“: PC mit Kopfleiste und Suche in der Mitte,
+   Handy mit fester Navigationsleiste unten und Liste als Blatt von unten. */
+:root {
+  --bg: #fff;
+  --fg: #162033;
+  --muted: #5d6879;
+  --line: #e4e8ef;
+  --accent: #2f55d4;
+  --accent-soft: #ebf0ff;
+  --surface: #f4f6fa;
+  --radius: 18px;
+  --shadow: 0 10px 30px rgba(22, 32, 51, 0.16), 0 1px 3px rgba(22, 32, 51, 0.08);
+  --appbar-h: 60px;
+  --tabbar-h: 64px;
+}
+.btn { border-radius: 12px; font-weight: 600; }
+.icon-btn { min-width: 36px; min-height: 36px; border-radius: 10px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sidebar, .panel { backdrop-filter: none; }
+
+/* ---------- Kopfleiste ---------- */
+.appbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--appbar-h); z-index: 12;
+  display: flex; align-items: center; gap: 16px; padding: 0 16px;
+  background: #fff; box-shadow: 0 1px 0 var(--line), 0 4px 16px rgba(22, 32, 51, 0.06);
+}
+.appbar-brand { display: flex; align-items: center; gap: 10px; width: 318px; flex: none; }
+.appbar-brand img { border-radius: 8px; display: block; }
+.appbar-brand > span { display: flex; flex-direction: column; line-height: 1.2; }
+.appbar-brand strong { font-size: 1rem; }
+.appbar-sub { font-size: 0.74rem; color: var(--muted); }
+.appbar .map-search { position: relative; top: auto; left: auto; width: min(520px, 100%); flex: 0 1 520px; z-index: auto; }
+body.sidebar-closed .appbar .map-search { left: auto; }
+.map-search input {
+  height: 42px; padding-left: 40px; border-radius: 12px; box-shadow: none; background: var(--surface);
+  border: 1px solid var(--line);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5' fill='none' stroke='%235d6879' stroke-width='2'/%3E%3Cpath d='M13 13l4 4' stroke='%235d6879' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 13px center; background-size: 17px;
+}
+.map-search input:focus { background-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+.map-search-results { position: absolute; left: 0; right: 0; }
+.help-btn { width: 42px; height: 42px; box-shadow: none; border: 1px solid var(--line); background: #fff; }
+
+/* ---------- PC: Leiste, Infofenster und Knöpfe unter der Kopfleiste ---------- */
+@media (min-width: 761px) {
+  .sidebar { top: calc(var(--appbar-h) + 12px); }
+  .menu-toggle { top: calc(var(--appbar-h) + 12px); }
+  #map .maplibregl-ctrl-top-right { top: var(--appbar-h); }
+  .panel { top: calc(var(--appbar-h) + 60px); max-height: calc(100% - var(--appbar-h) - 60px - 56px); }
+  .panel-reopen { top: calc(var(--appbar-h) + 60px); }
+  body.snow-on .panel { max-height: calc(100% - var(--appbar-h) - 84px - var(--snow-h, 0px)); }
+  .pick-hint { top: calc(var(--appbar-h) + 12px); }
+  .sidebar-head h1 { display: none; }
+  .sidebar-head { justify-content: flex-end; margin: -4px -6px -6px 0; }
+  .sidebar-head { position: absolute; top: 12px; right: 12px; z-index: 2; }
+  .start-box { margin-right: 40px; }
+}
+@media (min-width: 761px) and (max-width: 1105px) {
+  body.resort-open:not(.panel-collapsed):not(.sidebar-closed) .panel {
+    max-height: calc(100% - var(--appbar-h) - 60px - max(56px, var(--ctrl-unten, 0px) + 8px));
+  }
+}
+
+/* ---------- Leiste (PC) bzw. Blatt (Handy) ---------- */
+.sidebar { box-shadow: var(--shadow); padding: 14px; }
+.start-box { background: var(--surface); border: none; border-radius: 14px; }
+.tabs { border: none; gap: 6px; }
+.tabs button {
+  border: none; margin: 0; border-radius: 999px; padding: 8px 10px; background: var(--surface); color: var(--muted);
+}
+.tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.filter-box { border-radius: 14px; padding: 4px 12px 10px; }
+.filter-box.active { background: var(--accent-soft); }
+input[type="search"], select { border-radius: 10px; min-height: 38px; }
+.resort-list, .rank-list { border-top: none; }
+.resort-row { border-bottom: 1px solid var(--line); }
+.resort-item, .rank-item { padding: 10px 6px; min-height: 52px; }
+.resort-item:hover, .resort-list li.selected .resort-item, .rank-item:hover, .rank-item.selected { background: var(--accent-soft); }
+.ri-name { font-weight: 600; }
+.sidebar-foot .btn { background: var(--surface); border-color: transparent; }
+
+/* ---------- Infofenster ---------- */
+.panel-head h2 { font-size: 1.3rem; line-height: 1.2; }
+.route { background: var(--accent-soft); border-radius: 14px; padding: 12px; margin-top: 12px; }
+.route h3 { margin: 0 0 4px; }
+.rank-card { border: 1px solid var(--line); background: #fff; border-radius: 14px; }
+.facts > div { border-left: 3px solid var(--line); padding-left: 10px; }
+.note { border-radius: 12px; }
+
+/* ---------- Navigationsleiste unten (nur Handy) ---------- */
+.tabbar { display: none; }
+@media (max-width: 760px) { .tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; display: grid; grid-template-columns: repeat(4, 1fr);
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  background: #fff; box-shadow: 0 -1px 0 var(--line), 0 -6px 20px rgba(22, 32, 51, 0.08);
+} }
+.tabbar button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: none; background: none; font: inherit; font-size: 0.72rem; font-weight: 600; color: var(--muted); cursor: pointer;
+  padding: 6px 2px; min-width: 0; line-height: 1.1; text-align: center;
+}
+.tabbar svg { width: 26px; height: 26px; padding: 2px 10px; box-sizing: content-box; border-radius: 999px; }
+.tabbar button[aria-current="true"] { color: var(--accent); }
+.tabbar button[aria-current="true"] svg { background: var(--accent-soft); }
+
+@media (max-width: 760px) {
+  .appbar { height: auto; top: 0; padding: max(10px, env(safe-area-inset-top)) 12px 0; background: none; box-shadow: none; pointer-events: none; }
+  .appbar > * { pointer-events: auto; }
+  .appbar-brand { display: none; }
+  .appbar .map-search { width: 100%; flex: 1; }
+  .map-search input { height: 48px; background-color: #fff; border: none; box-shadow: var(--shadow); font-size: 16px; }
+  .help-btn { width: 48px; height: 48px; border: none; box-shadow: var(--shadow); }
+  .menu-toggle { display: none; }
+  #map .maplibregl-ctrl-top-right { top: calc(max(10px, env(safe-area-inset-top)) + 56px); }
+  .maplibregl-ctrl-top-right .view-ctrl { margin-top: 0; }
+  /* Schneeprognose läuft über die Navigationsleiste */
+  .maplibregl-ctrl-top-right .snow-ctrl-wrap { display: none; }
+  #map .maplibregl-ctrl-bottom-right, #map .maplibregl-ctrl-bottom-left { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+  body.snow-on #map .maplibregl-ctrl-bottom-right { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--snow-h, 0px)); }
+  .pick-hint { top: calc(max(10px, env(safe-area-inset-top)) + 58px); }
+
+  /* Gebietsliste als Blatt von unten über der Navigationsleiste */
+  .sidebar {
+    top: calc(max(10px, env(safe-area-inset-top)) + 58px); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    left: 0; right: 0; width: auto; border-radius: 20px 20px 0 0; padding: 8px 14px 14px; z-index: 20;
+    box-shadow: 0 -6px 24px rgba(22, 32, 51, 0.2);
+  }
+  .sidebar:not(.open) { transform: translateY(calc(100% + var(--tabbar-h) + 40px)); opacity: 1; }
+  .sidebar-backdrop { z-index: 19; }
+  .sidebar-head { align-items: center; }
+  .sidebar-head h1 { font-size: 1.15rem; }
+  body[data-tab="list"] .sb-title-rank, body[data-tab="ranking"] .sb-title-list { display: none; }
+  .sidebar-head .icon-btn { display: none; }
+  .sidebar .tabs { display: none; }
+  .resort-list, .rank-list { min-height: 45vh; }
+
+  /* Infofenster liegt über der Navigationsleiste, die Pille darüber */
+  .panel { z-index: 22; }
+  .panel-reopen { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 10px); }
+  body.snow-on .panel-reopen { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--snow-h, 0px) + 10px); }
+  .snow-bar { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding-bottom: 8px; border-radius: 18px 18px 0 0; }
+  .update-banner { bottom: calc(var(--tabbar-h) + 76px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- PC: Kartenknöpfe immer als Reihe, damit sie beim Öffnen eines Gebiets nicht umspringen ---------- */
+/* Jede Regel auch mit .resort-open, weil style.css dort eigene Größen setzt */
+@media (min-width: 761px) {
+  #map .maplibregl-ctrl-top-right { display: flex; flex-direction: row-reverse; align-items: flex-start; z-index: 12; }
+  #map .maplibregl-ctrl-top-right .maplibregl-ctrl-group { display: flex; }
+  #map .maplibregl-ctrl-top-right .maplibregl-ctrl-group button { width: 34px; height: 34px; }
+  #map .maplibregl-ctrl-top-right .maplibregl-ctrl-group button + button { border-top: none; border-left: 1px solid #ddd; }
+  .view-ctrl, .resort-open .view-ctrl { flex-direction: row; align-items: flex-start; margin-right: 0; }
+  .dim-seg, .dim-seg button, .resort-open .dim-seg, .resort-open .dim-seg button { height: 34px; }
+  .layer-btn, .resort-open .layer-btn { width: auto; height: 34px; padding: 2px 10px 2px 2px; flex-direction: row; gap: 8px; font-size: 0.8rem; }
+  .layer-btn .layer-thumb, .resort-open .layer-btn .layer-thumb { width: 42px; height: 30px; border-radius: 6px; }
+  .layer-btn .layer-name, .resort-open .layer-btn .layer-name { display: block; white-space: nowrap; }
+  .layer-mini, .resort-open .layer-mini { width: 16px; height: 12px; }
+  .layer-menu, .resort-open .layer-menu { top: calc(100% + 8px); right: 0; z-index: 3; }
+  .piste-hint, .resort-open .piste-hint { position: absolute; top: calc(100% + 8px); right: 0; width: 220px; }
+  .snow-toggle, .resort-open .snow-toggle { height: 34px; padding: 0 14px; }
+  .panel, .panel-reopen { top: calc(var(--appbar-h) + 62px); }
+}
+
+/* ---------- Weiche Übergänge statt Sprüngen ---------- */
+@keyframes b-fade-in { from { opacity: 0; } }
+@keyframes b-pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+@keyframes b-slide-up { from { opacity: 0; transform: translateY(24px); } }
+@keyframes b-panel-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes b-panel-out { to { opacity: 0; transform: translateX(24px); } }
+.layer-menu:not([hidden]), .map-search-results:not([hidden]) { animation: b-pop-in 0.16s ease-out; transform-origin: top right; }
+.help:not([hidden]) { animation: b-fade-in 0.18s ease-out; }
+.help:not([hidden]) .help-card { animation: b-pop-in 0.2s ease-out; }
+.snow-bar:not([hidden]) { animation: b-slide-up 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.panel-reopen:not([hidden]), .update-banner:not([hidden]) { animation: b-fade-in 0.2s ease-out; }
+.sidebar-backdrop:not([hidden]) { animation: b-fade-in 0.2s ease-out; }
+#map .maplibregl-ctrl-bottom-right, #map .maplibregl-ctrl-bottom-left { transition: right 0.25s ease, left 0.25s ease, bottom 0.25s ease; }
+@media (min-width: 761px) {
+  .panel:not([hidden]):not(.collapsed) { animation: b-panel-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .panel.leaving { animation: b-panel-out 0.18s ease-in forwards; pointer-events: none; }
+}
+@media (max-width: 760px) {
+  .sidebar { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .tabbar button svg { transition: background-color 0.2s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Handy: Ebenen-Menü passt immer auf den Bildschirm ---------- */
+@media (max-width: 760px) {
+  /* direkt unter dem Ebenen-Knopf, über Kompass und Quellenangabe */
+  #map .maplibregl-ctrl-top-right { z-index: 3; }
+  .view-ctrl { z-index: 5; }
+  .layer-menu { top: calc(100% + 8px); }
+}
+/* Niedrige Handys (z. B. iPhone SE): Kurzbeschreibungen weglassen, damit das Menü ohne Bildlauf passt */
+@media (max-width: 760px) and (max-height: 760px) {
+  .layer-menu .layer-info { display: none; }
+  .layer-menu button { align-items: center; }
+  .layer-menu .base-grid .layer-thumb { height: 32px; }
+}
+/* Handy quer: wenig Höhe. Menü zwischen Suche und Navigationsleiste, Hintergrund und Pisten nebeneinander, ohne Bildlauf */
+@media (max-width: 760px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse) {
+  /* MapLibre setzt transform auf .maplibregl-ctrl, das würde position: fixed an den Knopfblock binden */
+  #map .view-ctrl { transform: none; }
+  #map .layer-menu {
+    position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 58px); right: 84px;
+    width: min(560px, calc(100vw - 100px)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; align-content: start;
+  }
+  #map .layer-menu[hidden] { display: none; }
+  .layer-menu > .layer-head:first-child { grid-column: 1; grid-row: 1; }
+  .layer-menu > .base-grid { grid-column: 1; grid-row: 2 / span 3; align-self: start; border-bottom: none; }
+  .layer-menu > .base-grid + .layer-head { grid-column: 2; grid-row: 1; }
+  .layer-menu > button[data-pisten] { grid-column: 2; }
+  .layer-menu .layer-info { display: none; }
+  .layer-menu button { align-items: center; }
+}
+/* Breite Handys quer bekommen das PC-Layout: Menü unter der Knopfreihe */
+@media (min-width: 761px) and (max-height: 500px) and (pointer: coarse) {
+  #map .layer-menu { top: calc(var(--appbar-h) + 56px); right: 12px; width: min(480px, calc(100vw - 370px)); }
+}
+
+/* Handy quer: flachere Navigationsleiste, Symbol neben Beschriftung, damit die Liste mehr Platz bekommt */
+@media (max-width: 760px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse) {
+  :root { --tabbar-h: 46px; }
+  .tabbar button { flex-direction: row; gap: 6px; font-size: 0.8rem; }
+  .tabbar svg { width: 22px; height: 22px; padding: 2px 8px; }
+  .tabbar button span, .tabbar button { white-space: nowrap; }
+  .sidebar-head h1 { font-size: 1rem; }
+  /* Ganze Leiste scrollt, die Liste darf dabei nicht auf null schrumpfen */
+  .resort-list, .rank-list { min-height: 75dvh; }
+}

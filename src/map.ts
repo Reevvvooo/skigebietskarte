@@ -39,7 +39,7 @@ export type PisteMode = "aus" | "opensnowmap" | "eigen";
 export type BaseMode = "satellit" | "karte" | "topo";
 export type { PisteStatus };
 
-const TERRAIN_SPEC = { source: "terrain", exaggeration: 1.3 };
+const TERRAIN_SPEC = Object.freeze({ source: "terrain", exaggeration: 1.3 });
 
 export const IS_MOBILE = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 
@@ -106,7 +106,7 @@ function buildStyle(mobile: boolean, view3d: boolean, base: BaseMode): StyleSpec
         paint: { "raster-fade-duration": 0 },
       },
     ],
-    ...(view3d ? { terrain: TERRAIN_SPEC } : {}),
+    ...(view3d ? { terrain: { ...TERRAIN_SPEC } } : {}),
     sky: {
       "sky-color": "#6fa3d8",
       "horizon-color": "#dbe8f5",
@@ -151,6 +151,7 @@ export interface MapView {
   setLabelsVisible(v: boolean): void;
   onResortClick(cb: (id: string) => void): void;
   /** Bereiche, die von Seitenleiste/Panel verdeckt sind */
+  /** Verdeckte Ränder merken (wirken erst bei der nächsten Kamerafahrt, die Karte springt nicht) */
   setInsets(p: Partial<Insets>, animate?: boolean): void;
   flyTo(lon: number, lat: number): void;
   /** Kamera über einen Startpunkt mit Blick nach Süden */
@@ -661,19 +662,10 @@ export function createMap(
     right: insets.right + extra,
   });
 
-  const sameInsets = (a: Insets, b: Insets) => a.top === b.top && a.bottom === b.bottom && a.left === b.left && a.right === b.right;
-  let padPending = false;
-  /** Insets, mit denen die letzte Kamerafahrt geplant wurde */
-  let camInsets: Insets = { ...insets };
-  map.on("moveend", () => {
-    if (!padPending) return;
-    padPending = false;
-    // Nur nachziehen, wenn sich die verdeckten Bereiche während der Fahrt geändert haben
-    if (!sameInsets(camInsets, insets)) {
-      camInsets = { ...insets };
-      map.easeTo({ padding: insets, duration: 250 });
-    }
-  });
+  /** Ziel einer Kamerafahrt in die Mitte des freien Kartenbereichs rücken.
+   *  Verdeckte Ränder (Leiste, Infofenster, Schneeleiste) werden nicht als Karten-Padding
+   *  gesetzt, sonst springt die Karte bei jedem Ein- und Ausblenden eines Menüs. */
+  const offsetFor = (): [number, number] => [(insets.left - insets.right) / 2, (insets.top - insets.bottom) / 2];
 
   /** Abstände so verkleinern, dass immer mindestens 70 px Karte übrig bleiben
    *  (sonst verweigert MapLibre fitBounds und die Kamera bleibt irgendwo stehen) */
@@ -688,6 +680,30 @@ export function createMap(
     [p.left, p.right] = squeeze(p.left ?? 0, p.right ?? 0, c.clientWidth);
     return p;
   };
+
+  /** Weicher Verlauf für Kamera und Gelände (langsam an, langsam aus) */
+  const smooth = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  let terrainToken = 0;
+  /** Überhöhung des Geländes Bild für Bild auf `to` bringen */
+  function animateTerrain(to: number, duration: number, token: number, done?: () => void) {
+    const terrain = (map as unknown as { terrain: { exaggeration: number; options: { exaggeration?: number } } | null }).terrain;
+    if (!terrain) return done?.();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) duration = 0;
+    const from = terrain.exaggeration;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      if (token !== terrainToken) return;
+      const t = duration > 0 ? Math.min(1, (now - t0) / duration) : 1;
+      // Wert auch in den Optionen nachführen, damit getTerrain() stimmt
+      // (neues Objekt: das alte kann TERRAIN_SPEC selbst sein und darf nicht verändert werden)
+      terrain.exaggeration = Math.max(0, from + (to - from) * smooth(t));
+      terrain.options = { ...terrain.options, exaggeration: terrain.exaggeration };
+      map.triggerRepaint();
+      if (t < 1) requestAnimationFrame(step);
+      else done?.();
+    };
+    requestAnimationFrame(step);
+  }
 
   /** MapLibre addiert die übergebenen Abstände zum bereits gesetzten Karten-Padding:
    *  deshalb nur die Differenz zum gewünschten Gesamtabstand übergeben */
@@ -753,20 +769,9 @@ export function createMap(
     onResortClick(cb) {
       resortClick = cb;
     },
-    setInsets(p, animate = false) {
-      const next = { ...insets, ...p };
-      const same = sameInsets(next, insets);
-      insets = next;
-      if (same) return;
-      // Eine Padding-Animation würde eine laufende Kamerafahrt (flyTo/fitBounds) abbrechen:
-      // dann erst nach deren Ende anwenden. Neue Fahrten nutzen `insets` ohnehin.
-      if (map.isMoving()) {
-        padPending = true;
-        return;
-      }
-      camInsets = { ...insets };
-      if (animate) map.easeTo({ padding: insets, duration: 250 });
-      else map.setPadding(insets);
+    setInsets(p) {
+      // Nur merken: wirkt bei der nächsten Kamerafahrt, die Karte bleibt jetzt stehen
+      insets = { ...insets, ...p };
     },
     setRoute(coords) {
       routeData = fc(coords ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } }] : []);
@@ -776,7 +781,6 @@ export function createMap(
       if (!coords.length) return;
       const b = new maplibregl.LngLatBounds(coords[0], coords[0]);
       coords.forEach((c) => b.extend(c));
-      camInsets = { ...insets };
       map.fitBounds(b, {
         padding: extraPadding(mobile ? 36 : 70),
         pitch: pitch(mobile ? 10 : 20), // flach, damit Pins in Tälern nicht hinter Bergen verschwinden
@@ -802,13 +806,12 @@ export function createMap(
       return cancel;
     },
     flyTo(lon, lat) {
-      camInsets = { ...insets };
       map.flyTo({
         center: [lon, lat],
         zoom: mobile ? 11.6 : 12.3,
         pitch: pitch(mobile ? 50 : 62),
         bearing: view3d ? map.getBearing() : 0,
-        padding: insets,
+        offset: offsetFor(),
         duration: mobile ? 1400 : 2200,
         essential: true,
       });
@@ -816,8 +819,7 @@ export function createMap(
     resetView(s) {
       home = homeFor(s ?? homeStart);
       if (s) homeStart = s;
-      camInsets = { ...insets };
-      map.flyTo({ ...home, padding: insets, duration: mobile ? 1400 : 2000, essential: true });
+      map.flyTo({ ...home, offset: offsetFor(), duration: mobile ? 1400 : 2000, essential: true });
     },
     setPisteMode(mode) {
       pisteMode = mode;
@@ -830,20 +832,29 @@ export function createMap(
     setView3d(v) {
       if (v === view3d) return;
       view3d = v;
-      camInsets = { ...insets };
+      const token = ++terrainToken;
       if (v) {
         map.setMaxPitch(MAX_PITCH);
         setRotation(true);
-        map.setTerrain(TERRAIN_SPEC);
-        map.easeTo({ pitch: mobile ? 45 : 55, padding: insets, duration: 900 });
+        // Gelände flach einschalten und gleichzeitig mit dem Kippen anheben
+        if (!map.getTerrain()) map.setTerrain({ ...TERRAIN_SPEC, exaggeration: 0 });
+        animateTerrain(TERRAIN_SPEC.exaggeration, 1000, token);
+        map.easeTo({ pitch: mobile ? 45 : 55, duration: 1000, easing: smooth });
       } else {
         setRotation(false);
-        map.setTerrain(null);
-        map.easeTo({ pitch: 0, bearing: 0, padding: insets, duration: 700 });
-        // erst nach der Fahrt festsetzen, sonst springt die Kamera
-        map.once("moveend", () => {
-          if (!view3d) map.setMaxPitch(0);
+        // Gelände absenken, während die Kamera nach Norden dreht und gerade wird;
+        // erst danach ausschalten und das Kippen sperren
+        animateTerrain(0, 900, token, () => {
+          // Erst wenn auch die Kamera steht: sonst überschreibt die laufende Fahrt das Neigungslimit
+          const finish = () => {
+            if (view3d || token !== terrainToken) return;
+            map.setTerrain(null);
+            map.setMaxPitch(0);
+          };
+          if (map.isMoving()) map.once("moveend", finish);
+          else finish();
         });
+        map.easeTo({ pitch: 0, bearing: 0, duration: 900, easing: smooth });
       }
     },
     setBase(b) {
